@@ -1958,7 +1958,8 @@
     "36072",
     "10418591",
     "38714388",
-    "16158601"
+    "16158601",
+    "242970642"
    ]
   },
   {
@@ -2354,7 +2355,8 @@
     "50486810",
     "53952310",
     "55749283",
-    "43261495"
+    "43261495",
+    "246856645"
    ]
   },
   {
@@ -3965,7 +3967,8 @@
     "210454076",
     "220458600",
     "216247552",
-    "56269283"
+    "56269283",
+    "222376557"
    ]
   },
   {
@@ -4112,7 +4115,8 @@
     "222376657",
     "13530973",
     "149105520",
-    "75665850"
+    "75665850",
+    "247206363"
    ]
   },
   {
@@ -5239,7 +5243,8 @@
     "58450272",
     "12158480",
     "13530973",
-    "10669"
+    "10669",
+    "247206363"
    ]
   },
   {
@@ -6916,7 +6921,8 @@
     "228646231",
     "58950736",
     "245645193",
-    "45024007"
+    "45024007",
+    "246856645"
    ]
   },
   {
@@ -7160,7 +7166,8 @@
    ],
    "conn": [
     "176444106",
-    "204927599"
+    "204927599",
+    "235492915"
    ]
   },
   {
@@ -7366,7 +7373,8 @@
     "216247552",
     "218671853",
     "25817264",
-    "240144743"
+    "240144743",
+    "242970642"
    ]
   },
   {
@@ -7516,7 +7524,8 @@
     "204901666",
     "65211803",
     "209543060",
-    "58950736"
+    "58950736",
+    "241779820"
    ]
   },
   {
@@ -8125,7 +8134,8 @@
     "218319936",
     "13530973",
     "10669",
-    "149105520"
+    "149105520",
+    "247206363"
    ]
   },
   {
@@ -8618,7 +8628,8 @@
     "29379464",
     "43868109",
     "55994102",
-    "22716469"
+    "22716469",
+    "222376557"
    ]
   },
   {
@@ -8694,7 +8705,8 @@
     "241272494",
     "228646231",
     "245645193",
-    "45024007"
+    "45024007",
+    "246856645"
    ]
   },
   {
@@ -8795,7 +8807,9 @@
     "55994102",
     "218671853",
     "44034135",
-    "57005158"
+    "57005158",
+    "235492915",
+    "242970642"
    ]
   },
   {
@@ -8938,7 +8952,9 @@
     "25852784",
     "55994102",
     "224003226",
-    "25817264"
+    "25817264",
+    "235492915",
+    "242970642"
    ]
   },
   {
@@ -9928,7 +9944,8 @@
     "38743564",
     "43889703",
     "13530973",
-    "10669"
+    "10669",
+    "247206363"
    ]
   },
   {
@@ -10466,7 +10483,8 @@
     "123276708",
     "38743564",
     "1972",
-    "149105520"
+    "149105520",
+    "222376557"
    ]
   },
   {
@@ -10603,7 +10621,8 @@
     "59366216",
     "58485511",
     "211003831",
-    "17707481"
+    "17707481",
+    "241779820"
    ]
   },
   {
@@ -11052,7 +11071,8 @@
     "123276708",
     "113576",
     "58485511",
-    "10669"
+    "10669",
+    "247206363"
    ]
   },
   {
@@ -11292,7 +11312,8 @@
     "55994102",
     "57005158",
     "414096",
-    "1972"
+    "1972",
+    "242970642"
    ]
   },
   {
@@ -11324,7 +11345,8 @@
    "conn": [
     "216247552",
     "61796680",
-    "207689829"
+    "207689829",
+    "222376557"
    ]
   },
   {
@@ -11394,7 +11416,8 @@
     "25602451",
     "1972",
     "44525305",
-    "11084145"
+    "11084145",
+    "241779820"
    ]
   },
   {
@@ -11562,7 +11585,8 @@
     "60321447",
     "56620811",
     "61336679",
-    "241272494"
+    "241272494",
+    "246856645"
    ]
   },
   {
@@ -11808,7 +11832,8 @@
     "223436601",
     "199461393",
     "224003226",
-    "244382759"
+    "244382759",
+    "241779820"
    ]
   },
   {
@@ -11979,7 +12004,8 @@
     "122765395",
     "27833494",
     "123276708",
-    "224003226"
+    "224003226",
+    "246856645"
    ]
   },
   {
@@ -12013,7 +12039,8 @@
     "204927599",
     "57933306",
     "199461393",
-    "150065063"
+    "150065063",
+    "246856645"
    ]
   },
   {
@@ -12047,7 +12074,8 @@
     "27833494",
     "53562067",
     "22699774",
-    "200342444"
+    "200342444",
+    "242970642"
    ]
   },
   {
@@ -13145,7 +13173,8 @@
     "231198166",
     "51022071",
     "195790583",
-    "65211803"
+    "65211803",
+    "241779820"
    ]
   },
   {
@@ -13495,6 +13524,39 @@
    ]
   },
   {
+   "id": "222376557",
+   "title": "Off the Scales: The Inside Story of Ozempic and the Race to Cure Obesity",
+   "author": "Aimee Donnellan",
+   "isbn": "9781250389060",
+   "amazonAsin": "",
+   "audibleAsin": "B0FBMMLRGN",
+   "pages": "320",
+   "yearPub": "2025",
+   "dateRead": "",
+   "yearRead": "",
+   "shelf": "TBR",
+   "slug": "off-the-scales",
+   "lastEdited": "2026-12-06T15:08:00.000Z",
+   "standout": false,
+   "themes": [
+    "Business & Finance",
+    "Society & Culture"
+   ],
+   "tags": "investigative journalism, narrative nonfiction, inequality",
+   "summary": "Reuters columnist Aimee Donnellan traces GLP-1 drugs from overlooked 1980s gut-hormone research to the pharmaceutical arms race behind Ozempic, then asks what a cheap, effective weight-loss drug does to inequality, beauty norms and how society thinks about obesity.",
+   "core": [
+    "Ozempic's weight-loss effect was understood by its inventors early on and the 'side effect' was always going to become the main effect",
+    "The science took decades and relied on contributors, including an overlooked female scientist, who were left out of the commercial story",
+    "A drug that works raises harder social questions than one that fails: who gets access, and what it does to ideals of thinness"
+   ],
+   "conn": [
+    "22716469",
+    "216247552",
+    "29379464",
+    "37976541"
+   ]
+  },
+  {
    "id": "231246952",
    "title": "Entitled: The Rise and Fall of the House of York",
    "author": "Andrew Lownie",
@@ -13524,6 +13586,38 @@
     "53746013",
     "224003226",
     "59808061"
+   ]
+  },
+  {
+   "id": "235492915",
+   "title": "Frontierlands: Britain’s Survival in the Making",
+   "author": "Hazel Sheffield",
+   "isbn": "9781911709312",
+   "amazonAsin": "",
+   "audibleAsin": "B0FBMDRCYV",
+   "pages": "384",
+   "yearPub": "2026",
+   "dateRead": "",
+   "yearRead": "",
+   "shelf": "TBR",
+   "slug": "frontierlands",
+   "lastEdited": "2026-12-06T15:08:00.000Z",
+   "standout": false,
+   "themes": [
+    "Society & Culture",
+    "Business & Finance"
+   ],
+   "tags": "political economy, ethnography, inequality",
+   "summary": "Business journalist Hazel Sheffield travels from silted harbours to empty high streets to show how communities in Britain's abandoned places are reclaiming land and buildings that investors and the state walked away from, and building local economies ready for climate disruption.",
+   "core": [
+    "Britain's neglected places are the residue of a centralised economy that stripped value out and left the margins behind",
+    "Communities that take ownership of derelict land and buildings can rebuild local economies without waiting for capital or government",
+    "The edges of a country are where new ways of working and living get tested first"
+   ],
+   "conn": [
+    "218671853",
+    "63251778",
+    "59366216"
    ]
   },
   {
@@ -13627,6 +13721,40 @@
    ]
   },
   {
+   "id": "241779820",
+   "title": "Bonfire of the Murdochs: How the Epic Fight to Control the Last Great Media Dynasty Broke a Family –– and the World",
+   "author": "Gabriel Sherman",
+   "isbn": "9781982167417",
+   "amazonAsin": "",
+   "audibleAsin": "B0FT5NS8Y9",
+   "pages": "256",
+   "yearPub": "2026",
+   "dateRead": "",
+   "yearRead": "",
+   "shelf": "TBR",
+   "slug": "bonfire-of-the-murdochs",
+   "lastEdited": "2026-12-06T15:08:00.000Z",
+   "standout": false,
+   "themes": [
+    "Business & Finance",
+    "Politics & Power"
+   ],
+   "tags": "Fox News, investigative journalism, oligarchy, narrative nonfiction, journalism",
+   "summary": "Sherman, who has covered the family since 2008, tells the succession war over Rupert Murdoch's empire through the 2024 Nevada fight over the family trust, arguing that pitting heirs against each other to forge a successor instead broke the family and shaped the politics his outlets sold.",
+   "core": [
+    "Murdoch's habit of setting his children against each other was a deliberate succession strategy and it destroyed what it was meant to protect",
+    "An 'irrevocable' family trust became the battlefield because control of Fox and the Journal meant control of political influence, not just money",
+    "The family drama and the global political effects of Murdoch media are the same story told at two scales"
+   ],
+   "conn": [
+    "53345186",
+    "414096",
+    "44034135",
+    "209543060",
+    "199461393"
+   ]
+  },
+  {
    "id": "242713751",
    "title": "How Great Ideas Happen: The Hidden Steps Behind Breakthrough Success",
    "author": "George Newman",
@@ -13658,6 +13786,41 @@
     "3228917",
     "22571554",
     "59616977"
+   ]
+  },
+  {
+   "id": "242970642",
+   "title": "Incorruptible: Why Good Companies Go Bad... and How Great Companies Stay Great",
+   "author": "Eric Ries",
+   "isbn": "9798893311860",
+   "amazonAsin": "",
+   "audibleAsin": "",
+   "pages": "432",
+   "yearPub": "2026",
+   "dateRead": "",
+   "yearRead": "",
+   "shelf": "TBR",
+   "slug": "incorruptible",
+   "lastEdited": "2026-12-06T15:08:00.000Z",
+   "standout": false,
+   "themes": [
+    "Business & Finance",
+    "Personal Growth & Leadership"
+   ],
+   "tags": "leadership, business strategy, entrepreneurship, corporate decline, structural critique",
+   "summary": "The Lean Startup author argues that good companies lose their way not through bad people but through structure: success hands power to forces that pull against the mission. Ries shows how founders can design governance, ownership and capital so a company's purpose survives scale.",
+   "core": [
+    "Mission drift is a structural problem, not primarily a moral one: the system turns good intentions into bad outcomes",
+    "Governance is a creative act at the heart of company building, not an administrative afterthought",
+    "Companies like Costco endure because power was designed to protect their stakeholders after the founding fervour fades"
+   ],
+   "conn": [
+    "59366216",
+    "38390751",
+    "25817264",
+    "218671853",
+    "32191667",
+    "55994102"
    ]
   },
   {
@@ -13728,6 +13891,75 @@
     "250673180",
     "62926960",
     "43261495"
+   ]
+  },
+  {
+   "id": "246856645",
+   "title": "The Rise and Fall of the Artificial State",
+   "author": "Jill Lepore",
+   "isbn": "9781324098423",
+   "amazonAsin": "",
+   "audibleAsin": "B0GY29KMKK",
+   "pages": "336",
+   "yearPub": "2026",
+   "dateRead": "",
+   "yearRead": "",
+   "shelf": "TBR",
+   "slug": "the-rise-and-fall-of-the-artificial-state",
+   "lastEdited": "2026-12-06T15:08:00.000Z",
+   "standout": false,
+   "themes": [
+    "Tech & Future",
+    "Politics & Power"
+   ],
+   "tags": "technology, intellectual history, democratic backsliding, authoritarianism, American history",
+   "summary": "Harvard historian Jill Lepore traces over a century how data infrastructure, attention-mining algorithms and AI produced what she calls the Artificial State, a government without consent run by technocrats, and argues that because none of it was inevitable it can be dismantled.",
+   "core": [
+    "The Artificial State sorts and segments people the way factory farming treats animals, destroying community and the capacity for self-government",
+    "Its architects drew their ideas from science fiction rather than any theory of governance or rule of law",
+    "Nothing about the rise of rule by machine was inevitable, so it can be undone"
+   ],
+   "conn": [
+    "204927599",
+    "244382759",
+    "58950736",
+    "75293505",
+    "50155421",
+    "90590134"
+   ]
+  },
+  {
+   "id": "247206363",
+   "title": "The Madness of Markets: Why Smart Investors Make Crazy Decisions--and How to Exploit Them",
+   "author": "Alex Edmans",
+   "isbn": "9798217089543",
+   "amazonAsin": "",
+   "audibleAsin": "B0GKMF17MJ",
+   "pages": "384",
+   "yearPub": "2026",
+   "dateRead": "",
+   "yearRead": "",
+   "shelf": "TBR",
+   "slug": "the-madness-of-markets",
+   "lastEdited": "2026-12-06T15:09:00.000Z",
+   "standout": false,
+   "themes": [
+    "Business & Finance",
+    "Psychology & Mind"
+   ],
+   "tags": "psychology, personal finance, applied research, financial history",
+   "summary": "LBS finance professor Alex Edmans synthesises decades of behavioural finance research into a framework of overreaction, underreaction and misreaction, showing how mood and social contagion push even professionals into irrational trades, and how disciplined investors can profit from it.",
+   "core": [
+    "Markets systematically overreact, underreact and misreact, and each error has a predictable psychological cause",
+    "Mood moves prices: football results, weather and sentiment shift markets in measurable ways that have nothing to do with fundamentals",
+    "Because the average trade loses money, the edge goes to investors who recognise when the crowd has lost the plot and stay put"
+   ],
+   "conn": [
+    "41881472",
+    "6691186",
+    "43889703",
+    "7495395",
+    "204236707"
    ]
   },
   {
@@ -13938,7 +14170,7 @@
   ],
   [
    5,
-   386
+   389
   ],
   [
    6,
@@ -14474,7 +14706,7 @@
   ],
   [
    22,
-   389
+   395
   ],
   [
    23,
@@ -14642,7 +14874,7 @@
   ],
   [
    27,
-   389
+   395
   ],
   [
    28,
@@ -15337,6 +15569,10 @@
    352
   ],
   [
+   54,
+   390
+  ],
+  [
    55,
    98
   ],
@@ -15534,7 +15770,7 @@
   ],
   [
    60,
-   386
+   389
   ],
   [
    61,
@@ -15663,6 +15899,10 @@
   [
    65,
    330
+  ],
+  [
+   65,
+   393
   ],
   [
    66,
@@ -16238,7 +16478,7 @@
   ],
   [
    88,
-   383
+   385
   ],
   [
    89,
@@ -16366,7 +16606,7 @@
   ],
   [
    94,
-   386
+   389
   ],
   [
    95,
@@ -16861,6 +17101,10 @@
    327
   ],
   [
+   111,
+   382
+  ],
+  [
    112,
    68
   ],
@@ -16910,7 +17154,7 @@
   ],
   [
    113,
-   388
+   392
   ],
   [
    114,
@@ -16983,6 +17227,10 @@
   [
    115,
    376
+  ],
+  [
+   115,
+   394
   ],
   [
    116,
@@ -17242,7 +17490,7 @@
   ],
   [
    124,
-   384
+   386
   ],
   [
    125,
@@ -17346,7 +17594,7 @@
   ],
   [
    127,
-   384
+   386
   ],
   [
    128,
@@ -17910,7 +18158,7 @@
   ],
   [
    144,
-   383
+   385
   ],
   [
    145,
@@ -17979,6 +18227,10 @@
   [
    146,
    343
+  ],
+  [
+   146,
+   394
   ],
   [
    147,
@@ -18462,7 +18714,7 @@
   ],
   [
    162,
-   386
+   389
   ],
   [
    163,
@@ -19378,7 +19630,7 @@
   ],
   [
    192,
-   385
+   387
   ],
   [
    192,
@@ -19398,11 +19650,15 @@
   ],
   [
    192,
-   387
+   391
   ],
   [
    192,
    364
+  ],
+  [
+   192,
+   393
   ],
   [
    193,
@@ -19577,6 +19833,10 @@
    192
   ],
   [
+   199,
+   384
+  ],
+  [
    200,
    119
   ],
@@ -19618,7 +19878,7 @@
   ],
   [
    201,
-   384
+   386
   ],
   [
    202,
@@ -19630,7 +19890,7 @@
   ],
   [
    202,
-   384
+   386
   ],
   [
    203,
@@ -19718,7 +19978,11 @@
   ],
   [
    205,
-   384
+   386
+  ],
+  [
+   205,
+   390
   ],
   [
    206,
@@ -19855,6 +20119,10 @@
   [
    209,
    338
+  ],
+  [
+   209,
+   388
   ],
   [
    210,
@@ -20237,6 +20505,10 @@
    378
   ],
   [
+   227,
+   394
+  ],
+  [
    228,
    33
   ],
@@ -20454,7 +20726,7 @@
   ],
   [
    234,
-   385
+   387
   ],
   [
    234,
@@ -20578,7 +20850,7 @@
   ],
   [
    239,
-   388
+   392
   ],
   [
    240,
@@ -20615,6 +20887,10 @@
   [
    241,
    318
+  ],
+  [
+   241,
+   382
   ],
   [
    242,
@@ -20666,7 +20942,7 @@
   ],
   [
    243,
-   385
+   387
   ],
   [
    243,
@@ -20686,11 +20962,15 @@
   ],
   [
    243,
-   387
+   391
   ],
   [
    243,
    364
+  ],
+  [
+   243,
+   393
   ],
   [
    244,
@@ -20759,6 +21039,14 @@
   [
    246,
    373
+  ],
+  [
+   246,
+   384
+  ],
+  [
+   246,
+   390
   ],
   [
    247,
@@ -20846,7 +21134,7 @@
   ],
   [
    249,
-   383
+   385
   ],
   [
    250,
@@ -20875,6 +21163,14 @@
   [
    250,
    317
+  ],
+  [
+   250,
+   384
+  ],
+  [
+   250,
+   390
   ],
   [
    251,
@@ -21190,7 +21486,7 @@
   ],
   [
    262,
-   385
+   387
   ],
   [
    262,
@@ -21210,7 +21506,7 @@
   ],
   [
    262,
-   387
+   391
   ],
   [
    262,
@@ -21254,7 +21550,7 @@
   ],
   [
    263,
-   388
+   392
   ],
   [
    264,
@@ -21574,7 +21870,7 @@
   ],
   [
    276,
-   382
+   383
   ],
   [
    276,
@@ -21659,6 +21955,10 @@
   [
    278,
    343
+  ],
+  [
+   278,
+   394
   ],
   [
    279,
@@ -21874,7 +22174,7 @@
   ],
   [
    286,
-   382
+   383
   ],
   [
    286,
@@ -21910,7 +22210,7 @@
   ],
   [
    287,
-   382
+   383
   ],
   [
    287,
@@ -21994,7 +22294,7 @@
   ],
   [
    289,
-   388
+   392
   ],
   [
    290,
@@ -22109,6 +22409,10 @@
    378
   ],
   [
+   293,
+   382
+  ],
+  [
    294,
    171
   ],
@@ -22199,6 +22503,10 @@
   [
    297,
    312
+  ],
+  [
+   297,
+   388
   ],
   [
    298,
@@ -22334,7 +22642,7 @@
   ],
   [
    303,
-   389
+   395
   ],
   [
    304,
@@ -22478,7 +22786,7 @@
   ],
   [
    309,
-   388
+   392
   ],
   [
    310,
@@ -22503,6 +22811,10 @@
   [
    310,
    343
+  ],
+  [
+   310,
+   394
   ],
   [
    311,
@@ -22661,6 +22973,10 @@
    323
   ],
   [
+   317,
+   390
+  ],
+  [
    318,
    241
   ],
@@ -22671,6 +22987,10 @@
   [
    318,
    212
+  ],
+  [
+   318,
+   382
   ],
   [
    319,
@@ -22719,6 +23039,10 @@
   [
    320,
    348
+  ],
+  [
+   320,
+   388
   ],
   [
    321,
@@ -22813,6 +23137,10 @@
    328
   ],
   [
+   325,
+   393
+  ],
+  [
    326,
    283
   ],
@@ -22894,7 +23222,7 @@
   ],
   [
    328,
-   387
+   391
   ],
   [
    329,
@@ -22938,7 +23266,7 @@
   ],
   [
    330,
-   388
+   392
   ],
   [
    331,
@@ -22983,6 +23311,10 @@
   [
    332,
    337
+  ],
+  [
+   332,
+   388
   ],
   [
    333,
@@ -23046,7 +23378,7 @@
   ],
   [
    335,
-   387
+   391
   ],
   [
    335,
@@ -23097,6 +23429,10 @@
    276
   ],
   [
+   337,
+   393
+  ],
+  [
    338,
    285
   ],
@@ -23117,6 +23453,10 @@
    184
   ],
   [
+   338,
+   393
+  ],
+  [
    339,
    25
   ],
@@ -23135,6 +23475,10 @@
   [
    339,
    135
+  ],
+  [
+   339,
+   390
   ],
   [
    340,
@@ -23458,7 +23802,7 @@
   ],
   [
    354,
-   385
+   387
   ],
   [
    354,
@@ -23506,7 +23850,7 @@
   ],
   [
    355,
-   386
+   389
   ],
   [
    356,
@@ -23690,7 +24034,7 @@
   ],
   [
    364,
-   387
+   391
   ],
   [
    365,
@@ -23831,6 +24175,10 @@
   [
    371,
    326
+  ],
+  [
+   371,
+   388
   ],
   [
    372,
@@ -24058,154 +24406,270 @@
   ],
   [
    382,
+   318
+  ],
+  [
+   382,
+   241
+  ],
+  [
+   382,
+   111
+  ],
+  [
+   382,
+   293
+  ],
+  [
+   383,
    286
   ],
   [
-   382,
+   383,
    276
   ],
   [
-   382,
+   383,
    287
   ],
   [
-   383,
+   384,
+   250
+  ],
+  [
+   384,
+   199
+  ],
+  [
+   384,
+   246
+  ],
+  [
+   385,
    249
   ],
   [
-   383,
+   385,
    88
   ],
   [
-   383,
+   385,
    144
   ],
   [
-   384,
+   386,
    127
   ],
   [
-   384,
+   386,
    124
   ],
   [
-   384,
+   386,
    201
   ],
   [
-   384,
+   386,
    202
   ],
   [
-   384,
+   386,
    205
   ],
   [
-   385,
+   387,
    262
   ],
   [
-   385,
+   387,
    243
   ],
   [
-   385,
+   387,
    192
   ],
   [
-   385,
+   387,
    234
   ],
   [
-   385,
+   387,
    354
   ],
   [
-   385,
-   387
+   387,
+   391
   ],
   [
-   386,
+   388,
+   371
+  ],
+  [
+   388,
+   320
+  ],
+  [
+   388,
+   297
+  ],
+  [
+   388,
+   332
+  ],
+  [
+   388,
+   209
+  ],
+  [
+   389,
    94
   ],
   [
-   386,
+   389,
    162
   ],
   [
-   386,
+   389,
    5
   ],
   [
-   386,
+   389,
    355
   ],
   [
-   386,
+   389,
    60
   ],
   [
-   387,
+   390,
+   246
+  ],
+  [
+   390,
+   54
+  ],
+  [
+   390,
+   317
+  ],
+  [
+   390,
+   250
+  ],
+  [
+   390,
+   339
+  ],
+  [
+   390,
+   205
+  ],
+  [
+   391,
    243
   ],
   [
-   387,
+   391,
    335
   ],
   [
-   387,
+   391,
    262
   ],
   [
-   387,
-   385
+   391,
+   387
   ],
   [
-   387,
+   391,
    192
   ],
   [
-   387,
+   391,
    328
   ],
   [
-   387,
+   391,
    364
   ],
   [
-   388,
+   392,
    263
   ],
   [
-   388,
+   392,
    289
   ],
   [
-   388,
+   392,
    239
   ],
   [
-   388,
+   392,
    309
   ],
   [
-   388,
+   392,
    113
   ],
   [
-   388,
+   392,
    330
   ],
   [
-   389,
+   393,
+   192
+  ],
+  [
+   393,
+   337
+  ],
+  [
+   393,
+   338
+  ],
+  [
+   393,
+   325
+  ],
+  [
+   393,
+   65
+  ],
+  [
+   393,
+   243
+  ],
+  [
+   394,
+   115
+  ],
+  [
+   394,
+   146
+  ],
+  [
+   394,
+   310
+  ],
+  [
+   394,
+   278
+  ],
+  [
+   394,
+   227
+  ],
+  [
+   395,
    27
   ],
   [
-   389,
+   395,
    303
   ],
   [
-   389,
+   395,
    22
   ]
  ]
