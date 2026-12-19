@@ -4,10 +4,13 @@
 (function () {
   const OPTS = [
     { id: '', name: 'Current', note: 'Blue-led, cool cream, Archivo + Inter', sw: ['#f6f5f1', '#3a6ea5', '#2f9e6b'] },
-    { id: 'reading-room', name: 'Reading Room', note: 'Bottle green and brass, Fraunces serif heads', sw: ['#f3efe4', '#2d6a4f', '#b08a2e'] },
     { id: 'editorial', name: 'Editorial', note: 'Black ink, one vermilion accent, Newsreader throughout', sw: ['#fbfaf7', '#111111', '#c8362a'] },
-    { id: 'midnight', name: 'Midnight Study', note: 'Dark-first navy with amber lamp light', sw: ['#0e1320', '#e8a93a', '#4fa8a2'] },
+    { id: 'editorial-blue', name: 'Editorial Blue', note: 'Editorial on pure white with Riso cobalt; sans body text', sw: ['#ffffff', '#0d0f14', '#2f55e4'] },
+    { id: 'broadsheet', name: 'Broadsheet', note: 'Newspaper black, heavy serif, highlighter yellow', sw: ['#f8f7f3', '#0a0a0a', '#f2c200'] },
+    { id: 'swiss', name: 'Swiss', note: 'Pure white, Space Grotesk, red, flat square grid', sw: ['#ffffff', '#000000', '#e2231a'] },
     { id: 'riso', name: 'Riso Pop', note: 'Cobalt and tangerine, Space Grotesk, ink outlines', sw: ['#fbf7ef', '#2f55e4', '#ff6b35'] },
+    { id: 'reading-room', name: 'Reading Room', note: 'Bottle green and brass, Fraunces serif heads', sw: ['#f3efe4', '#2d6a4f', '#b08a2e'] },
+    { id: 'midnight', name: 'Midnight Study', note: 'Dark-first navy with amber lamp light', sw: ['#0e1320', '#e8a93a', '#4fa8a2'] },
     { id: 'sunbaked', name: 'Sunbaked', note: 'Terracotta and sage, Source Serif heads', sw: ['#f5ede1', '#b8502c', '#6f8f68'] },
   ];
   const d = document.documentElement;

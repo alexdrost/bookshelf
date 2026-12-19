@@ -38,7 +38,7 @@ const STYLES = {
   },
   'editorial': {
     fonts: { disp: '"Newsreader",Georgia,serif', ui: '"Archivo",system-ui,sans-serif', body: '"Newsreader",Georgia,serif' },
-    dispWeight: 600, bodySize: '17.5px',
+    dispWeight: 600, bodySize: '17.5px', family: 'editorial',
     glow: ['0,0,0,0', '0,0,0,0'],
     light: {
       paper: '#fbfaf7', paper2: '#f0eee8', card: '#ffffff', 'shelf-band': '#f0eee8',
@@ -57,6 +57,79 @@ const STYLES = {
       amber: '#f2705f', 'amber-lt': '#ff9284',
       btn: '#c8362a', 'btn-hover': '#dc4637', 'tip-bg': '#26251f', 'line-g': 'rgba(255,255,255,.1)',
       shadow: '0 0 0 1px rgba(255,255,255,.02)',
+    },
+  },
+  'editorial-blue': {
+    // Editorial's structure, Riso's cobalt; pure white and a sans body for long summaries.
+    fonts: { disp: '"Newsreader",Georgia,serif', ui: '"Archivo",system-ui,sans-serif', body: '"Inter",system-ui,sans-serif' },
+    dispWeight: 600, family: 'editorial',
+    glow: ['0,0,0,0', '0,0,0,0'],
+    light: {
+      paper: '#ffffff', paper2: '#f3f4f6', card: '#ffffff', 'shelf-band': '#f3f4f6',
+      ink: '#0d0f14', ink2: '#2a2e37', muted: '#61666f', faint: '#a3a8b0', line: '#e3e5e9',
+      'blue-d': '#1d3fbf', blue: '#2f55e4', 'blue-br': '#6b86f0', 'blue-lt': '#c3cdfa', 'blue-tint': '#f0f3ff',
+      'green-d': '#0d0f14', green: '#2f55e4', 'green-br': '#6b86f0', 'green-lt': '#d6dcf7',
+      amber: '#2f55e4', 'amber-lt': '#6b86f0',
+      btn: '#0d0f14', 'btn-hover': '#1d3fbf', 'tip-bg': '#0d0f14', 'line-g': 'rgba(0,0,0,.1)',
+      shadow: '0 0 0 1px rgba(0,0,0,.02)', 'shadow-g': '0 6px 18px rgba(13,15,20,.12)',
+    },
+    dark: {
+      paper: '#0c0d10', paper2: '#17191e', card: '#121418', 'shelf-band': '#08090b',
+      ink: '#f1f2f5', ink2: '#cdd0d6', muted: '#959aa3', faint: '#656a73', line: '#262931',
+      'blue-d': '#b3c0ff', blue: '#8296ff', 'blue-br': '#5f78f5', 'blue-lt': '#2c376e', 'blue-tint': '#161b33',
+      'green-d': '#f1f2f5', green: '#8296ff', 'green-br': '#5f78f5', 'green-lt': '#2c376e',
+      amber: '#8296ff', 'amber-lt': '#b3c0ff',
+      btn: '#2f55e4', 'btn-hover': '#4669f0', 'tip-bg': '#22252d', 'line-g': 'rgba(255,255,255,.1)',
+      shadow: '0 0 0 1px rgba(255,255,255,.02)',
+    },
+  },
+  'broadsheet': {
+    // Newspaper: heavy black serif, black rules, no colour except a highlighter yellow.
+    fonts: { disp: '"Source Serif 4",Georgia,serif', ui: '"Archivo",system-ui,sans-serif', body: '"Source Serif 4",Georgia,serif' },
+    dispWeight: 800, bodySize: '17px', family: 'editorial',
+    glow: ['0,0,0,0', '0,0,0,0'],
+    light: {
+      paper: '#f8f7f3', paper2: '#eeece6', card: '#ffffff', 'shelf-band': '#eeece6',
+      ink: '#0a0a0a', ink2: '#262626', muted: '#5e5e5e', faint: '#a0a0a0', line: '#d9d6ce',
+      'blue-d': '#0a0a0a', blue: '#0a0a0a', 'blue-br': '#444444', 'blue-lt': '#cfcfcf', 'blue-tint': '#fff6c7',
+      'green-d': '#0a0a0a', green: '#f2c200', 'green-br': '#ffd633', 'green-lt': '#e2dfd7',
+      amber: '#d9a800', 'amber-lt': '#f2c200',
+      btn: '#0a0a0a', 'btn-hover': '#333333', 'tip-bg': '#0a0a0a', 'line-g': 'rgba(0,0,0,.14)',
+      shadow: 'none', 'shadow-g': '0 0 0 2px #0a0a0a',
+    },
+    dark: {
+      paper: '#0d0d0c', paper2: '#191917', card: '#141413', 'shelf-band': '#080808',
+      ink: '#f3f1ea', ink2: '#d2cfc6', muted: '#999690', faint: '#66645f', line: '#2e2d2a',
+      'blue-d': '#f3f1ea', blue: '#f3f1ea', 'blue-br': '#bdbab2', 'blue-lt': '#3a3935', 'blue-tint': '#2b2610',
+      'green-d': '#f3f1ea', green: '#f2c200', 'green-br': '#ffd633', 'green-lt': '#3a3935',
+      amber: '#f2c200', 'amber-lt': '#ffd633',
+      btn: '#f2c200', 'btn-hover': '#ffd633', 'tip-bg': '#24231f', 'line-g': 'rgba(255,255,255,.12)',
+      shadow: 'none', 'shadow-g': '0 0 0 2px #f3f1ea',
+    },
+    darkInk: '#0a0a0a',
+  },
+  'swiss': {
+    // Swiss/International: grotesk heads (Riso's type) on pure white, red accent, flat and gridded.
+    fonts: { disp: '"Space Grotesk",system-ui,sans-serif', ui: '"Space Grotesk",system-ui,sans-serif', body: '"Inter",system-ui,sans-serif' },
+    dispWeight: 700, family: 'editorial',
+    glow: ['0,0,0,0', '0,0,0,0'],
+    light: {
+      paper: '#ffffff', paper2: '#f2f2f2', card: '#ffffff', 'shelf-band': '#f2f2f2',
+      ink: '#000000', ink2: '#1f1f1f', muted: '#5c5c5c', faint: '#a0a0a0', line: '#e0e0e0',
+      'blue-d': '#c4160f', blue: '#e2231a', 'blue-br': '#f0574f', 'blue-lt': '#f8c1bd', 'blue-tint': '#fff1f0',
+      'green-d': '#000000', green: '#e2231a', 'green-br': '#f0574f', 'green-lt': '#dcdcdc',
+      amber: '#e2231a', 'amber-lt': '#f0574f',
+      btn: '#e2231a', 'btn-hover': '#000000', 'tip-bg': '#000000', 'line-g': 'rgba(0,0,0,.1)',
+      shadow: 'none', 'shadow-g': 'none',
+    },
+    dark: {
+      paper: '#000000', paper2: '#141414', card: '#0b0b0b', 'shelf-band': '#000000',
+      ink: '#ffffff', ink2: '#d6d6d6', muted: '#9a9a9a', faint: '#666666', line: '#262626',
+      'blue-d': '#ff7a72', blue: '#ff4d44', 'blue-br': '#e2231a', 'blue-lt': '#5c1714', 'blue-tint': '#240a09',
+      'green-d': '#ffffff', green: '#ff4d44', 'green-br': '#e2231a', 'green-lt': '#333333',
+      amber: '#ff4d44', 'amber-lt': '#ff7a72',
+      btn: '#e2231a', 'btn-hover': '#ff4d44', 'tip-bg': '#1c1c1c', 'line-g': 'rgba(255,255,255,.1)',
+      shadow: 'none',
     },
   },
   'midnight': {
@@ -132,6 +205,7 @@ const STYLES = {
   },
 };
 
+const CARDS = '.stat,.feat-card,.pickcard,.bookshelf-unit,.yir-card,.yir-hero,.sheet,.ft-card,.lead-stats,.feature,.feat-panel,.panel,.nowcard,.acard,.booksheet,.matrix-wrap,.search-panel';
 const DISPLAY = 'h1,h2,h3,.disp,.ft-title,.pc-t,.yir-yr,.yir-hero-n,.stat .big,.rc-year,.now-t,.sheet h2,.apop-title h2';
 const ON_ACCENT = '.chip.on,.fpill .fx,.section-head .more,.rec-submit,.lensbar .lreset:hover,.showmore:hover,.tab.recapbtn:hover,.tab.copylink:hover,.rb-dl,footer.ft .ft-li:hover,.ft-tag,.latest-cue,.tagchip:hover,.browse-all,a.browse-all,.ctabtn,.navrec';
 
@@ -170,14 +244,26 @@ for (const [s, st] of Object.entries(STYLES)) {
 
 // Per-style character beyond tokens.
 css += `
-/* editorial: hairlines instead of soft shadows, squarer corners, small-caps labels */
-:root[data-style="editorial"] .kicker{letter-spacing:.16em}
-:root[data-style="editorial"] :is(.stat,.feat-card,.pickcard,.bookshelf-unit,.yir-card,.sheet,.ft-card){border-radius:4px}
-:root[data-style="editorial"] :is(.browse-all,.section-head .more,.ctabtn,.navrec,.chip,.tagchip){border-radius:3px}
-:root[data-style="editorial"] .bookshelf-unit::before,:root[data-style="editorial"] .yir-card::before{background:var(--ink);height:2px}
-:root[data-style="editorial"] .hero h1{font-weight:500;font-style:italic;letter-spacing:-.015em}
+/* editorial family: hairlines instead of soft shadows, squarer corners */
+${Object.keys(STYLES).filter(k => STYLES[k].family === 'editorial').map(k => `:root[data-style="${k}"]`).map(r => `${r} .kicker{letter-spacing:.16em}
+${r} :is(${CARDS}){border-radius:4px}
+${r} :is(.browse-all,.section-head .more,.ctabtn,.navrec,.chip,.tagchip){border-radius:3px}
+${r} .bookshelf-unit::before,${r} .yir-card::before{background:var(--ink);height:2px}`).join('\n')}
+:root[data-style="editorial"] .hero h1,:root[data-style="editorial-blue"] .hero h1{font-weight:500;font-style:italic;letter-spacing:-.015em}
+/* broadsheet: double rule under the nav, heavy rules, yellow highlighter behind kickers */
+:root[data-style="broadsheet"] nav{border-bottom:3px double var(--ink)}
+:root[data-style="broadsheet"] :is(.lead-stats,.feature,.feat-panel,.pickcard){border-color:var(--ink)}
+:root[data-style="broadsheet"] .bookshelf-unit::before{height:4px}
+:root[data-style="broadsheet"] .hero h1{letter-spacing:-.025em}
+:root[data-style="broadsheet"] .kicker{background:linear-gradient(transparent 55%,var(--green) 55%);color:var(--ink);padding:0 2px}
+/* swiss: flat, gridded, all-square, tight caps */
+:root[data-style="swiss"] :is(${CARDS},.browse-all,.section-head .more,.ctabtn,.navrec,.chip,.tagchip,.themebtn){border-radius:0}
+:root[data-style="swiss"] :is(.lead-stats,.feature,.feat-panel,.pickcard){border-color:var(--ink)}
+:root[data-style="swiss"] .bookshelf-unit::before{background:var(--blue);height:6px;border-radius:0}
+:root[data-style="swiss"] .hero h1{letter-spacing:-.045em;font-size:clamp(2.4rem,6vw,4.2rem)}
+:root[data-style="swiss"] .kicker{color:var(--blue)}
 /* riso: ink outlines + offset shadows, pill buttons */
-:root[data-style="riso"] :is(.stat,.feat-card,.pickcard,.bookshelf-unit,.yir-card){border:2px solid var(--ink)}
+:root[data-style="riso"] :is(.lead-stats,.feature,.feat-panel,.pickcard){border:2px solid var(--ink)}
 :root[data-style="riso"] .bookshelf-unit::before,:root[data-style="riso"] .yir-card::before{background:linear-gradient(90deg,var(--blue) 0 50%,var(--green) 50% 100%);height:6px}
 :root[data-style="riso"] :is(.browse-all,.section-head .more,.ctabtn,.navrec){border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
 :root[data-style="riso"] .kicker{color:var(--green-d)}
