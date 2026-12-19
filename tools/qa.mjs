@@ -30,7 +30,7 @@ const htmlFiles = [];
 
 const pages = htmlFiles.map((f) => {
   const rel = path.relative(DIST, f);
-  return { file: rel, route: '/' + rel.replace(/index\.html$/, '').replace(/\/$/, ''), html: read(f) };
+  return { file: rel, route: '/' + rel.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, ''), html: read(f) };
 });
 const notFound = pages.find((p) => p.file === '404.html');
 const generated = pages.filter((p) => p !== notFound);
@@ -43,17 +43,7 @@ console.log(`\nQA — ${pages.length} HTML files in dist/\n${'='.repeat(66)}`);
 
 // ---------------------------------------------------------------- data
 const books = JSON.parse(read(path.join(SRC, 'data/books.json'))).books;
-// The title-recovery bridge is retired — the Worker reads Title correctly now, so the file is
-// gone. This stays guarded only so an older checkout still runs.
-const recovery = new Map();
-const recoveryPath = path.join(SRC, 'data/titles.recovery.txt');
-if (fs.existsSync(recoveryPath)) {
-  for (const line of read(recoveryPath).split('\n')) {
-    if (!line.trim() || line.startsWith('#')) continue;
-    const i = line.indexOf('~~'); if (i > 0) recovery.set(line.slice(0, i), line.slice(i + 2));
-  }
-}
-const enriched = books.map((b) => ({ ...b, title: b.title || recovery.get(b.id) || '', public: b.public !== false }));
+const enriched = books.map((b) => ({ ...b, title: b.title || '', public: b.public !== false }));
 const ledger = JSON.parse(read(path.join(SRC, 'data/slugs.json'))).slugs;
 const readBooks = enriched.filter((b) => b.shelf === 'read' && b.public);
 const themesCfg = JSON.parse(read(path.join(SRC, 'data/themes.json'))).themes.slice().sort((a, b) => a.order - b.order);

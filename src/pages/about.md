@@ -1,6 +1,6 @@
 ---
 title: About Alex Drost — Alex Drost’s Bookshelf
-description: Alex Drost is a CPA and VP of Finance & Growth at Hall CPA, in metro Detroit. This is the reader behind a shelf of {{COUNT}} annotated books and the threads between them.
+description: Alex Drost is a CPA and VP of Finance & Growth at Hall CPA, in metro Detroit. This shelf holds {{COUNT}} annotated books and the threads between them.
 kicker: About
 h1: About Alex Drost
 standfirst: A CPA in metro Detroit, reading mostly nonfiction and keeping track of where the books touch each other.
