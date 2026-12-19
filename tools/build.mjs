@@ -300,6 +300,8 @@ const authorIndex = [...authorHref].map(([name, href]) => {
   const themes = [...themeCount].sort((a, b) => b[1] - a[1])
     .map(([source, n]) => ({ source, n, ...(themeIndex.find((x) => x.source === source) || {}) }))
     .filter((t) => t.slug);
+  const themeTotal = themes.reduce((n, t) => n + t.n, 0) || 1;
+  for (const t of themes) t.pct = Math.round((t.n / themeTotal) * 1000) / 10;
   // Other authors this writer's books are hand-connected to, strongest first.
   const linked = new Map();
   for (const b of list) for (const c of b.connections || []) {
@@ -323,6 +325,8 @@ const authorIndex = [...authorHref].map(([name, href]) => {
     firstRead: years.length ? Math.min(...years) : null, lastRead: years.length ? Math.max(...years) : null,
     pubFrom: pubYears.length ? Math.min(...pubYears) : null, pubTo: pubYears.length ? Math.max(...pubYears) : null,
     tiles: list.filter((b) => b.hasCover).slice(0, 5),
+    fan: list.filter((b) => b.hasCover).slice(0, 7),
+    color: themes[0] ? themes[0].color : '#8a8f98',
   };
 }).sort((a, b) => b.books.length - a.books.length || a.name.localeCompare(b.name, 'en'));
 // Two-book authors: listed on /authors, no page of their own.

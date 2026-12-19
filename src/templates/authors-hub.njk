@@ -4,22 +4,21 @@
       <h1>The authors I keep coming back to</h1>
       <p class="standfirst">Most writers on the shelf appear once. These {{ authorIndex.length }} have {{ authorMin }} or more books each, so they get a page of their own.</p>
     </div>
+    {# Compact cards: a small fanned stack of covers beside the name, so fourteen authors fit
+       on a phone without 600px per card. Ordered by number of books. #}
     <div class="pagesec">
-      <div class="themegrid authorgrid">
+      <div class="acards">
         {% for a in authorIndex %}
-        <a class="themecard authorcard" href="{{ a.href }}">
-          <span class="tc-bar" style="background:{{ a.themes[0].color if a.themes.length else '#8a8f98' }}"></span>
-          {% if a.tiles.length %}
-          <span class="tc-tiles">
-            {% for b in a.tiles %}<span class="tc-tile"><img src="/covers/{{ b.id }}.jpg" width="88" height="132" alt="" loading="lazy"></span>{% endfor %}
+        <a class="acard" href="{{ a.href }}" style="--accent:{{ a.color }}">
+          <span class="ac-fan" aria-hidden="true">
+            {% for b in a.fan | take(4) %}<span class="ac-cov" style="--i:{{ loop.index0 }}"><img src="/covers/{{ b.id }}.jpg" width="70" height="105" alt="" loading="lazy"></span>{% endfor %}
           </span>
-          {% endif %}
-          <span class="tc-head">
-            <span class="tc-name">{{ a.name }}</span>
-            <span class="tc-count">{{ a.books.length }}</span>
+          <span class="ac-body">
+            <span class="ac-name">{{ a.name }}</span>
+            <span class="ac-meta">{{ a.books.length }} books{% if a.firstRead %} &middot; read {% if a.firstRead == a.lastRead %}{{ a.firstRead }}{% else %}{{ a.firstRead }}&ndash;{{ a.lastRead }}{% endif %}{% endif %}</span>
+            <span class="ac-mix">{% for t in a.themes %}<i style="flex:{{ t.n }};background:{{ t.color }}"></i>{% endfor %}</span>
+            <span class="ac-themes">{% for t in a.themes | take(2) %}{{ t.name }}{% if not loop.last %} &middot; {% endif %}{% endfor %}</span>
           </span>
-          <span class="tc-intro">{% for t in a.themes | take(3) %}{{ t.name }}{% if not loop.last %} &middot; {% endif %}{% endfor %}{% if a.firstRead %} &mdash; read {% if a.firstRead == a.lastRead %}{{ a.firstRead }}{% else %}{{ a.firstRead }}&ndash;{{ a.lastRead }}{% endif %}{% endif %}</span>
-          <span class="tc-go">See {{ a.books.length }} books &rarr;</span>
         </a>
         {% endfor %}
       </div>
@@ -29,7 +28,10 @@
     <div class="section-head"><h2>Read twice</h2><span class="sub">{{ authorPairs.length }} more writers with two books each</span></div>
     <ul class="author-pairs">
       {% for p in authorPairs %}
-      <li><span class="ap-name">{{ p.name }}</span> <span class="ap-books">{% for b in p.books %}<a href="{{ b.href }}">{{ b.shortTitle }}</a>{% if not loop.last %} &middot; {% endif %}{% endfor %}</span></li>
+      <li>
+        <span class="ap-covs" aria-hidden="true">{% for b in p.books %}{% if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" width="34" height="51" alt="" loading="lazy">{% endif %}{% endfor %}</span>
+        <span><span class="ap-name">{{ p.name }}</span><span class="ap-books">{% for b in p.books %}<a href="{{ b.href }}">{{ b.shortTitle }}</a>{% if not loop.last %} &middot; {% endif %}{% endfor %}</span></span>
+      </li>
       {% endfor %}
     </ul>
     {% endif %}

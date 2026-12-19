@@ -1,36 +1,63 @@
 {% extends "_layout.njk" %}
 {% block content %}
-    <div class="page-head">
-      <h1>{{ author.name }}</h1>
-      <p class="standfirst">{{ author.books.length }} books read{% if author.firstRead and author.lastRead %}{% if author.firstRead == author.lastRead %} in {{ author.firstRead }}{% else %} between {{ author.firstRead }} and {{ author.lastRead }}{% endif %}{% endif %}{% if author.pubFrom and author.pubTo and author.pubFrom != author.pubTo %}, published {{ author.pubFrom }}&ndash;{{ author.pubTo }}{% endif %}{% if author.pages %} &middot; {{ author.pages | num }} pages in all{% endif %}.</p>
-      {% if author.themes.length %}
-      <div class="mthemes author-themes">
-        {% for t in author.themes %}<a class="mtheme" href="/themes/{{ t.slug }}" style="--dot:{{ t.color }}">{{ t.name }} <span class="c">{{ t.n }}</span></a>{% endfor %}
+    {# Hero: the author's covers fanned like a stack pulled off the shelf, on a band tinted
+       with the author's lead theme colour. Decorative only (alt=""), the list below has the
+       real links. #}
+    <div class="author-hero" style="--accent:{{ author.color }}">
+      <div class="ah-text">
+        <h1>{{ author.name }}</h1>
+        <p class="ah-stats">
+          <span><b>{{ author.books.length }}</b> books read</span>
+          {% if author.pages %}<span><b>{{ author.pages | num }}</b> pages</span>{% endif %}
+          {% if author.firstRead and author.lastRead %}<span><b>{% if author.firstRead == author.lastRead %}{{ author.firstRead }}{% else %}{{ author.firstRead }}&ndash;{{ author.lastRead }}{% endif %}</b> read</span>{% endif %}
+          {% if author.pubFrom and author.pubTo and author.pubFrom != author.pubTo %}<span><b>{{ author.pubFrom }}&ndash;{{ author.pubTo }}</b> published</span>{% endif %}
+        </p>
+      </div>
+      {% if author.fan.length %}
+      <div class="ah-fan" style="--n:{{ author.fan.length }}" aria-hidden="true">
+        {% for b in author.fan %}<span class="ah-cov" style="--i:{{ loop.index0 }}"><img src="/covers/{{ b.id }}.jpg" width="110" height="165" alt="" loading="{{ 'lazy' if loop.index0 > 2 else 'eager' }}"></span>{% endfor %}
       </div>
       {% endif %}
     </div>
 
+    {% if author.themes.length %}
+    <div class="theme-mix" aria-label="Themes across these books">
+      <div class="tm-bar">{% for t in author.themes %}<a href="/themes/{{ t.slug }}" style="flex:{{ t.n }};background:{{ t.color }}" title="{{ t.name }}: {{ t.n }}"></a>{% endfor %}</div>
+      <div class="tm-legend">{% for t in author.themes %}<a href="/themes/{{ t.slug }}"><span class="tm-dot" style="background:{{ t.color }}"></span>{{ t.name }} <span class="tm-n">{{ t.n }}</span></a>{% endfor %}</div>
+    </div>
+    {% endif %}
+
     <div class="section-head"><h2>The books</h2><span class="sub">most recent read first</span></div>
-    {# GUARDRAIL 5 holds: the hub card is cover, title, author, year and one teaser line. #}
-    <div class="cardlist">
+    {# GUARDRAIL 5 holds: the hub card is cover, title, year and one teaser line. The
+       author's name is dropped from each card here; the page heading already says it. #}
+    {% set hideAuthor = true %}
+    <div class="cardlist author-cards">
       {% for book in author.books %}{% include "_partials/book-card.njk" %}{% endfor %}
     </div>
 
     {% if author.byPub.length > 1 %}
-    <div class="section-head"><h2>In publication order</h2><span class="sub">how the work has moved</span></div>
-    <ol class="author-pubs">
-      {% for b in author.byPub %}<li><span class="ap-y">{{ b.yearPub or '—' }}</span><a href="{{ b.href }}">{{ b.shortTitle }}</a></li>{% endfor %}
+    <div class="section-head"><h2>In publication order</h2><span class="sub">{{ author.pubFrom }} to {{ author.pubTo }}</span></div>
+    <ol class="pub-strip">
+      {% for b in author.byPub %}
+      <li><a href="{{ b.href }}">
+        <span class="ps-cov">{% if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" width="80" height="120" alt="" loading="lazy">{% endif %}</span>
+        <span class="ps-y">{{ b.yearPub or '—' }}</span>
+        <span class="ps-t">{{ b.shortTitle }}</span>
+      </a></li>
+      {% endfor %}
     </ol>
     {% endif %}
 
     {% if author.connected.length %}
-    <div class="section-head"><h2>Connected writers</h2><span class="sub">authors these books are linked to on the connection map</span></div>
-    <ul class="author-links">
+    <div class="section-head"><h2>Connected writers</h2><span class="sub">linked on the connection map</span></div>
+    <ul class="conn-writers">
       {% for c in author.connected %}
-      <li>
-        {% if c.href %}<a class="al-name" href="{{ c.href }}">{{ c.name }}</a>{% else %}<span class="al-name">{{ c.name }}</span>{% endif %}
-        <span class="al-n">{{ c.n }} link{% if c.n != 1 %}s{% endif %}</span>
-        <span class="al-via">via {% for b in c.books %}<a href="{{ b.href }}">{{ b.shortTitle }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>
+      <li class="cw{% if c.href %} has-page{% endif %}">
+        <span class="cw-covs" aria-hidden="true">{% for b in c.books %}{% if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" width="44" height="66" alt="" loading="lazy">{% endif %}{% endfor %}</span>
+        <span class="cw-body">
+          {% if c.href %}<a class="cw-name" href="{{ c.href }}">{{ c.name }} &rarr;</a>{% else %}<span class="cw-name">{{ c.name }}</span>{% endif %}
+          <span class="cw-via">{{ c.n }} link{% if c.n != 1 %}s{% endif %} via {% for b in c.books %}<a href="{{ b.href }}">{{ b.shortTitle }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>
+        </span>
       </li>
       {% endfor %}
     </ul>
