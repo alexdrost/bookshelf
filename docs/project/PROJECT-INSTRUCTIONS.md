@@ -239,11 +239,11 @@ Routine work, such as adding a few books, backfilling ASINs, a copy tweak, or a 
 | `GOODREADS-RECONCILE.md` | The CSV import workflow, and what the CSV is and isn't authoritative for |
 | `RECONCILIATION-LOG.md` | Dated history of every CSV pull. **Append to it; never rewrite it.** Mirror each entry into the Notion note |
 | `SYSTEM-MAP.md` | Pipeline architecture, repo layout, routes, nav, palette, dark mode, build, deploy |
-| `claude/BOOKSHELF-OPERATIONS.md` | How the whole thing runs day to day |
-| `claude/WORKER-DEPLOY.md` | Deploying the sync Worker, `/all`, the meter, icons, and every error it can emit |
-| `claude/COVER-SYNC-DEPLOY.md` | History of the `/covers` route; its refusal rules are still accurate |
-| `claude/bookshelf_sync_worker.js` | A copy of the Worker, current as of the 8 Nov deploy. The repo's `tools/bookshelf_sync_worker.js` stays canonical |
-| `claude/EDITING-GUIDE.md` | Where to change what: Notion vs `themes.json` vs `build.mjs` vs page copy |
+| `docs/BOOKSHELF-OPERATIONS.md` | How the whole thing runs day to day |
+| `docs/WORKER-DEPLOY.md` | Deploying the sync Worker, `/all`, the meter, icons, and every error it can emit |
+| `docs/COVER-SYNC-DEPLOY.md` | History of the `/covers` route; its refusal rules are still accurate |
+| `tools/bookshelf_sync_worker.js` | The Worker, current as of the 8 Nov deploy. The only canonical copy |
+| `docs/EDITING-GUIDE.md` | Where to change what: Notion vs `themes.json` vs `build.mjs` vs page copy |
 | `SITE-AUDIT-2026-11.md` | The Nov 2026 site audit and phased build plan, with status per phase |
 
 ---
