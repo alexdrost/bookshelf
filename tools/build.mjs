@@ -122,6 +122,10 @@ const coversStaged = exists(coversDir) && fs.readdirSync(coversDir).some((f) => 
 
 const books = data.books.map((b) => {
   const book = { ...b };
+  // Goodreads imports carry runs of spaces inside author names ("John       Bolton"). HTML
+  // collapses them on screen, but <title>, meta descriptions, OG cards and JSON-LD keep them
+  // verbatim. Normalise here; the source fix is in Notion.
+  if (typeof book.author === 'string') book.author = book.author.replace(/\s+/g, ' ').trim();
   if (!String(book.title || '').trim() && recovery.has(book.id)) { book.title = recovery.get(book.id); recovered++; }
   book.public = book.public !== false;
   book.hasCover = exists(path.join(coversDir, `${book.id}.jpg`));
@@ -716,6 +720,24 @@ function copyDir(from, to) {
 copyDir(path.join(SRC, 'styles'), path.join(DIST, 'styles'));
 copyDir(path.join(SRC, 'assets'), path.join(DIST, 'assets'));
 const coverCount = copyDir(path.join(SRC, 'covers'), path.join(DIST, 'covers'));
+// Covers render at 170px wide at most (340px on a 2x screen), but a few arrive from the
+// Worker as multi-megabyte print scans (up to 3.8 MB). Downscale anything wider than
+// COVER_MAX_W in dist/ only — src/covers stays exactly what the Worker wrote, and the OG
+// layer keeps reading the originals from src/.
+const COVER_MAX_W = 600;
+let coversResized = 0;
+{
+  const { default: sharp } = await import('sharp');
+  const dir = path.join(DIST, 'covers');
+  for (const f of exists(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.jpg')) : []) {
+    const file = path.join(dir, f);
+    const { width } = await sharp(file).metadata();
+    if (!width || width <= COVER_MAX_W) continue;
+    const buf = await sharp(file).resize({ width: COVER_MAX_W }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+    fs.writeFileSync(file, buf);
+    coversResized++;
+  }
+}
 // The published books.json is a FILTERED copy, not a straight passthrough. A book can be
 // fully enriched in Notion — summary, core ideas, tags, connections — while still sitting on
 // the reading or TBR shelf. None of that renders anywhere until it is `read`, and it should
@@ -814,6 +836,7 @@ line();
 line(B('ASSETS'));
 if (!coversStaged) line('  ! src/covers/ is empty in this workspace — covers live in the GitHub repo.');
 line(`  covers copied ....... ${coverCount}`);
+line(`  covers downscaled ... ${coversResized}   (wider than ${COVER_MAX_W}px, dist/ only)`);
 line(`  missing covers ...... ${books.filter((b) => !b.hasCover).length}${coversStaged ? '' : ' (expected: not staged here)'}`);
 line(`  missing ISBN ........ ${v.missingIsbn.length}`);
 line(`  pages "0" ........... ${v.zeroPages.length}`);

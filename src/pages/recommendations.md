@@ -1,5 +1,5 @@
 ---
-title: Recommendations — Alex Drost's Bookshelf
+title: Recommendations — Alex Drost’s Bookshelf
 description: The {{PICKCOUNT}} books from a {{COUNT}}-book shelf that were worth the time — the ones that changed how I read everything after them.
 kicker: Recommendations
 h1: Books I&rsquo;d actually recommend
