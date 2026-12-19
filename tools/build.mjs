@@ -6,6 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import nunjucks from 'nunjucks';
+import sharp from 'sharp';
 import { assignSlugs } from './slugify.mjs';
 import { validate, proseWords, LAUNCH_THRESHOLD, TARGET_THRESHOLD } from './validate.mjs';
 import {
@@ -479,6 +480,7 @@ const NAV = [
   { label: 'Explore', explore: true, items: [
     { label: 'Connections', path: '/connections' },
     { label: 'Authors', path: '/authors' },
+    { label: 'Shelf map', path: '/map' },
     { label: 'Analytics', path: '/analytics' },
     { label: 'Recommendations', path: '/recommendations', mobileOnly: true },
   ] },
@@ -495,6 +497,7 @@ fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 
 const writtenRoutes = [];
+let mapBytes = 0;
 function emit(routePath, templateName, ctx, { indexable = true, priority = 0.5 } = {}) {
   const page = ctx.page;
   page.breadcrumbJson = breadcrumb(page.trail || [{ name: 'Bookshelf', path: '/' }, { name: page.crumb, path: page.path }]);
@@ -737,6 +740,59 @@ for (const y of yearIndex) {
   }, { priority: 0.8 });
 }
 
+// ---- /map ---------------------------------------------------------------
+// The shelf map: every read book as its cover on a pan-and-zoom canvas, regrouped by
+// theme, author, connection web or year. Everything it needs ships in one small JSON file
+// plus one cover atlas, so the page makes two requests instead of 300 cover fetches.
+// Read books only — the same shelf gate as books.json, and no summaries or dates beyond
+// the year read, which /timeline already publishes.
+{
+  const ATLAS_W = 80, ATLAS_H = 120, ATLAS_COLS = 20;
+  // A co-written book sits in the cluster of whichever of its authors has the most books
+  // on the shelf (Peril goes to Woodward, not Costa). `aa` keeps the full byline for display.
+  const placeAuthor = (b) => (b.authorList || []).slice().sort((x, y) =>
+    (authorBooks.get(y) || []).length - (authorBooks.get(x) || []).length)[0] || 'Unknown';
+  const withCover = orderedRead.filter((b) => b.hasCover);
+  const atlasIndex = new Map(withCover.map((b, i) => [b.id, i]));
+  const rows = Math.max(1, Math.ceil(withCover.length / ATLAS_COLS));
+  const tiles = await Promise.all(withCover.map(async (b, i) => ({
+    input: await sharp(path.join(coversDir, `${b.id}.jpg`)).resize(ATLAS_W, ATLAS_H, { fit: 'cover' }).toBuffer(),
+    left: (i % ATLAS_COLS) * ATLAS_W, top: Math.floor(i / ATLAS_COLS) * ATLAS_H,
+  })));
+  const atlasBuf = await sharp({ create: { width: ATLAS_COLS * ATLAS_W, height: rows * ATLAS_H, channels: 3, background: '#ffffff' } })
+    .composite(tiles).webp({ quality: 74 }).toBuffer();
+  const atlasName = `atlas.${crypto.createHash('sha256').update(atlasBuf).digest('hex').slice(0, 10)}.webp`;
+  fs.mkdirSync(path.join(DIST, 'map'), { recursive: true });
+  fs.writeFileSync(path.join(DIST, 'map', atlasName), atlasBuf);
+
+  const mapData = {
+    atlas: { url: `/map/${atlasName}`, w: ATLAS_W, h: ATLAS_H, cols: ATLAS_COLS },
+    themes: themeIndex.map((t) => ({ source: t.source, name: t.name, slug: t.slug })),
+    authorPages: Object.fromEntries(authorHref),
+    books: orderedRead.map((b) => ({
+      id: b.id, t: b.shortTitle, a: placeAuthor(b), aa: authorName(b.author), th: b.themes || [], y: b.yearRead || '',
+      s: b.slug, c: atlasIndex.has(b.id) ? atlasIndex.get(b.id) : -1,
+      k: [...(cmap.get(b.id) || [])].filter((id) => byId.get(id) && byId.get(id).shelf === 'read'),
+    })),
+  };
+  const mapJson = JSON.stringify(mapData);
+  const mapJsonName = `data/map.${crypto.createHash('sha256').update(mapJson).digest('hex').slice(0, 10)}.json`;
+  fs.mkdirSync(path.join(DIST, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(DIST, mapJsonName), mapJson);
+  mapBytes = atlasBuf.length + mapJson.length;
+
+  const page = {
+    path: '/map', crumb: 'Shelf map', title: 'The Shelf Map — Alex Drost’s Bookshelf',
+    description: describe(`All ${site.readCount} books as covers on one map — grouped by theme, by author, by year, or pulled together by the ${site.uniqueConnections.toLocaleString('en-US')} links between them.`),
+    h1Plain: 'The shelf map',
+    trail: [{ name: 'Bookshelf', path: '/' }, { name: 'Shelf map', path: '/map' }],
+  };
+  emit('/map', 'map.njk', {
+    page, mapDataUrl: `/${mapJsonName}`,
+    themeKey: themeIndex.map((t) => ({ source: t.source, name: t.name, color: THEME_COLORS[t.source] || THEME_COLORS.Other })),
+  }, { priority: 0.6 });
+}
+
 // ---- /analytics ---------------------------------------------------------
 {
   const page = {
@@ -936,6 +992,9 @@ line();
   }
   line();
 }
+line(B('SHELF MAP'));
+line(`  data + atlas ........ ${(mapBytes / 1024).toFixed(0)} kB`);
+line();
 line(B('OG IMAGES'));
 line(`  cards rendered ...... ${ogResult.count}   (${OG.jobs.length - 1} jpeg + share.png)`);
 line(`  render time ......... ${ogResult.seconds.toFixed(1)}s`);

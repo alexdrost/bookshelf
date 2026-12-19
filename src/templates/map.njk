@@ -1,0 +1,40 @@
+{% extends "_layout.njk" %}
+{% block content %}
+    <div class="page-head wide">
+      <h1>The shelf map</h1>
+      <p class="standfirst">Every book on the shelf as its cover, on one surface you can drag and zoom. Regroup it by theme, by author, by the links between books, or by year &mdash; the covers move to their new places.</p>
+    </div>
+
+    <div class="smap" id="smap" data-src="{{ mapDataUrl }}">
+      <div class="smap-bar">
+        <div class="smap-modes" role="tablist" aria-label="Group the covers by">
+          <button type="button" role="tab" data-mode="themes" aria-selected="true">Themes</button>
+          <button type="button" role="tab" data-mode="authors" aria-selected="false">Authors</button>
+          <button type="button" role="tab" data-mode="web" aria-selected="false">Web</button>
+          <button type="button" role="tab" data-mode="years" aria-selected="false">Years</button>
+        </div>
+        <div class="smap-find">
+          <input id="smapSearch" type="search" list="smapList" autocomplete="off" placeholder="Find a book or author&hellip;" aria-label="Find a book or author on the map">
+          <datalist id="smapList"></datalist>
+        </div>
+        <label class="smap-tog"><input type="checkbox" id="smapLinks"> All links</label>
+        <button type="button" class="smap-btn" id="smapFit" title="Fit everything in view">Fit &#8634;</button>
+      </div>
+      <div class="smap-stage" id="smapStage">
+        <canvas id="smapCanvas" aria-label="Map of book covers. Use the library or theme pages for a text list." role="img"></canvas>
+        <div class="smap-loading" id="smapLoading">Laying out {{ site.readCount }} covers&hellip;</div>
+        <div class="smap-tip" id="smapTip" hidden></div>
+        <div class="smap-zoom">
+          <button type="button" class="smap-btn" id="smapIn" aria-label="Zoom in">+</button>
+          <button type="button" class="smap-btn" id="smapOut" aria-label="Zoom out">&minus;</button>
+        </div>
+        <aside class="smap-panel" id="smapPanel" hidden aria-live="polite"></aside>
+      </div>
+      <div class="smap-key" id="smapKey">
+        {% for t in themeKey %}<button type="button" class="smap-chip" data-theme="{{ t.source }}" style="--tc:{{ t.color }}"><i aria-hidden="true"></i>{{ t.name }}</button>{% endfor %}
+      </div>
+      <p class="smap-hint">Drag to move &middot; scroll or pinch to zoom &middot; hover a cover to see its links &middot; click a cover, theme or author to open it. Click a theme below to light it up.</p>
+    </div>
+    <noscript><p>The shelf map needs JavaScript. Every book is also listed in <a href="/library">the library</a> and on <a href="/themes">the theme pages</a>.</p></noscript>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('/assets/js/shelfmap.js') }}" defer></script>{% endblock %}

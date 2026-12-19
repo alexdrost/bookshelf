@@ -54,7 +54,7 @@
       <div class="section-head has-action">
         <h2>Connected to {{ connections.length }} other books</h2>
         {# Hash fragment, not a query parameter — creates no new indexable URL. #}
-        {% if connections.length %}<a class="mapbtn" href="/connections#book={{ book.id }}">See the connection map <span aria-hidden="true">&rarr;</span></a>{% endif %}
+        {% if connections.length %}<a class="mapbtn" href="/connections#book={{ book.id }}">See the connection map <span aria-hidden="true">&rarr;</span></a>{% endif %} <a class="mapbtn" href="/map#book={{ book.slug }}">Find it on the shelf map <span aria-hidden="true">&rarr;</span></a>
       </div>
       {% if connections.length %}
       <div class="cardlist">
