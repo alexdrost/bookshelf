@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(**/src/data/books.json)",
+      "Write(**/src/data/books.json)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(git merge:*)"
+    ]
+  }
+}
