@@ -205,6 +205,47 @@ const STYLES = {
   },
 };
 
+
+// Colour variations of the shortlisted styles: same type and structure as the base, only
+// palette tokens change. `base` lets the per-style extras below cover the variants too.
+const VARIANTS = {
+  'editorial-oxblood': { base: 'editorial',
+    light: { paper: '#f8f5ef', paper2: '#efeae1', card: '#fffdf9', line: '#e3dcd0', ink: '#16110f', ink2: '#33291f',
+      'blue-d': '#6e1620', blue: '#8c1c24', 'blue-br': '#b34a52', 'blue-lt': '#e7c2c4', 'blue-tint': '#f8ecec', amber: '#8c1c24', 'amber-lt': '#b34a52', 'btn-hover': '#6e1620' },
+    dark: { 'blue-d': '#f0a0a6', blue: '#d9707a', 'blue-br': '#b34a52', 'blue-lt': '#4d1a1e', 'blue-tint': '#25110f', amber: '#d9707a', 'amber-lt': '#f0a0a6', btn: '#8c1c24', 'btn-hover': '#a3262f' } },
+  'editorial-tangerine': { base: 'editorial',
+    light: { paper: '#ffffff', paper2: '#f4f3f0', card: '#ffffff', line: '#e6e3dd',
+      'blue-d': '#b23e0c', blue: '#d9541e', 'blue-br': '#f08250', 'blue-lt': '#f8cdb5', 'blue-tint': '#fdf0e8', amber: '#d9541e', 'amber-lt': '#f08250', 'btn-hover': '#b23e0c' },
+    dark: { 'blue-d': '#ffb08a', blue: '#ff8a52', 'blue-br': '#e0662d', 'blue-lt': '#5a2a14', 'blue-tint': '#2a170d', amber: '#ff8a52', 'amber-lt': '#ffb08a', btn: '#d9541e', 'btn-hover': '#ea6630' } },
+  'broadsheet-salmon': { base: 'broadsheet',
+    light: { paper: '#fbeee2', paper2: '#f3e0cf', card: '#fff8f1', 'shelf-band': '#f3e0cf', line: '#e6d2bf', 'blue-tint': '#ffe7c7',
+      green: '#ff9e1b', 'green-br': '#ffb84d', amber: '#e07f00', 'amber-lt': '#ff9e1b' },
+    dark: { paper: '#140f0c', paper2: '#211914', card: '#1a1410', 'blue-tint': '#2e1f0e', green: '#ff9e1b', 'green-br': '#ffb84d', amber: '#ff9e1b', 'amber-lt': '#ffb84d', btn: '#ff9e1b', 'btn-hover': '#ffb84d' } },
+  'broadsheet-bluepencil': { base: 'broadsheet',
+    light: { paper: '#f6f7f8', paper2: '#eaecef', card: '#ffffff', 'shelf-band': '#eaecef', line: '#d6dadf', 'blue-tint': '#e4f1ff',
+      green: '#7cc4ff', 'green-br': '#a6d6ff', amber: '#2f8ad6', 'amber-lt': '#7cc4ff' },
+    dark: { paper: '#0b0d10', paper2: '#171a1f', card: '#121418', 'blue-tint': '#0f2233', green: '#5bb4ff', 'green-br': '#8ccbff', amber: '#5bb4ff', 'amber-lt': '#8ccbff', btn: '#5bb4ff', 'btn-hover': '#8ccbff' } },
+  'reading-room-navy': { base: 'reading-room',
+    light: { ink: '#1a2230', ink2: '#323d4f', muted: '#626b78',
+      'blue-d': '#1c2f4a', blue: '#2b4568', 'blue-br': '#5d7aa0', 'blue-lt': '#bccbdd', 'blue-tint': '#e8edf4', btn: '#1c2f4a', 'btn-hover': '#122036', 'tip-bg': '#1a2230', 'line-g': 'rgba(43,69,104,.16)', 'shadow-g': '0 8px 28px rgba(43,69,104,.18)' },
+    dark: { paper: '#10141b', paper2: '#1b212b', card: '#161b24', line: '#2a313d',
+      'blue-d': '#b5c8e3', blue: '#8eabd3', 'blue-br': '#6a8bb8', 'blue-lt': '#2f4260', 'blue-tint': '#1a2333', btn: '#2b4568', 'btn-hover': '#3a5a85', 'tip-bg': '#242b37' } },
+  'reading-room-olive': { base: 'reading-room',
+    light: { paper: '#f4f0e3', ink: '#262619', ink2: '#3e3e2a', muted: '#6d6c58',
+      'blue-d': '#434f1d', blue: '#5b6b2f', 'blue-br': '#8a9a58', 'blue-lt': '#d2d9b3', 'blue-tint': '#eef0e2',
+      'green-d': '#8a4a22', green: '#b86b3a', 'green-br': '#d08a5a', 'green-lt': '#ecc9ae', amber: '#b86b3a', 'amber-lt': '#d08a5a',
+      btn: '#434f1d', 'btn-hover': '#323b15', 'tip-bg': '#262619', 'line-g': 'rgba(91,107,47,.16)', 'shadow-g': '0 8px 28px rgba(91,107,47,.18)' },
+    dark: { paper: '#13140d', paper2: '#1f2116', card: '#191b12', line: '#2f3222',
+      'blue-d': '#cdd89e', blue: '#aebd74', 'blue-br': '#8a9a58', 'blue-lt': '#3d4522', 'blue-tint': '#22261a',
+      'green-d': '#e6a87e', green: '#d08a5a', amber: '#d08a5a', 'amber-lt': '#e6a87e', btn: '#5b6b2f', 'btn-hover': '#6d7f3a', 'tip-bg': '#272a1c' } },
+};
+for (const [k, v] of Object.entries(VARIANTS)) {
+  const b = STYLES[v.base];
+  STYLES[k] = { ...b, base: v.base, light: { ...b.light, ...v.light }, dark: { ...b.dark, ...v.dark } };
+}
+const of = (base) => Object.keys(STYLES).filter(k => k === base || STYLES[k].base === base).map(k => `:root[data-style="${k}"]`);
+const each = (base, rule) => of(base).map(r => rule(r)).join('\n');
+
 const CARDS = '.stat,.feat-card,.pickcard,.bookshelf-unit,.yir-card,.yir-hero,.sheet,.ft-card,.lead-stats,.feature,.feat-panel,.panel,.nowcard,.acard,.booksheet,.matrix-wrap,.search-panel';
 const DISPLAY = 'h1,h2,h3,.disp,.ft-title,.pc-t,.yir-yr,.yir-hero-n,.stat .big,.rc-year,.now-t,.sheet h2,.apop-title h2';
 const ON_ACCENT = '.chip.on,.fpill .fx,.section-head .more,.rec-submit,.lensbar .lreset:hover,.showmore:hover,.tab.recapbtn:hover,.tab.copylink:hover,.rb-dl,footer.ft .ft-li:hover,.ft-tag,.latest-cue,.tagchip:hover,.browse-all,a.browse-all,.ctabtn,.navrec';
@@ -249,13 +290,13 @@ ${Object.keys(STYLES).filter(k => STYLES[k].family === 'editorial').map(k => `:r
 ${r} :is(${CARDS}){border-radius:4px}
 ${r} :is(.browse-all,.section-head .more,.ctabtn,.navrec,.chip,.tagchip){border-radius:3px}
 ${r} .bookshelf-unit::before,${r} .yir-card::before{background:var(--ink);height:2px}`).join('\n')}
-:root[data-style="editorial"] .hero h1,:root[data-style="editorial-blue"] .hero h1{font-weight:500;font-style:italic;letter-spacing:-.015em}
+${[...of('editorial'), ':root[data-style="editorial-blue"]'].map(r => `${r} .hero h1`).join(',')}{font-weight:500;font-style:italic;letter-spacing:-.015em}
 /* broadsheet: double rule under the nav, heavy rules, yellow highlighter behind kickers */
-:root[data-style="broadsheet"] nav{border-bottom:3px double var(--ink)}
-:root[data-style="broadsheet"] :is(.lead-stats,.feature,.feat-panel,.pickcard){border-color:var(--ink)}
-:root[data-style="broadsheet"] .bookshelf-unit::before{height:4px}
-:root[data-style="broadsheet"] .hero h1{letter-spacing:-.025em}
-:root[data-style="broadsheet"] .kicker{background:linear-gradient(transparent 55%,var(--green) 55%);color:var(--ink);padding:0 2px}
+${each('broadsheet', r => `${r} nav{border-bottom:3px double var(--ink)}
+${r} :is(.lead-stats,.feature,.feat-panel,.pickcard){border-color:var(--ink)}
+${r} .bookshelf-unit::before{height:4px}
+${r} .hero h1{letter-spacing:-.025em}
+${r} .kicker{background:linear-gradient(transparent 55%,var(--green) 55%);color:var(--ink);padding:0 2px}`)}
 /* swiss: flat, gridded, all-square, tight caps */
 :root[data-style="swiss"] :is(${CARDS},.browse-all,.section-head .more,.ctabtn,.navrec,.chip,.tagchip,.themebtn){border-radius:0}
 :root[data-style="swiss"] :is(.lead-stats,.feature,.feat-panel,.pickcard){border-color:var(--ink)}

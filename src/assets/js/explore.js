@@ -3,16 +3,23 @@
    opens the same option. Nothing else on the page changes. */
 (function () {
   const OPTS = [
-    { id: '', name: 'Current', note: 'Blue-led, cool cream, Archivo + Inter', sw: ['#f6f5f1', '#3a6ea5', '#2f9e6b'] },
-    { id: 'editorial', name: 'Editorial', note: 'Black ink, one vermilion accent, Newsreader throughout', sw: ['#fbfaf7', '#111111', '#c8362a'] },
-    { id: 'editorial-blue', name: 'Editorial Blue', note: 'Editorial on pure white with Riso cobalt; sans body text', sw: ['#ffffff', '#0d0f14', '#2f55e4'] },
-    { id: 'broadsheet', name: 'Broadsheet', note: 'Newspaper black, heavy serif, highlighter yellow', sw: ['#f8f7f3', '#0a0a0a', '#f2c200'] },
-    { id: 'swiss', name: 'Swiss', note: 'Pure white, Space Grotesk, red, flat square grid', sw: ['#ffffff', '#000000', '#e2231a'] },
-    { id: 'riso', name: 'Riso Pop', note: 'Cobalt and tangerine, Space Grotesk, ink outlines', sw: ['#fbf7ef', '#2f55e4', '#ff6b35'] },
-    { id: 'reading-room', name: 'Reading Room', note: 'Bottle green and brass, Fraunces serif heads', sw: ['#f3efe4', '#2d6a4f', '#b08a2e'] },
-    { id: 'midnight', name: 'Midnight Study', note: 'Dark-first navy with amber lamp light', sw: ['#0e1320', '#e8a93a', '#4fa8a2'] },
-    { id: 'sunbaked', name: 'Sunbaked', note: 'Terracotta and sage, Source Serif heads', sw: ['#f5ede1', '#b8502c', '#6f8f68'] },
+    { n: '0', id: '', name: 'Current', note: 'Blue-led, cool cream, Archivo + Inter', sw: ['#f6f5f1', '#3a6ea5', '#2f9e6b'] },
+    { n: '1', id: 'editorial', name: 'Editorial', note: 'Black ink, one vermilion accent, Newsreader throughout', sw: ['#fbfaf7', '#111111', '#c8362a'] },
+    { n: '1a', id: 'editorial-oxblood', name: 'Editorial · Oxblood', note: 'Warmer paper, deep oxblood red', sw: ['#f8f5ef', '#16110f', '#8c1c24'] },
+    { n: '1b', id: 'editorial-tangerine', name: 'Editorial · Tangerine', note: 'Pure white, burnt-orange accent', sw: ['#ffffff', '#111111', '#d9541e'] },
+    { n: '3', id: 'broadsheet', name: 'Broadsheet', note: 'Newspaper black, heavy serif, highlighter yellow', sw: ['#f8f7f3', '#0a0a0a', '#f2c200'] },
+    { n: '3a', id: 'broadsheet-salmon', name: 'Broadsheet · Salmon', note: 'Pink newsprint, orange highlighter', sw: ['#fbeee2', '#0a0a0a', '#ff9e1b'] },
+    { n: '3b', id: 'broadsheet-bluepencil', name: 'Broadsheet · Blue Pencil', note: 'Cool grey paper, blue-pencil highlighter', sw: ['#f6f7f8', '#0a0a0a', '#7cc4ff'] },
+    { n: '6', id: 'reading-room', name: 'Reading Room', note: 'Bottle green and brass, Fraunces serif heads', sw: ['#f3efe4', '#2d6a4f', '#b08a2e'] },
+    { n: '6a', id: 'reading-room-navy', name: 'Reading Room · Navy', note: 'Deep navy and brass on cream', sw: ['#f3efe4', '#2b4568', '#b08a2e'] },
+    { n: '6b', id: 'reading-room-olive', name: 'Reading Room · Olive', note: 'Olive green and copper on cream', sw: ['#f4f0e3', '#5b6b2f', '#b86b3a'] },
+    { n: '2', id: 'editorial-blue', name: 'Editorial Blue', note: 'Editorial on pure white with Riso cobalt; sans body text', sw: ['#ffffff', '#0d0f14', '#2f55e4'] },
+    { n: '4', id: 'swiss', name: 'Swiss', note: 'Pure white, Space Grotesk, red, flat square grid', sw: ['#ffffff', '#000000', '#e2231a'] },
+    { n: '5', id: 'riso', name: 'Riso Pop', note: 'Cobalt and tangerine, Space Grotesk, ink outlines', sw: ['#fbf7ef', '#2f55e4', '#ff6b35'] },
+    { n: '7', id: 'midnight', name: 'Midnight Study', note: 'Dark-first navy with amber lamp light', sw: ['#0e1320', '#e8a93a', '#4fa8a2'] },
+    { n: '8', id: 'sunbaked', name: 'Sunbaked', note: 'Terracotta and sage, Source Serif heads', sw: ['#f5ede1', '#b8502c', '#6f8f68'] },
   ];
+  const SHORT = 10; // the first ten are the shortlist; the rest sit behind "More".
   const d = document.documentElement;
   const cur = () => d.getAttribute('data-style') || '';
 
@@ -47,6 +54,9 @@
 #stylepick .sp-sw{display:flex;flex:none;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 #stylepick .sp-sw i{display:block;width:10px;height:20px}
 #stylepick .sp-n{font-weight:700}
+#stylepick .sp-sep{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#888;padding:8px 8px 2px;border-top:1px solid #eee;margin-top:4px}
+#stylepick .sp-old{opacity:.75}
+#stylepick .sp-card{max-height:calc(100vh - 32px);overflow:auto}
 #stylepick .sp-d{font-size:11.5px;color:#666}
 #stylepick .sp-f{display:flex;gap:6px;margin-top:8px}
 #stylepick .sp-f button{flex:1;border:1px solid rgba(0,0,0,.15);background:#fafafa;border-radius:8px;padding:7px 6px;font-weight:600}
@@ -66,7 +76,7 @@
       return;
     }
     body.innerHTML = `<div class="sp-card"><div class="sp-h">Style preview<button class="sp-x" type="button" aria-label="Minimise">&minus;</button></div>
-${OPTS.map((o, i) => `<button class="sp-o${o.id === c.id ? ' on' : ''}" type="button" data-id="${o.id}"><span class="sp-sw">${o.sw.map(x => `<i style="background:${x}"></i>`).join('')}</span><span><span class="sp-n">${i}. ${o.name}</span>${o.id === c.id ? `<br><span class="sp-d">${o.note}</span>` : ''}</span></button>`).join('')}
+${OPTS.map((o, i) => (i === SHORT ? `<div class="sp-sep">Earlier options</div>` : '') + `<button class="sp-o${o.id === c.id ? ' on' : ''}${i >= SHORT ? ' sp-old' : ''}" type="button" data-id="${o.id}"><span class="sp-sw">${o.sw.map(x => `<i style="background:${x}"></i>`).join('')}</span><span><span class="sp-n">${o.n}. ${o.name}</span>${o.id === c.id ? `<br><span class="sp-d">${o.note}</span>` : ''}</span></button>`).join('')}
 <div class="sp-f"><button type="button" data-a="dark">Light / dark</button><button type="button" data-a="next">Next &rarr;</button></div></div>`;
     body.querySelectorAll('.sp-o').forEach(b => b.onclick = () => setStyle(b.dataset.id));
     body.querySelector('.sp-x').onclick = () => { open = false; try { sessionStorage.setItem('stylepick-min', '1'); } catch (e) {} render(); };
