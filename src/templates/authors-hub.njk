@@ -7,9 +7,9 @@
     {# Compact cards: a small fanned stack of covers beside the name, so fourteen authors fit
        on a phone without 600px per card. Ordered by number of books. #}
     <div class="pagesec">
-      <div class="acards">
+      <div class="authgrid">
         {% for a in authorIndex %}
-        <a class="acard" href="{{ a.href }}" style="--accent:{{ a.color }}">
+        <a class="authcard" href="{{ a.href }}" style="--accent:{{ a.color }}">
           <span class="ac-fan" aria-hidden="true">
             {% for b in a.fan | take(4) %}<span class="ac-cov" style="--i:{{ loop.index0 }}"><img src="/covers/{{ b.id }}.jpg" width="70" height="105" alt="" loading="lazy"></span>{% endfor %}
           </span>
