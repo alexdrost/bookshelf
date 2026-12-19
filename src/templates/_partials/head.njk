@@ -6,6 +6,10 @@
 {# Apply a stored light/dark choice before first paint, so a dark-mode reader never sees a
    light flash. No stored choice means "follow the system", handled purely in CSS. #}
 <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+{# STYLE EXPLORATION BRANCH ONLY: ?style=<name> or the stored pick sets data-style before paint.
+   Midnight is dark-first, so with no stored light/dark choice it opens dark. #}
+<script>try{var d=document.documentElement,q=new URLSearchParams(location.search).get('style'),s;if(q!==null){s=q==='current'?'':q;localStorage.setItem('styleopt',s);}else{s=localStorage.getItem('styleopt')||'';}if(s){d.setAttribute('data-style',s);if(s==='midnight'&&!localStorage.getItem('theme'))d.setAttribute('data-theme','dark');}}catch(e){}</script>
+<meta name="robots" content="noindex,nofollow">
 <title>{{ page.title }}</title>
 
 <meta name="description" content="{{ page.description }}">
@@ -36,6 +40,8 @@
 <link rel="stylesheet" href="{{ asset('/styles/tokens.css') }}">
 <link rel="stylesheet" href="{{ asset('/styles/site.css') }}">
 <link rel="stylesheet" href="{{ asset('/styles/pages.css') }}">
+<link rel="stylesheet" href="{{ asset('/styles/explore.css') }}">
+<script src="{{ asset('/assets/js/explore.js') }}" defer></script>
 
 {% include "_partials/schema-person.njk" %}
 <script type="application/ld+json">
