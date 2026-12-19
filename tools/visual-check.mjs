@@ -22,8 +22,9 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   let f = path.join(DIST, p);
-  // Mirror Cloudflare Pages: a directory URL resolves to its index.html.
-  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  // Mirror Cloudflare Pages: `/x` serves x.html when it exists, else a directory's index.html.
+  if (!p.endsWith('/') && fs.existsSync(f + '.html')) f = f + '.html';
+  else if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   else if (p.endsWith('/')) f = path.join(DIST, p, 'index.html');
   if (!f.startsWith(DIST) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('nope'); }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });

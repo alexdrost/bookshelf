@@ -22,8 +22,7 @@ function loadBooks() {
   _dataPromise = Promise.all([
     fetch('/books.json', { cache: 'no-cache' }).then((r) => r.json()),
     fetch('/data/slugs.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({})),
-    fetch('/data/titles.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({})),
-  ]).then(([data, slugs, titles]) => {
+  ]).then(([data, slugs]) => {
     /* SHELF GATE — books.json carries every Public? row, which is `read` plus the
        `reading` and `TBR` shelves that /up-next renders server-side. Nothing that
        runs client-side may count or surface those: they have no book page, no date
@@ -49,8 +48,6 @@ function loadBooks() {
     BOOKS.forEach((b, i) => {
       ID2I[b.id] = i;
       if (b.standout === true && b.yearRead) STANDOUT_OF[b.id] = b.yearRead;
-      // Title bridge — see WORKER-TITLE-FIX.md. Empty once the sync is fixed.
-      if (!String(b.title || '').trim() && titles[b.id]) b.title = titles[b.id];
     });
     return BOOKS;
   });

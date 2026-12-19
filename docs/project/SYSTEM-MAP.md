@@ -104,6 +104,8 @@ dist/                 generated, gitignored — Pages builds it
 `npm run build` then `npm run qa` (152 checks), plus `node tools/visual-check.mjs` for anything
 visual. Both must pass before anything is delivered.
 The build also renders 354 OG images into `dist/og/` and `dist/share.png`.
+Pages are written as `dist/<route>.html` (not `<route>/index.html`), so Cloudflare Pages serves
+the slashless URL that every canonical, sitemap entry and link uses, and 308s `/route/` to it.
 
 **Standouts come from Notion.** The `Standout` checkbox (read books only; the year is the Date
 Read year) syncs as `standout`. It drives `/recommendations` (standout reads by year, newest

@@ -106,16 +106,6 @@ const data = readJson(path.join(SRC, 'data/books.json'));
 const themesCfg = readJson(path.join(SRC, 'data/themes.json')).themes.slice().sort((a, b) => a.order - b.order);
 const slugFile = readJson(path.join(SRC, 'data/slugs.json'));
 
-const recoveryPath = path.join(SRC, 'data/titles.recovery.txt');
-const recovery = new Map();
-if (exists(recoveryPath)) {
-  for (const line of read(recoveryPath).split('\n')) {
-    if (!line.trim() || line.startsWith('#')) continue;
-    const i = line.indexOf('~~');
-    if (i > 0) recovery.set(line.slice(0, i), line.slice(i + 2));
-  }
-}
-let recovered = 0;
 
 const coversDir = path.join(SRC, 'covers');
 const coversStaged = exists(coversDir) && fs.readdirSync(coversDir).some((f) => f.endsWith('.jpg'));
@@ -126,7 +116,6 @@ const books = data.books.map((b) => {
   // collapses them on screen, but <title>, meta descriptions, OG cards and JSON-LD keep them
   // verbatim. Normalise here; the source fix is in Notion.
   if (typeof book.author === 'string') book.author = book.author.replace(/\s+/g, ' ').trim();
-  if (!String(book.title || '').trim() && recovery.has(book.id)) { book.title = recovery.get(book.id); recovered++; }
   book.public = book.public !== false;
   book.hasCover = exists(path.join(coversDir, `${book.id}.jpg`));
   book.teaser = teaserOf(book);
@@ -515,7 +504,12 @@ function emit(routePath, templateName, ctx, { indexable = true, priority = 0.5 }
   const html = GENERATED(templateName) + env.render(templateName, {
     site, nav: NAV, personJson: J(identityGraph(page.person || PERSON)), ...ctx,
   });
-  const rel = routePath === '/' ? 'index.html' : `${routePath.replace(/^\//, '')}/index.html`;
+  // `/library` is written as library.html, not library/index.html. Cloudflare Pages serves
+  // a directory index only at the slash URL and 308-redirects `/library` to `/library/`,
+  // so with index.html files every canonical, sitemap entry and internal link (all
+  // slashless) was a redirect. A `.html` file is served at the slashless URL directly,
+  // and the slash form now redirects to it instead.
+  const rel = routePath === '/' ? 'index.html' : `${routePath.replace(/^\//, '')}.html`;
   const abs = path.join(DIST, rel);
   fs.mkdirSync(path.dirname(abs), { recursive: true });
   fs.writeFileSync(abs, html);
@@ -840,12 +834,6 @@ let coversResized = 0;
 fs.mkdirSync(path.join(DIST, 'data'), { recursive: true });
 // id -> slug, so client-side modules can link to book pages without duplicating books.json
 fs.writeFileSync(path.join(DIST, 'data/slugs.json'), JSON.stringify(Object.fromEntries(readBooks.map((b) => [b.id, b.slug]))));
-// TEMPORARY, twin of src/data/titles.recovery.txt. Every client-side feature — search,
-// the path finder, graph labels, analytics book lists — reads books.json, where every
-// title is currently "". Without this the whole interactive layer looks broken. Emits an
-// empty object the moment the Worker is fixed, and app.js then applies nothing.
-fs.writeFileSync(path.join(DIST, 'data/titles.json'),
-  JSON.stringify(Object.fromEntries(books.filter((b) => !String(data.books.find((x) => x.id === b.id).title || '').trim()).map((b) => [b.id, b.title]))));
 // _headers is read by Cloudflare Pages from the deploy root — caching and security headers.
 // share.png is NOT copied any more: the OG layer renders it from live data, to the same
 // path and the same PNG format, so links shared before this change keep resolving.
@@ -880,7 +868,6 @@ line(B('BUILD REPORT — bookshelf.drost.us, SESSIONS 1–3'));
 line('='.repeat(74));
 line(`books ............... ${books.length} total · ${readBooks.length} read · ${currentlyReading.length} reading · ${tbr.length} to-be-read`);
 line(`connections ......... ${pairs.size} unique undirected pairs (public + read)`);
-line(`titles recovered .... ${recovered}${recovered ? '  <-- bridge file, not books.json' : ''}`);
 line(`routes .............. ${writtenRoutes.length}  (${libraryPages} library · ${themeIndex.length} theme · ${yearIndex.length} year · ${orderedRead.length} book) + /404`);
 line(`indexable in sitemap  ${sitemapRoutes.length}   (${gated.length} book pages gated to noindex,follow)`);
 line();
