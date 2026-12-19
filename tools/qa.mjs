@@ -108,7 +108,15 @@ check(strandedPreFloor.length === 0,
 check(!themePages.some((p) => /class="pickcard"/.test(p.html) === false), 'no empty theme page emitted');
 check(!yearPages.some((p) => /class="pickcard"/.test(p.html) === false), 'no empty year page emitted');
 check(!pages.some((p) => p.html.includes('/#v=')), 'no SPA hash routes remain in the nav');
-check(!pages.some((p) => /href="\/authors/.test(p.html)), 'no authors route');
+// Author pages: only for writers with 3+ read books, and every /authors link resolves.
+{
+  const routes = new Set(pages.map((p) => p.route));
+  const authorLinks = new Set(pages.flatMap((p) => [...p.html.matchAll(/href="(\/authors(?:\/[a-z0-9-]+)?)"/g)].map((m) => m[1])));
+  const dead = [...authorLinks].filter((r) => !routes.has(r));
+  check(dead.length === 0, 'every /authors link resolves to a built page', dead.slice(0, 5).join(', '));
+  const thin = pages.filter((p) => /^\/authors\/[a-z0-9-]+$/.test(p.route) && (p.html.match(/class="pickcard"/g) || []).length < 3).map((p) => p.route);
+  check(thin.length === 0, 'no author page with fewer than 3 books', thin.slice(0, 5).join(', '));
+}
 
 // ---------------------------------------------------------------- CONTENT
 const byId = new Map(enriched.map((b) => [b.id, b]));
@@ -568,9 +576,9 @@ check(!pages.some((p) => /fetch\(['"]\/books\.json/.test(p.html)), 'no page fetc
 
   // Breadcrumbs only where the hierarchy is real; no eyebrow labels anywhere.
   const crumbed = (p2) => /class="crumbs"/.test(p2.html);
-  const shouldCrumb = (p2) => p2.route.startsWith('/book/') || /^\/\d{4}$/.test(p2.route) || /^\/themes\/[a-z-]+$/.test(p2.route);
+  const shouldCrumb = (p2) => p2.route.startsWith('/book/') || /^\/\d{4}$/.test(p2.route) || /^\/themes\/[a-z-]+$/.test(p2.route) || /^\/authors\/[a-z0-9-]+$/.test(p2.route);
   const crumbWrong = generated.filter((p2) => crumbed(p2) !== shouldCrumb(p2)).map((p2) => p2.route);
-  check(crumbWrong.length === 0, 'visible breadcrumbs on exactly the book, year and theme pages', crumbWrong.slice(0, 5).join(', '));
+  check(crumbWrong.length === 0, 'visible breadcrumbs on exactly the book, year, theme and author pages', crumbWrong.slice(0, 5).join(', '));
   const kickers = pages.filter((p2) => /class="kicker"/.test(p2.html)).map((p2) => p2.route);
   check(kickers.length === 0, 'no eyebrow (.kicker) labels on any page', kickers.slice(0, 5).join(', '));
 

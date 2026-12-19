@@ -737,3 +737,29 @@ a:hover>.arr,button:hover>.arr{transform:translateX(3px)}
 .navtheme{display:flex;align-items:center;gap:10px;font-family:"Archivo";font-weight:600;font-size:.95rem;color:var(--ink);background:none;border:0;padding:12px 8px;cursor:pointer;text-align:left}
 .navtheme .themebtn{pointer-events:none}
 @media(max-width:640px){.nav-in .themebtn{display:none}}
+
+/* ---- /authors + /authors/{slug} ------------------------------------------------ */
+.authorgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:22px}
+.authorgrid .tc-tiles{grid-template-columns:repeat(5,1fr)}
+@media (max-width:560px){.authorgrid .tc-tiles{grid-template-columns:repeat(5,1fr)}.authorgrid .tc-tile:nth-child(n+5){display:block}}
+.author-themes{margin-top:14px}
+.author-themes .mtheme{text-decoration:none;cursor:pointer}
+.author-themes .mtheme::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,#8a8f98)}
+.author-themes .mtheme .c{color:var(--muted);font-weight:500}
+.sheet .by a{color:inherit;text-decoration:underline;text-decoration-color:var(--line,#ccc);text-underline-offset:3px}
+.sheet .by a:hover{color:var(--blue-d)}
+.author-pubs,.author-links,.author-pairs{list-style:none;padding:0;margin:0 0 28px}
+.author-pubs li{display:flex;gap:16px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line,#e6e6e6)}
+.ap-y{flex:none;width:3.2em;font-family:"Archivo",system-ui,sans-serif;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.author-pubs a,.author-links a,.author-pairs a{color:var(--ink);text-decoration:none}
+.author-pubs a:hover,.author-links a:hover,.author-pairs a:hover{color:var(--blue-d);text-decoration:underline}
+.author-links li{display:grid;grid-template-columns:minmax(10em,auto) auto 1fr;gap:4px 16px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line,#e6e6e6)}
+.al-name{font-family:"Archivo",system-ui,sans-serif;font-weight:700}
+a.al-name{color:var(--blue-d)!important}
+.al-n{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.al-via{font-size:.88rem;color:var(--ink2)}
+@media (max-width:640px){.author-links li{grid-template-columns:1fr auto}.al-via{grid-column:1/-1}}
+.author-pairs{columns:2 340px;column-gap:36px}
+.author-pairs li{break-inside:avoid;padding:7px 0;border-bottom:1px solid var(--line,#e6e6e6);font-size:.92rem}
+.ap-name{font-weight:700;margin-right:6px}
+.ap-books{color:var(--ink2)}

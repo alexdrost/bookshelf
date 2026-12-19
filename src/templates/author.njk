@@ -1,0 +1,40 @@
+{% extends "_layout.njk" %}
+{% block content %}
+    <div class="page-head">
+      <h1>{{ author.name }}</h1>
+      <p class="standfirst">{{ author.books.length }} books read{% if author.firstRead and author.lastRead %}{% if author.firstRead == author.lastRead %} in {{ author.firstRead }}{% else %} between {{ author.firstRead }} and {{ author.lastRead }}{% endif %}{% endif %}{% if author.pubFrom and author.pubTo and author.pubFrom != author.pubTo %}, published {{ author.pubFrom }}&ndash;{{ author.pubTo }}{% endif %}{% if author.pages %} &middot; {{ author.pages | num }} pages in all{% endif %}.</p>
+      {% if author.themes.length %}
+      <div class="mthemes author-themes">
+        {% for t in author.themes %}<a class="mtheme" href="/themes/{{ t.slug }}" style="--dot:{{ t.color }}">{{ t.name }} <span class="c">{{ t.n }}</span></a>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="section-head"><h2>The books</h2><span class="sub">most recent read first</span></div>
+    {# GUARDRAIL 5 holds: the hub card is cover, title, author, year and one teaser line. #}
+    <div class="cardlist">
+      {% for book in author.books %}{% include "_partials/book-card.njk" %}{% endfor %}
+    </div>
+
+    {% if author.byPub.length > 1 %}
+    <div class="section-head"><h2>In publication order</h2><span class="sub">how the work has moved</span></div>
+    <ol class="author-pubs">
+      {% for b in author.byPub %}<li><span class="ap-y">{{ b.yearPub or '—' }}</span><a href="{{ b.href }}">{{ b.shortTitle }}</a></li>{% endfor %}
+    </ol>
+    {% endif %}
+
+    {% if author.connected.length %}
+    <div class="section-head"><h2>Connected writers</h2><span class="sub">authors these books are linked to on the connection map</span></div>
+    <ul class="author-links">
+      {% for c in author.connected %}
+      <li>
+        {% if c.href %}<a class="al-name" href="{{ c.href }}">{{ c.name }}</a>{% else %}<span class="al-name">{{ c.name }}</span>{% endif %}
+        <span class="al-n">{{ c.n }} link{% if c.n != 1 %}s{% endif %}</span>
+        <span class="al-via">via {% for b in c.books %}<a href="{{ b.href }}">{{ b.shortTitle }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <p class="pagesec-intro" style="margin-top:26px"><a href="/authors">All authors</a> &middot; <a href="/library">the full library</a></p>
+{% endblock %}

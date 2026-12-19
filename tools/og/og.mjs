@@ -39,7 +39,7 @@ const JPEG = { type: 'image/jpeg', w: W, h: H };
  * @returns {{ get(route): object|undefined, jobs: Array, count: number, origin: string }}
  */
 export function buildOgManifest({
-  origin, orderedRead, themeIndex, yearIndex, currentlyReading, tbr,
+  origin, orderedRead, themeIndex, yearIndex, authorIndex = [], currentlyReading, tbr,
   site, libraryPages, picks,
 }) {
   const ogOrig = ogOrigin(origin);
@@ -85,6 +85,25 @@ export function buildOgManifest({
         subline: `${books.length} book${books.length === 1 ? '' : 's'}`,
         accent: THEME_COLORS[t.source] || THEME_COLORS.Other,
         art: await artFor(books.filter((b) => b.hasCover), 6),
+      })),
+    });
+  }
+
+  // ---------------------------------------------------------------- author pages
+  for (const a of authorIndex) {
+    const books = a.books.filter((b) => b.hasCover);
+    const ids = artIds(books, 6);
+    const lead = a.themes[0] ? a.themes[0].source : 'Other';
+    add({
+      routes: [a.href],
+      file: `og/authors/${a.slug}.jpg`,
+      alt: `${a.books.length} books by ${a.name}, from Alex Drost’s Bookshelf`,
+      v: vhash(['author', a.name, a.books.length, ...artHash(ids)]),
+      render: async () => renderCard(sectionCard({
+        kicker: 'Author', title: a.name,
+        subline: `${a.books.length} books read`,
+        accent: THEME_COLORS[lead] || THEME_COLORS.Other,
+        art: await artFor(books, 6),
       })),
     });
   }
@@ -176,6 +195,15 @@ export function buildOgManifest({
       title: 'The web of connections',
       subline: `${site.uniqueConnections.toLocaleString('en-US')} hand-made links between books`,
       source: ranked, count: 6, extra: [site.uniqueConnections],
+    });
+  }
+
+  if (authorIndex.length) {
+    const ids = authorIndex.map((a) => (a.books.find((b) => b.hasCover) || {}).id).filter(Boolean);
+    single({
+      route: '/authors', name: 'authors', kicker: 'Authors', title: 'The authors I keep coming back to',
+      subline: `${authorIndex.length} writers with three or more books on the shelf`,
+      source: ids.map((id) => orderedRead.find((b) => b.id === id)).filter(Boolean), count: 6, extra: [authorIndex.length],
     });
   }
 

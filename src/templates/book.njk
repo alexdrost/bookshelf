@@ -12,7 +12,7 @@
         <div class="mintro">
           <h1>{{ book.title }}</h1>
           {% if book.standout %}<span class="standout-badge"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.06 6.6.78-4.9 4.5 1.3 6.56L12 17.9 6.1 20.9l1.3-6.56-4.9-4.5 6.6-.78z"/></svg>Standout read</span>{% endif %}
-          <p class="by">by {{ book.author }}</p>
+          <p class="by">by {% for a in book.authorLinks %}{% if a.href %}<a href="{{ a.href }}">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</p>
           {# Goodreads / Amazon / Audible. Same small treatment the Goodreads link has
              always had — a brand glyph and a short label, not a button. Each one renders
              ONLY when tools/store-links.mjs could build it from real data, so the row is

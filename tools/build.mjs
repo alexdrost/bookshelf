@@ -283,6 +283,64 @@ const yearIndex = yearsPresent.map((y) => ({ year: y, books: orderedRead.filter(
 const preFloor = readBooks.filter((b) => b.yearRead && +b.yearRead < YEAR_FLOOR).length;
 const undated = readBooks.filter((b) => !b.dateRead).length;
 
+// ---------------------------------------------------------------- authors
+// Author pages exist only for writers with AUTHOR_MIN or more READ books. 290 of the ~320
+// authors on the shelf have exactly one book, and a page per one-book author is a thin
+// duplicate of the book page. At 3 the cut gives ~14 real hubs; the two-book authors are
+// listed on /authors instead of getting pages of their own.
+// Co-authors arrive comma-separated in one Notion field ("Bethany McLean, Peter Elkind"),
+// and Goodreads sometimes pads names with double spaces ("Michael  Wolff"), so names are
+// split and whitespace-normalised before counting. Display of `book.author` is unchanged.
+const AUTHOR_MIN = 3;
+const authorName = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+const authorSlug = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+for (const b of books) b.authorList = String(b.author || '').split(',').map(authorName).filter(Boolean);
+const authorBooks = new Map();
+for (const b of orderedRead) for (const n of b.authorList) {
+  if (!authorBooks.has(n)) authorBooks.set(n, []);
+  authorBooks.get(n).push(b);
+}
+const authorHref = new Map();
+for (const [n, list] of authorBooks) if (list.length >= AUTHOR_MIN) authorHref.set(n, `/authors/${authorSlug(n)}`);
+const authorIndex = [...authorHref].map(([name, href]) => {
+  const list = authorBooks.get(name);
+  const themeCount = new Map();
+  for (const b of list) for (const t of b.themes || []) themeCount.set(t, (themeCount.get(t) || 0) + 1);
+  const themes = [...themeCount].sort((a, b) => b[1] - a[1])
+    .map(([source, n]) => ({ source, n, ...(themeIndex.find((x) => x.source === source) || {}) }))
+    .filter((t) => t.slug);
+  // Other authors this writer's books are hand-connected to, strongest first.
+  const linked = new Map();
+  for (const b of list) for (const c of b.connections || []) {
+    if (!c.book.href) continue;
+    for (const o of c.book.authorList || []) {
+      if (o === name) continue;
+      if (!linked.has(o)) linked.set(o, { name: o, href: authorHref.get(o) || null, n: 0, books: new Set() });
+      const e = linked.get(o); e.n++; e.books.add(c.book);
+    }
+  }
+  const connected = [...linked.values()]
+    .sort((a, b) => b.n - a.n || (b.href ? 1 : 0) - (a.href ? 1 : 0) || a.name.localeCompare(b.name, 'en'))
+    .slice(0, 8).map((e) => ({ ...e, books: [...e.books].slice(0, 3) }));
+  const years = list.map((b) => +b.yearRead).filter(Boolean);
+  const pubYears = list.map((b) => +b.yearPub).filter(Boolean);
+  return {
+    name, href, slug: href.split('/').pop(), books: list,
+    byPub: list.slice().sort((a, b) => (+a.yearPub || 9999) - (+b.yearPub || 9999)),
+    themes, connected,
+    pages: list.reduce((n, b) => n + (b.pagesNum || 0), 0),
+    firstRead: years.length ? Math.min(...years) : null, lastRead: years.length ? Math.max(...years) : null,
+    pubFrom: pubYears.length ? Math.min(...pubYears) : null, pubTo: pubYears.length ? Math.max(...pubYears) : null,
+    tiles: list.filter((b) => b.hasCover).slice(0, 5),
+  };
+}).sort((a, b) => b.books.length - a.books.length || a.name.localeCompare(b.name, 'en'));
+// Two-book authors: listed on /authors, no page of their own.
+const authorPairs = [...authorBooks].filter(([, l]) => l.length === AUTHOR_MIN - 1)
+  .map(([name, list]) => ({ name, books: list }))
+  .sort((a, b) => a.name.split(' ').pop().localeCompare(b.name.split(' ').pop(), 'en'));
+for (const b of books) b.authorLinks = b.authorList.map((n) => ({ name: n, href: authorHref.get(n) || null }));
+
 const site = {
   origin: ORIGIN,
   publicCount: publicBooks.length,
@@ -431,6 +489,7 @@ const NAV = [
   { label: 'Up Next', path: '/up-next' },
   { label: 'Explore', explore: true, items: [
     { label: 'Connections', path: '/connections' },
+    { label: 'Authors', path: '/authors' },
     { label: 'Analytics', path: '/analytics' },
     { label: 'Recommendations', path: '/recommendations', mobileOnly: true },
   ] },
@@ -485,7 +544,7 @@ function copyPage(file) {
 // emit() hang `page.og` off each route as the HTML is written, so the meta tags and the
 // files that back them can never disagree about a path or a ?v=.
 const OG = buildOgManifest({
-  origin: ORIGIN, orderedRead, themeIndex, yearIndex, currentlyReading, tbr, site, picks,
+  origin: ORIGIN, orderedRead, themeIndex, yearIndex, authorIndex, currentlyReading, tbr, site, picks,
   libraryPages: Math.max(1, Math.ceil(orderedRead.length / PER_PAGE)),
 });
 
@@ -597,6 +656,30 @@ for (const t of themeIndex) {
   emit(route, 'theme.njk', {
     page, theme: t, books: t.books, featured: t.books.slice(0, THEME_CARDS), rest: t.books.slice(THEME_CARDS),
   }, { priority: 0.7 });
+}
+
+// ---- /authors + author pages ---------------------------------------------
+{
+  const page = {
+    path: '/authors', crumb: 'Authors', title: 'Authors — Alex Drost’s Bookshelf',
+    description: describe(`The ${authorIndex.length} writers with ${AUTHOR_MIN} or more books on the shelf, what they write about, and who they connect to — plus everyone read twice.`),
+    h1Plain: 'The authors I keep coming back to',
+    trail: [{ name: 'Bookshelf', path: '/' }, { name: 'Authors', path: '/authors' }],
+  };
+  emit('/authors', 'authors-hub.njk', { page, authorIndex, authorPairs, authorMin: AUTHOR_MIN }, { priority: 0.7 });
+}
+for (const a of authorIndex) {
+  const span = a.firstRead && a.lastRead ? (a.firstRead === a.lastRead ? ` in ${a.firstRead}` : ` between ${a.firstRead} and ${a.lastRead}`) : '';
+  const page = {
+    path: a.href, crumb: a.name,
+    title: `${a.name} — ${a.books.length} Books Read | Alex Drost’s Bookshelf`,
+    description: describe(`${a.books.length} books by ${a.name} read${span}: ${a.books.slice(0, 3).map((b) => b.shortTitle).join(', ')}${a.books.length > 3 ? ' and more' : ''}, with summaries and connections.`),
+    h1Plain: a.name,
+    trail: [{ name: 'Bookshelf', path: '/' }, { name: 'Authors', path: '/authors' }, { name: a.name, path: a.href }],
+  };
+  page.showCrumbs = true;
+  page.extraJson = collectionSchema(page, a.books);
+  emit(a.href, 'author.njk', { page, author: a }, { priority: 0.6 });
 }
 
 // ---- /timeline + year pages --------------------------------------------
