@@ -18,7 +18,7 @@
 
   const BW = 40, BH = 60;          // a cover in world units
   const CW = 48, CH = 70;          // a grid cell (cover plus gutter)
-  const FULL_AT = 74;              // CSS px wide before the full-size cover is fetched
+  const FULL_AT = 48;              // CSS px wide before the full-size cover is fetched (atlas tiles are 64px)
 
   let DPR = 1, VW = 0, VH = 0;
   let D = null;                    // map data
@@ -191,14 +191,22 @@
     return finish(gs);
   }
 
-  function layoutWeb() {
+  // The web layout is a force simulation, run in slices so it can be built in idle time
+  // without one long freeze. webSim.step(n) runs n more iterations; layoutWeb() finishes it.
+  const WEB_ITERS = 360;
+  let webSim = null;
+  function webStart() {
     // start from the theme islands, shrunk, so related themes begin near each other
     const start = layouts.themes || (layouts.themes = layoutThemes());
     const P = start.pos.map(([x, y]) => [x * 0.55, y * 0.55]);
-    const V = P.map(() => [0, 0]);
-    const N = P.length;
-    for (let it = 0; it < 360; it++) {
-      const temp = 1 - it / 360;
+    return { start, P, V: P.map(() => [0, 0]), it: 0 };
+  }
+  function webStep(n) {
+    if (!webSim) webSim = webStart();
+    const { P, V } = webSim, N = P.length;
+    for (let end = Math.min(WEB_ITERS, webSim.it + n); webSim.it < end; webSim.it++) {
+      const it = webSim.it;
+      const temp = 1 - it / WEB_ITERS;
       for (let i = 0; i < N; i++) {
         const a = P[i];
         V[i][0] -= a[0] * 0.0009; V[i][1] -= a[1] * 0.0011;
@@ -228,6 +236,11 @@
         V[i][0] *= 0.55; V[i][1] *= 0.55;
       }
     }
+    return webSim.it >= WEB_ITERS;
+  }
+  function layoutWeb() {
+    webStep(WEB_ITERS);
+    const { start, P } = webSim;
     // theme labels sit at the middle of each theme's books; no outline in this view
     const gs = start.groups.filter((g) => g.kind === 'theme').map((g) => {
       let sx = 0, sy = 0;
@@ -275,16 +288,18 @@
     return [x0, y0, x1, y1];
   }
   function fitBox([x0, y0, x1, y1], animate, maxK = 2.2) {
-    const pad = 40, free = sel && VW > 760 ? VW - 350 : VW;
-    const k = Math.min((free - pad * 2) / (x1 - x0), (VH - pad * 2 - 30) / (y1 - y0), maxK);
+    const pad = VW > 760 ? 40 : 16, free = sel && VW > 760 ? VW - 350 : VW, freeH = sel && VW <= 760 ? VH * 0.5 : VH;
+    const k = Math.min((free - pad * 2) / (x1 - x0), (freeH - pad * 2 - 30) / (y1 - y0), maxK);
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - 12 / k;
-    if (animate) flyTo(cx, cy, k); else { cam.x = cx + (sel && VW > 760 ? 175 / k : 0); cam.y = cy; cam.k = k; dirty = true; }
+    if (animate) flyTo(cx, cy, k); else { cam.x = cx + (sel && VW > 760 ? 175 / k : 0); cam.y = cy + (sel && VW <= 760 ? VH * 0.24 / k : 0); cam.k = k; dirty = true; }
   }
   function fit(animate = true) { fitBox(bounds(getLayout(mode).pos), animate); }
   function flyTo(x, y, k, shift = true) {
     k = clampK(k);
-    const off = shift && sel && VW > 760 ? 175 / k : 0;   // the side panel covers ~350px on the right
-    camAnim = { t0: now(), dur: 650, from: { ...cam }, to: { x: x + off, y, k } }; dirty = true;
+    // keep the target clear of the panel: ~350px on the right on desktop, the bottom half on a phone
+    const offX = shift && sel && VW > 760 ? 175 / k : 0;
+    const offY = shift && sel && VW <= 760 ? VH * 0.24 / k : 0;
+    camAnim = { t0: now(), dur: 650, from: { ...cam }, to: { x: x + offX, y: y + offY, k } }; dirty = true;
   }
   const clampK = (k) => Math.max(0.04, Math.min(7, k));
   const toWorld = (px, py) => [(px - VW / 2) / cam.k + cam.x, (py - VH / 2) / cam.k + cam.y];
@@ -454,10 +469,18 @@
       if (lx < -200 || lx > VW + 200 || ly < -40 || ly > VH + 40) continue;
       const big = g.kind === 'theme' || g.kind === 'year' || g.kind === 'field';
       const label = g.label + (g.sub && (big || sr > 60) ? '  ' + g.sub : '');
-      ctx.font = (big ? '700 13px' : '600 11.5px') + ' Inter, system-ui, sans-serif';
-      const tw = ctx.measureText(label).width, h = big ? 24 : 21, w = tw + 20;
-      const box = { x: lx - w / 2, y: ly - h / 2, w, h, g };
-      if (taken.some((b) => b.x < box.x + box.w && box.x < b.x + b.w && b.y < box.y + box.h && box.y < b.y + b.h)) continue;
+      const narrow = VW <= 760;
+      ctx.font = (big ? (narrow ? '700 11.5px' : '700 13px') : (narrow ? '600 10.5px' : '600 11.5px')) + ' Inter, system-ui, sans-serif';
+      const tw = ctx.measureText(label).width, h = big ? (narrow ? 21 : 24) : (narrow ? 19 : 21), w = tw + (narrow ? 14 : 20);
+      lx = Math.max(w / 2 + 4, Math.min(VW - w / 2 - 4, lx));   // keep the pill on screen
+      const hits = (bx) => taken.some((b) => b.x < bx.x + bx.w && bx.x < b.x + b.w && b.y < bx.y + bx.h && bx.y < b.y + b.h);
+      let box = { x: lx - w / 2, y: ly - h / 2, w, h, g };
+      if (hits(box) && !g.box && !g.floating) {
+        // top slot taken: try the bottom edge of the cluster before giving up on the label
+        const [, by] = toScreen(g.cx, g.cy + g.r);
+        ly = by; box = { x: lx - w / 2, y: ly - h / 2, w, h, g };
+      }
+      if (hits(box)) continue;
       taken.push(box);
       const on = !selG || selG === g || (L && g.members.some((i) => L.has(i)));
       ctx.globalAlpha = on ? 1 : 0.45;
@@ -669,7 +692,7 @@
       if (g) selectGroup(g, true);
       else {
         const i = bookAt(e.offsetX, e.offsetY);
-        if (i >= 0) selectBook(i, false); else if (sel) clearSel();
+        if (i >= 0) selectBook(i, e.pointerType !== 'mouse'); else if (sel) clearSel();
       }
     }
     drag = null; stage.classList.remove('grabbing');
@@ -742,6 +765,10 @@
   window.addEventListener('themechange', () => { readPalette(); dirty = true; });
 
   // ------------------------------------------------------------------ boot
+  if (matchMedia('(pointer: coarse)').matches) {
+    const hint = root.querySelector('.smap-hint');
+    if (hint) hint.textContent = 'Drag to move · pinch to zoom · tap a cover, theme or author to open it. Tap a theme below to light it up.';
+  }
   readPalette();
   resize();
   requestAnimationFrame(frame);
@@ -752,6 +779,18 @@
     img.src = data.atlas.url;
     fillSearch();
     readHash();
+    // The web layout is a force simulation (~0.1–0.4s on a phone). Build every layout in idle
+    // time after first paint, one per idle slot, so tapping a mode button never stalls.
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+    const queue = ['authors', 'years', 'web'].filter((m) => !layouts[m]);
+    const next = () => {
+      const m = queue[0]; if (!m) return;
+      if (layouts[m]) queue.shift();
+      else if (m !== 'web') { layouts[m] = builders[m](); queue.shift(); }
+      else if (webStep(30)) { layouts.web = layoutWeb(); queue.shift(); }   // ~30 iterations a slice
+      idle(next);
+    };
+    idle(next);
     loading.hidden = true;
   }).catch(() => { loading.textContent = 'The map could not load. Every book is in the library.'; });
 })();

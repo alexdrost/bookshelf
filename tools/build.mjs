@@ -747,7 +747,7 @@ for (const y of yearIndex) {
 // Read books only — the same shelf gate as books.json, and no summaries or dates beyond
 // the year read, which /timeline already publishes.
 {
-  const ATLAS_W = 80, ATLAS_H = 120, ATLAS_COLS = 20;
+  const ATLAS_W = 64, ATLAS_H = 96, ATLAS_COLS = 20;
   // A co-written book sits in the cluster of whichever of its authors has the most books
   // on the shelf (Peril goes to Woodward, not Costa). `aa` keeps the full byline for display.
   const placeAuthor = (b) => (b.authorList || []).slice().sort((x, y) =>
@@ -760,7 +760,7 @@ for (const y of yearIndex) {
     left: (i % ATLAS_COLS) * ATLAS_W, top: Math.floor(i / ATLAS_COLS) * ATLAS_H,
   })));
   const atlasBuf = await sharp({ create: { width: ATLAS_COLS * ATLAS_W, height: rows * ATLAS_H, channels: 3, background: '#ffffff' } })
-    .composite(tiles).webp({ quality: 74 }).toBuffer();
+    .composite(tiles).webp({ quality: 68, effort: 6 }).toBuffer();
   const atlasName = `atlas.${crypto.createHash('sha256').update(atlasBuf).digest('hex').slice(0, 10)}.webp`;
   fs.mkdirSync(path.join(DIST, 'map'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'map', atlasName), atlasBuf);
