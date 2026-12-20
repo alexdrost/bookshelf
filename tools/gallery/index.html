@@ -19,6 +19,7 @@ h1 svg{width:26px;height:26px}
 .lab{font-size:12.5px;color:var(--muted)}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--bar);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;position:relative;display:grid;place-items:center}
 .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.shd span{background:var(--s)!important;border:1px solid rgba(0,0,0,.12)}
 .sw span{position:absolute;inset:3px;border-radius:50%;background:conic-gradient(var(--a) 0 50%,var(--b) 50% 75%,var(--c) 75%)}
 .sw:focus-visible,.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #custom{width:34px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:2px;cursor:pointer}
@@ -66,6 +67,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <div class="grp" role="group" aria-label="Accent colour"><span class="lab">Accent</span><span id="swatches" class="grp"></span>
     <label class="lab" title="Pick any colour">Custom <input type="color" id="custom" value="#3a6ea5"></label>
     <span id="pickname"></span><span id="hex"></span></div>
+  <div class="grp" role="group" aria-label="Shading"><span class="lab">Shading</span><div class="seg" id="level"></div><span id="shades" class="grp"></span>
+    <div class="seg" id="scope" title="Where the shade goes"><button type="button" data-v="grids">Cover grids</button><button type="button" data-v="sections">+ Home &amp; book sections</button></div></div>
   <div class="grp"><span class="lab">Mode</span><div class="seg" id="theme"><button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div></div>
   <div class="grp"><label class="lab" for="zoom">Size</label><input type="range" id="zoom" min="260" max="900" step="10" value="420"></div>
   <div class="nav"><button class="btn" id="copy" type="button">Copy colour values</button><button class="btn" id="prev" type="button" aria-label="Previous pages">&larr;</button><button class="btn" id="next" type="button" aria-label="Next pages">&rarr;</button></div>
@@ -81,7 +84,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DW = 1440, DH = 900, MW = 390, MH = 844;
 const CLASSIC = { label: 'Classic blue (live site)', accent: '#3a6ea5', deep: '#2c5680', bright: '#2e6fb5', soft: '#5b97d4', tint: '#e9f0f7', darkAccent: '#7fb0e6', darkDeep: '#9cc2ec', logo3: '#2f9e6b' };
-let PAGES = [], HUES = {}, state = { hue: 'persimmon', theme: 'light', W: 420, custom: null };
+let PAGES = [], HUES = {}, state = { hue: 'persimmon', theme: 'light', W: 420, custom: null, level: 0, shade: 'warm', scope: 'grids' };
 try { const s = JSON.parse(localStorage.getItem('bsWall') || '{}'); Object.assign(state, s); } catch (e) {}
 const save = () => { try { localStorage.setItem('bsWall', JSON.stringify(state)); } catch (e) {} };
 
@@ -97,10 +100,27 @@ const vars = () => {
     '--accent': dark ? h.darkAccent : h.accent, '--accent-deep': dark ? h.darkDeep : h.deep, '--accent-bright': h.bright,
     '--accent-soft': h.soft, '--accent-tint': h.tint, '--accent-on': dark ? '#121214' : (h.onAccent || '#ffffff'),
     '--logo-1': dark ? '#f2f1ee' : '#16161a', '--logo-2': h.bright, '--logo-3': h.logo3 || h.soft,
+    '--shelf-band': shadeHex() || (dark ? '#121214' : '#ffffff'),
   };
 };
+/* shading: a colour at full strength, mixed toward the page by level */
+const LEVELS = [['Off', 0], ['1', 0.25], ['2', 0.45], ['3', 0.65], ['4', 0.85], ['5', 1]];
+const SHADES = {
+  warm: { label: 'Warm paper (the old band)', light: '#ece4d3', dark: '#2b261d' },
+  stone: { label: 'Stone grey', light: '#e5e3de', dark: '#27272b' },
+  cool: { label: 'Cool grey', light: '#e2e7ee', dark: '#202731' },
+  sage: { label: 'Sage', light: '#e0e9dc', dark: '#1f2a21' },
+  accent: { label: 'Accent tint (follows the accent)', light: null, dark: null },
+};
+const shadeHex = () => {
+  const t = LEVELS[state.level] ? LEVELS[state.level][1] : 0, dark = state.theme === 'dark', page = dark ? '#121214' : '#ffffff';
+  if (!t) return null;
+  const sh = SHADES[state.shade] || SHADES.warm, h = hue();
+  const full = state.shade === 'accent' ? (dark ? mix(h.darkAccent, '#121214', 0.84) : mix(h.accent, '#ffffff', 0.86)) : (dark ? sh.dark : sh.light);
+  return mix(page, full, t);
+};
 const frames = new Set();
-const paint = (f) => { try { f.contentWindow.postMessage({ type: 'bs-style', vars: vars(), theme: state.theme }, '*'); } catch (e) {} };
+const paint = (f) => { try { f.contentWindow.postMessage({ type: 'bs-style', vars: vars(), theme: state.theme, attrs: { 'data-bands': state.level && state.scope === 'sections' ? 'sections' : '' } }, '*'); } catch (e) {} };
 const paintAll = () => {
   frames.forEach(paint);
   const v = vars(), h = hue();
@@ -108,7 +128,10 @@ const paintAll = () => {
   document.documentElement.setAttribute('data-theme', state.theme);
   $('#pickname').textContent = h.label || cap(state.hue);
   $('#hex').textContent = (state.theme === 'dark' ? h.darkAccent : h.accent);
-  document.querySelectorAll('.sw').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === state.hue)));
+  document.querySelectorAll('#swatches .sw').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === state.hue)));
+  document.querySelectorAll('#level button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === state.level)));
+  document.querySelectorAll('#scope button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state.scope)));
+  document.querySelectorAll('.shd').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.k === state.shade)); const sh = SHADES[b.dataset.k]; b.style.setProperty('--s', b.dataset.k === 'accent' ? (state.theme === 'dark' ? mix(h.darkAccent, '#121214', 0.6) : mix(h.accent, '#ffffff', 0.6)) : (state.theme === 'dark' ? mix(sh.dark, '#ffffff', 0.08) : sh.light)); });
   document.querySelectorAll('#theme button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state.theme)));
 };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -182,7 +205,7 @@ const closeLarge = () => { const dlg = $('#dlg'); ['#dframeD', '#dframeM'].forEa
 document.addEventListener('click', (e) => {
   const o = e.target.closest('[data-open]'); if (o) return openLarge(o.dataset.open);
   const g = e.target.closest('[data-go]'); if (g) return document.getElementById('c-' + g.dataset.go).scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
-  const sw = e.target.closest('.sw'); if (sw) { state.hue = sw.dataset.k; save(); paintAll(); }
+  const sw = e.target.closest('#swatches .sw'); if (sw) { state.hue = sw.dataset.k; save(); paintAll(); }
   const t = e.target.closest('#theme button'); if (t) { state.theme = t.dataset.v; save(); paintAll(); }
 });
 $('#custom').addEventListener('input', (e) => { state.custom = e.target.value; state.hue = 'custom'; save(); paintAll(); });
@@ -201,7 +224,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') open ? $('#dprev').click() : step(-1);
 });
 $('#copy').addEventListener('click', async () => {
-  const h = hue(), txt = `${h.label || cap(state.hue)} — accent ${h.accent}, deep ${h.deep}, bright ${h.bright}, soft ${h.soft}, tint ${h.tint}, dark accent ${h.darkAccent}, dark deep ${h.darkDeep}`;
+  const h = hue(), sb = shadeHex(), txt = `${h.label || cap(state.hue)} — accent ${h.accent}, deep ${h.deep}, bright ${h.bright}, soft ${h.soft}, tint ${h.tint}, dark accent ${h.darkAccent}, dark deep ${h.darkDeep}. Shading: ` + (sb ? `${SHADES[state.shade].label}, level ${state.level} of 5 (${state.theme} band ${sb}), ${state.scope === 'sections' ? 'cover grids + home & book sections' : 'cover grids only'}` : 'off');
   try { await navigator.clipboard.writeText(txt); $('#copy').textContent = 'Copied'; } catch (err) { $('#copy').textContent = 'Copy blocked: ' + h.bright; }
   setTimeout(() => { $('#copy').textContent = 'Copy colour values'; }, 2200);
 });
@@ -210,6 +233,11 @@ fetch('pages.json').then((r) => r.json()).then((d) => {
   PAGES = d.pages; HUES = d.hues;
   const list = [['classic', CLASSIC], ...Object.entries(HUES)];
   $('#swatches').innerHTML = list.map(([k, h]) => `<button type="button" class="sw" data-k="${esc(k)}" title="${esc(h.label || cap(k))}" aria-label="${esc(h.label || cap(k))}" aria-pressed="false" style="--a:${esc(h.bright)};--b:${esc(h.soft)};--c:${esc(h.logo3 || h.deep)}"><span></span></button>`).join('');
+  $('#level').innerHTML = LEVELS.map(([l], i) => `<button type="button" data-v="${i}" aria-pressed="false" title="${i ? 'Shading level ' + i + ' of 5' : 'No shading'}">${l}</button>`).join('');
+  $('#shades').innerHTML = Object.entries(SHADES).map(([k, sh]) => `<button type="button" class="sw shd" data-k="${k}" title="${esc(sh.label)}" aria-label="${esc(sh.label)}" aria-pressed="false"><span></span></button>`).join('');
+  $('#level').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.level = +b.dataset.v; save(); paintAll(); });
+  $('#scope').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.scope = b.dataset.v; if (!state.level) state.level = 3; save(); paintAll(); });
+  $('#shades').addEventListener('click', (e) => { const b = e.target.closest('.shd'); if (!b) return; state.shade = b.dataset.k; if (!state.level) state.level = 3; save(); paintAll(); });
   $('#zoom').value = state.W;
   if (state.custom) $('#custom').value = state.custom;
   render(); paintAll();

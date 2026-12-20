@@ -66,7 +66,7 @@ const INJECT = `<script>(function(){
 /* gallery bridge: restyle on request, report height, keep clicks inside the frame */
 var R=document.documentElement;
 addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(h.charAt(0)==='#')return;e.preventDefault();},true);
-addEventListener('message',function(e){var d=e.data||{};if(d.type!=='bs-style')return;var v=d.vars||{};for(var k in v)R.style.setProperty(k,v[k]);if(d.theme)R.setAttribute('data-theme',d.theme);else R.removeAttribute('data-theme');try{localStorage.setItem('theme',d.theme||'')}catch(x){}if(window.__bsRedraw)window.__bsRedraw();});
+addEventListener('message',function(e){var d=e.data||{};if(d.type!=='bs-style')return;var v=d.vars||{};for(var k in v)R.style.setProperty(k,v[k]);var A=d.attrs||{};for(var a in A){if(A[a])R.setAttribute(a,A[a]);else R.removeAttribute(a)}if(d.theme)R.setAttribute('data-theme',d.theme);else R.removeAttribute('data-theme');try{localStorage.setItem('theme',d.theme||'')}catch(x){}if(window.__bsRedraw)window.__bsRedraw();});
 function h(){try{parent.postMessage({type:'bs-h',key:location.search.slice(1),h:Math.max(R.scrollHeight,document.body?document.body.scrollHeight:0)},'*')}catch(x){}}
 addEventListener('load',function(){h();setTimeout(h,700);setTimeout(h,2000);setTimeout(h,5000)});
 if(window.ResizeObserver)new ResizeObserver(h).observe(R);
