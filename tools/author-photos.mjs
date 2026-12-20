@@ -2,6 +2,7 @@
 //
 //   node tools/author-photos.mjs            # every author with a page and no entry yet
 //   node tools/author-photos.mjs --redo     # re-check everyone (keeps entries marked "approved")
+//   node tools/author-photos.mjs --links    # fill website + wikipedia links instead
 //
 // For each author: Wikidata search -> a human (P31=Q5) whose description reads like a writer
 // and who has an image (P18) -> Commons licence check -> 400x400 crop into
@@ -25,6 +26,10 @@ const OUT = path.join(SRC, 'assets/authors');
 const UA = 'bookshelf-static-site/1.0 (author headshot lookup; build tool)';
 const AUTHOR_MIN = 2; // keep in step with tools/build.mjs
 const REDO = process.argv.includes('--redo');
+// --links: instead of photos, fill `website` (Wikidata P856, official website) and
+// `wikipedia` (the English Wikipedia sitelink) for authors who don't have them yet.
+// Never overwrites a value already in authors.json.
+const LINKS = process.argv.includes('--links');
 
 const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const slugOf = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -89,6 +94,32 @@ const cfg = JSON.parse(fs.readFileSync(CFG, 'utf8'));
 cfg.authors ||= {};
 fs.mkdirSync(OUT, { recursive: true });
 const report = { added: [], noMatch: [], noImage: [], badLicence: [], skipped: [] };
+
+if (LINKS) {
+  const out = { added: [], none: [], failed: [] };
+  for (const name of authors) {
+    const slug = slugOf(name);
+    const e = cfg.authors[slug] || {};
+    if (e.website && e.wikipedia) continue;
+    try {
+      let id = e.wikidata ? e.wikidata.split('/').pop() : null;
+      if (!id) { const p = await findPerson(name); id = p && p.id; }
+      if (!id) { out.none.push(`${name}: no Wikidata match`); continue; }
+      const ent = (await getJson(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims|sitelinks/urls|descriptions&languages=en&sitefilter=enwiki&ids=${id}`)).entities[id];
+      const site = ent.claims.P856?.find((c) => c.rank !== 'deprecated')?.mainsnak?.datavalue?.value || null;
+      const wiki = ent.sitelinks?.enwiki?.url || null;
+      const next = { name, ...e, wikidata: `https://www.wikidata.org/wiki/${id}`, matched: e.matched || ent.descriptions?.en?.value || '' };
+      if (!e.website && site && /^https?:\/\//.test(site)) next.website = site.replace(/^http:\/\//, 'https://');
+      if (!e.wikipedia && wiki) next.wikipedia = wiki;
+      cfg.authors[slug] = next;
+      out[(next.website || next.wikipedia) ? 'added' : 'none'].push(`${name}: ${next.website || '-'} | ${next.wikipedia || '-'}`);
+    } catch (err) { out.failed.push(`${name}: ${err.message}`); }
+    fs.writeFileSync(CFG, JSON.stringify(cfg, null, 2) + '\n');
+    await sleep(6000);
+  }
+  for (const [k, v] of Object.entries(out)) { console.log(`\n${k} (${v.length})`); for (const l of v) console.log(`  ${l}`); }
+  process.exit(0);
+}
 
 for (const name of authors) {
   const slug = slugOf(name);

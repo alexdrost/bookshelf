@@ -14,6 +14,12 @@
             {% if author.firstRead and author.lastRead %}<span><b>{% if author.firstRead == author.lastRead %}{{ author.firstRead }}{% else %}{{ author.firstRead }}&ndash;{{ author.lastRead }}{% endif %}</b> read</span>{% endif %}
             {% if author.pubFrom and author.pubTo %}<span><b>{% if author.pubFrom == author.pubTo %}{{ author.pubFrom }}{% else %}{{ author.pubFrom }}&ndash;{{ author.pubTo }}{% endif %}</b> published</span>{% endif %}
           </p>
+          {% if author.links.website or author.links.wikipedia %}
+          <p class="ah-links">
+            {% if author.links.website %}<a href="{{ author.links.website }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Author website</a>{% endif %}
+            {% if author.links.wikipedia %}<a href="{{ author.links.wikipedia }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5l4 14 4-10 4 10 4-14"/></svg>Wikipedia</a>{% endif %}
+          </p>
+          {% endif %}
         </div>
       </div>
       {% if author.fan.length %}
