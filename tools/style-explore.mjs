@@ -284,6 +284,11 @@ const HUES = {
   'tan-tangerine': { accent: '#d9541e', deep: '#b23e0c', bright: '#ec6a2c', soft: '#f7b896', tint: '#fdf2eb', darkAccent: '#ff8a52', darkDeep: '#ffb08a' },
   'tan-saffron':   { accent: '#c46a00', deep: '#9c5300', bright: '#f28c0f', soft: '#ffcf8f', tint: '#fff4e6', darkAccent: '#ffa63d', darkDeep: '#ffc47a' },
   'tan-marigold':  { accent: '#946a00', deep: '#7a5600', bright: '#f2b705', soft: '#ffe17d', tint: '#fff8de', darkAccent: '#f5c638', darkDeep: '#ffdb73', onAccent: '#16161a' },
+  'tan-cobalt':  { accent: '#2450d8', deep: '#1a3cae', bright: '#3563f0', soft: '#a9bcf7', tint: '#eef2fe', darkAccent: '#7d9bff', darkDeep: '#a9bcff' },
+  'tan-teal':    { accent: '#0b7f81', deep: '#076466', bright: '#12a3a5', soft: '#94d9d6', tint: '#e8f6f5', darkAccent: '#3fc4c2', darkDeep: '#7fdad7' },
+  'tan-emerald': { accent: '#17834a', deep: '#11683a', bright: '#22a861', soft: '#9ddbb5', tint: '#e9f6ee', darkAccent: '#4fcb86', darkDeep: '#88dfae' },
+  'tan-violet':  { accent: '#6440d6', deep: '#4e2fb0', bright: '#7b57f0', soft: '#c6b6fa', tint: '#f2eefe', darkAccent: '#a68cff', darkDeep: '#c4b3ff' },
+  'tan-berry':   { accent: '#c0185a', deep: '#9a1047', bright: '#e0236d', soft: '#f5a9c6', tint: '#fdecf3', darkAccent: '#ff6b9d', darkDeep: '#ff9dbe' },
   'tan-persimmon': { accent: '#cc3b22', deep: '#a82c16', bright: '#ec4b2e', soft: '#f6ab9b', tint: '#fdeeea', darkAccent: '#ff7a5e', darkDeep: '#ffa590' },
 };
 for (const [k, h] of Object.entries(HUES)) {

@@ -7,6 +7,11 @@
     { n: '2', id: 'tan-saffron', name: 'Saffron', note: 'Amber-orange, between tangerine and yellow', sw: ['#16161a', '#f28c0f', '#ffcf8f'] },
     { n: '3', id: 'tan-marigold', name: 'Marigold', note: 'Golden yellow; links in a darker gold so they stay readable', sw: ['#16161a', '#f2b705', '#ffe17d'] },
     { n: '4', id: 'tan-persimmon', name: 'Persimmon', note: 'Redder orange, closer to vermilion', sw: ['#16161a', '#ec4b2e', '#f6ab9b'] },
+    { n: '5', id: 'tan-cobalt', name: 'Cobalt', note: 'Bright blue', sw: ['#16161a', '#3563f0', '#a9bcf7'] },
+    { n: '6', id: 'tan-teal', name: 'Teal', note: 'Blue-green', sw: ['#16161a', '#12a3a5', '#94d9d6'] },
+    { n: '7', id: 'tan-emerald', name: 'Emerald', note: 'Fresh green', sw: ['#16161a', '#22a861', '#9ddbb5'] },
+    { n: '8', id: 'tan-violet', name: 'Violet', note: 'Blue-purple', sw: ['#16161a', '#7b57f0', '#c6b6fa'] },
+    { n: '9', id: 'tan-berry', name: 'Berry', note: 'Deep pink-red', sw: ['#16161a', '#e0236d', '#f5a9c6'] },
     { n: 'A', id: 'tangerine', name: 'Tangerine', note: 'Current fonts and shapes; white, black buttons, faint grey band behind covers', sw: ['#ffffff', '#16161a', '#d9541e'] },
     { n: 'B', id: 'tangerine-bold', name: 'Tangerine · Orange buttons', note: 'Same, but orange buttons and no band at all behind covers', sw: ['#ffffff', '#d9541e', '#16161a'] },
     { n: 'C', id: 'tangerine-warm', name: 'Tangerine · Warm white', note: 'Warm off-white paper, softer orange, faint warm band', sw: ['#fcfaf6', '#16161a', '#d35a22'] },
@@ -26,7 +31,7 @@
     { n: '7', id: 'midnight', name: 'Midnight Study', note: 'Dark-first navy with amber lamp light', sw: ['#0e1320', '#e8a93a', '#4fa8a2'] },
     { n: '8', id: 'sunbaked', name: 'Sunbaked', note: 'Terracotta and sage, Source Serif heads', sw: ['#f5ede1', '#b8502c', '#6f8f68'] },
   ];
-  const SHORT = 4; // the four colour options first; the rest sit behind "More".
+  const SHORT = 9; // the four colour options first; the rest sit behind "More".
   const d = document.documentElement;
   const cur = () => d.getAttribute('data-style') || '';
 
