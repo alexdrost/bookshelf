@@ -538,3 +538,6 @@ html[data-bands~="sections"] :is(.hm-sec:not(.hm-phone-only),.bk-sec){
   .ax-kpis b{font-size:1.4rem}
   .ax-card{padding:14px}
 }
+
+/* Floating tips must honour [hidden] (their display:flex otherwise wins). */
+.ax-tip[hidden],.tl-tip[hidden]{display:none}
