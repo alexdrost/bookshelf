@@ -289,6 +289,8 @@ const HUES = {
   'tan-emerald': { accent: '#17834a', deep: '#11683a', bright: '#22a861', soft: '#9ddbb5', tint: '#e9f6ee', darkAccent: '#4fcb86', darkDeep: '#88dfae' },
   'tan-violet':  { accent: '#6440d6', deep: '#4e2fb0', bright: '#7b57f0', soft: '#c6b6fa', tint: '#f2eefe', darkAccent: '#a68cff', darkDeep: '#c4b3ff' },
   'tan-berry':   { accent: '#c0185a', deep: '#9a1047', bright: '#e0236d', soft: '#f5a9c6', tint: '#fdecf3', darkAccent: '#ff6b9d', darkDeep: '#ff9dbe' },
+  // The live site's own green (--green #2f9e6b / --green-lt #a9dcc1) on the locked look.
+  'tan-sitegreen': { accent: '#22804f', deep: '#1b6a41', bright: '#2f9e6b', soft: '#a9dcc1', tint: '#eaf6ef', darkAccent: '#5cb98c', darkDeep: '#a9dcc1' },
   'tan-persimmon': { accent: '#cc3b22', deep: '#a82c16', bright: '#ec4b2e', soft: '#f6ab9b', tint: '#fdeeea', darkAccent: '#ff7a5e', darkDeep: '#ffa590' },
 };
 for (const [k, h] of Object.entries(HUES)) {

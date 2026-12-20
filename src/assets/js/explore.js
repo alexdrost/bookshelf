@@ -3,10 +3,12 @@
    opens the same option. Nothing else on the page changes. */
 (function () {
   const OPTS = [
-    { n: '1', id: 'tan-tangerine', name: 'Tangerine', note: 'Burnt orange. Locked look: current fonts, black buttons, no band behind covers', sw: ['#16161a', '#ec6a2c', '#f7b896'] },
+    { n: '1', id: 'tan-persimmon', name: 'Persimmon (#4)', note: 'Your pick: redder orange on the new look', sw: ['#16161a', '#ec4b2e', '#f6ab9b'] },
+    { n: '2', id: 'tan-sitegreen', name: 'New look, current green', note: 'The live site\'s green (#2f9e6b) on the new look', sw: ['#16161a', '#2f9e6b', '#a9dcc1'] },
+    { n: '3', id: '', name: 'Current build', note: 'The live site as it is today', sw: ['#f6f5f1', '#3a6ea5', '#2f9e6b'] },
+    { n: '4', id: 'tan-tangerine', name: 'Tangerine', note: 'Burnt orange on the new look', sw: ['#16161a', '#ec6a2c', '#f7b896'] },
     { n: '2', id: 'tan-saffron', name: 'Saffron', note: 'Amber-orange, between tangerine and yellow', sw: ['#16161a', '#f28c0f', '#ffcf8f'] },
     { n: '3', id: 'tan-marigold', name: 'Marigold', note: 'Golden yellow; links in a darker gold so they stay readable', sw: ['#16161a', '#f2b705', '#ffe17d'] },
-    { n: '4', id: 'tan-persimmon', name: 'Persimmon', note: 'Redder orange, closer to vermilion', sw: ['#16161a', '#ec4b2e', '#f6ab9b'] },
     { n: '5', id: 'tan-cobalt', name: 'Cobalt', note: 'Bright blue', sw: ['#16161a', '#3563f0', '#a9bcf7'] },
     { n: '6', id: 'tan-teal', name: 'Teal', note: 'Blue-green', sw: ['#16161a', '#12a3a5', '#94d9d6'] },
     { n: '7', id: 'tan-emerald', name: 'Emerald', note: 'Fresh green', sw: ['#16161a', '#22a861', '#9ddbb5'] },
@@ -15,7 +17,6 @@
     { n: 'A', id: 'tangerine', name: 'Tangerine', note: 'Current fonts and shapes; white, black buttons, faint grey band behind covers', sw: ['#ffffff', '#16161a', '#d9541e'] },
     { n: 'B', id: 'tangerine-bold', name: 'Tangerine · Orange buttons', note: 'Same, but orange buttons and no band at all behind covers', sw: ['#ffffff', '#d9541e', '#16161a'] },
     { n: 'C', id: 'tangerine-warm', name: 'Tangerine · Warm white', note: 'Warm off-white paper, softer orange, faint warm band', sw: ['#fcfaf6', '#16161a', '#d35a22'] },
-    { n: '0', id: '', name: 'Current', note: 'Blue-led, cool cream, Archivo + Inter', sw: ['#f6f5f1', '#3a6ea5', '#2f9e6b'] },
     { n: '1', id: 'editorial', name: 'Editorial', note: 'Black ink, one vermilion accent, Newsreader throughout', sw: ['#fbfaf7', '#111111', '#c8362a'] },
     { n: '1a', id: 'editorial-oxblood', name: 'Editorial · Oxblood', note: 'Warmer paper, deep oxblood red', sw: ['#f8f5ef', '#16110f', '#8c1c24'] },
     { n: '1b', id: 'editorial-tangerine', name: 'Editorial · Tangerine', note: 'Pure white, burnt-orange accent', sw: ['#ffffff', '#111111', '#d9541e'] },
@@ -31,7 +32,7 @@
     { n: '7', id: 'midnight', name: 'Midnight Study', note: 'Dark-first navy with amber lamp light', sw: ['#0e1320', '#e8a93a', '#4fa8a2'] },
     { n: '8', id: 'sunbaked', name: 'Sunbaked', note: 'Terracotta and sage, Source Serif heads', sw: ['#f5ede1', '#b8502c', '#6f8f68'] },
   ];
-  const SHORT = 9; // the four colour options first; the rest sit behind "More".
+  const SHORT = 4; // the four colour options first; the rest sit behind "More".
   const d = document.documentElement;
   const cur = () => d.getAttribute('data-style') || '';
 
@@ -89,7 +90,7 @@
       return;
     }
     body.innerHTML = `<div class="sp-card"><div class="sp-h">Style preview<button class="sp-x" type="button" aria-label="Minimise">&minus;</button></div>
-${OPTS.map((o, i) => (i >= SHORT && !showOld && o.id !== c.id) ? (i === SHORT ? `<button type="button" class="sp-sep sp-more" style="display:block;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0">+ Show earlier options (${OPTS.length - SHORT})</button>` : '') : (i === 0 ? `<div class="sp-sep" style="border:0;margin:0;padding-top:0">Colour options</div>` : i === SHORT ? `<button type="button" class="sp-sep sp-more" style="display:block;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0">${showOld ? '&minus; Hide' : '+ Show'} earlier options (${OPTS.length - SHORT})</button>` : '') + (i >= SHORT && !showOld && o.id !== c.id ? '' : '') + `<button class="sp-o${o.id === c.id ? ' on' : ''}${i >= SHORT ? ' sp-old' : ''}" type="button" data-id="${o.id}"><span class="sp-sw">${o.sw.map(x => `<i style="background:${x}"></i>`).join('')}</span><span><span class="sp-n">${o.n}. ${o.name}</span>${o.id === c.id ? `<br><span class="sp-d">${o.note}</span>` : ''}</span></button>`).join('')}
+${OPTS.map((o, i) => (i >= SHORT && !showOld && o.id !== c.id) ? (i === SHORT ? `<button type="button" class="sp-sep sp-more" style="display:block;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0">+ Show earlier options (${OPTS.length - SHORT})</button>` : '') : (i === 0 ? `<div class="sp-sep" style="border:0;margin:0;padding-top:0">Final four</div>` : i === SHORT ? `<button type="button" class="sp-sep sp-more" style="display:block;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0">${showOld ? '&minus; Hide' : '+ Show'} earlier options (${OPTS.length - SHORT})</button>` : '') + (i >= SHORT && !showOld && o.id !== c.id ? '' : '') + `<button class="sp-o${o.id === c.id ? ' on' : ''}${i >= SHORT ? ' sp-old' : ''}" type="button" data-id="${o.id}"><span class="sp-sw">${o.sw.map(x => `<i style="background:${x}"></i>`).join('')}</span><span><span class="sp-n">${i < SHORT ? o.n + '. ' : ''}${o.name}</span>${o.id === c.id ? `<br><span class="sp-d">${o.note}</span>` : ''}</span></button>`).join('')}
 <div class="sp-f"><button type="button" data-a="dark">Light / dark</button><button type="button" data-a="next">Next &rarr;</button></div></div>`;
     body.querySelectorAll('.sp-more').forEach(b => b.onclick = () => { showOld = !showOld; render(); });
     body.querySelectorAll('.sp-o').forEach(b => b.onclick = () => setStyle(b.dataset.id));
