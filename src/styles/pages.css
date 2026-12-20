@@ -738,6 +738,9 @@ a:hover>.arr,button:hover>.arr{transform:translateX(3px)}
 .navtheme .themebtn{pointer-events:none}
 @media(max-width:640px){.nav-in .themebtn{display:none}}
 
+/* Nav labels never wrap ("UP / NEXT" split onto two lines at ~1000px). site.css is frozen. */
+.nav-in .tab{white-space:nowrap}
+
 /* ---- /authors + /authors/{slug} ------------------------------------------------
    v2, 20 Dec 2026: pages for every author with 2+ books, headshot-or-silhouette avatars,
    sortable/filterable hub, sortable book list with a cards/covers switch. Tokens only,

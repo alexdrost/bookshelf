@@ -295,7 +295,7 @@ for (const b of orderedRead) for (const n of b.authorList) {
 const authorsCfg = exists(path.join(SRC, 'data/authors.json')) ? readJson(path.join(SRC, 'data/authors.json')).authors || {} : {};
 function authorPhoto(slug) {
   const e = authorsCfg[slug];
-  if (!e || !e.photo) return null;
+  if (!e || !e.photo || e.review === 'rejected') return null;
   if (!exists(path.join(SRC, 'assets/authors', e.photo))) { console.warn(`authors.json: ${slug} names ${e.photo}, which is not in src/assets/authors/ — using the silhouette`); return null; }
   return { src: `/assets/authors/${e.photo}`, credit: e.credit || '', license: e.license || '', source: e.source || '' };
 }
