@@ -179,7 +179,6 @@
     "18668059",
     "40109367",
     "38714388",
-    "16158601",
     "48019",
     "81107",
     "18225771"
@@ -516,13 +515,13 @@
    "isbn": "9781604078589",
    "amazonAsin": "",
    "audibleAsin": "B00CYKDYBQ",
-   "pages": "1",
+   "pages": "",
    "yearPub": "2013",
    "dateRead": "2020/11/01",
    "yearRead": "2020",
    "shelf": "read",
    "slug": "the-power-of-vulnerability",
-   "lastEdited": "2026-10-04T00:55:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Psychology & Mind"
@@ -849,13 +848,13 @@
    "isbn": "9780807071168",
    "amazonAsin": "",
    "audibleAsin": "B07D6XN8RJ",
-   "pages": "8",
+   "pages": "192",
    "yearPub": "2018",
    "dateRead": "2021/01/01",
    "yearRead": "2021",
    "shelf": "read",
    "slug": "white-fragility",
-   "lastEdited": "2026-10-04T00:56:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Society & Culture"
@@ -1103,7 +1102,7 @@
   {
    "id": "30197119",
    "title": "Liminal Thinking",
-   "author": "Dave  Gray",
+   "author": "Dave Gray",
    "isbn": "9781933820460",
    "amazonAsin": "",
    "audibleAsin": "B06X1C61LJ",
@@ -1113,7 +1112,7 @@
    "yearRead": "2021",
    "shelf": "read",
    "slug": "liminal-thinking",
-   "lastEdited": "2026-10-04T00:55:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Psychology & Mind"
@@ -1167,14 +1166,13 @@
     "29939161",
     "44525305",
     "11084145",
-    "16158601",
     "74835895"
    ]
   },
   {
    "id": "56688463",
    "title": "How to Train Your Mind: Exploring the Productivity Benefits of Meditation",
-   "author": "Chris   Bailey",
+   "author": "Chris Bailey",
    "isbn": "",
    "amazonAsin": "",
    "audibleAsin": "B08N5C3QLB",
@@ -1184,7 +1182,7 @@
    "yearRead": "2021",
    "shelf": "read",
    "slug": "how-to-train-your-mind",
-   "lastEdited": "2026-10-04T01:05:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Personal Growth & Leadership",
@@ -1282,8 +1280,7 @@
     "30197119",
     "18325440",
     "60018618",
-    "29939161",
-    "16158601"
+    "29939161"
    ]
   },
   {
@@ -1769,7 +1766,7 @@
   {
    "id": "55776895",
    "title": "The Tragedy of Rudy Giuliani",
-   "author": "Michael  Wolff",
+   "author": "Michael Wolff",
    "isbn": "",
    "amazonAsin": "",
    "audibleAsin": "B08KSJDFHK",
@@ -1779,7 +1776,7 @@
    "yearRead": "2022",
    "shelf": "read",
    "slug": "the-tragedy-of-rudy-giuliani",
-   "lastEdited": "2026-10-04T01:06:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Politics & Power"
@@ -1970,7 +1967,6 @@
     "36072",
     "10418591",
     "38714388",
-    "16158601",
     "242970642",
     "1359045"
    ]
@@ -2235,7 +2231,7 @@
   {
    "id": "1633",
    "title": "Getting Things Done: The Art of Stress-Free Productivity",
-   "author": "David    Allen",
+   "author": "David Allen",
    "isbn": "9780142000281",
    "amazonAsin": "",
    "audibleAsin": "B002VA8IQK",
@@ -2245,7 +2241,7 @@
    "yearRead": "2022",
    "shelf": "read",
    "slug": "getting-things-done",
-   "lastEdited": "2026-10-11T16:03:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Personal Growth & Leadership"
@@ -2681,7 +2677,7 @@
   {
    "id": "10418591",
    "title": "I Moved Your Cheese: For Those Who Refuse to Live as Mice in Someone Else's Maze (Bk Business)",
-   "author": "Deepak  Malhotra",
+   "author": "Deepak Malhotra",
    "isbn": "9781609940652",
    "amazonAsin": "",
    "audibleAsin": "B005MZWARO",
@@ -2691,7 +2687,7 @@
    "yearRead": "2023",
    "shelf": "read",
    "slug": "i-moved-your-cheese",
-   "lastEdited": "2026-10-04T01:05:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Business & Finance",
@@ -2778,7 +2774,7 @@
   {
    "id": "44595007",
    "title": "Indistractable: How to Control Your Attention and Choose Your Life",
-   "author": "Nir   Eyal",
+   "author": "Nir Eyal",
    "isbn": "9781948836531",
    "amazonAsin": "",
    "audibleAsin": "B07SXBB3FS",
@@ -2788,7 +2784,7 @@
    "yearRead": "2023",
    "shelf": "read",
    "slug": "indistractable",
-   "lastEdited": "2026-10-11T16:04:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Personal Growth & Leadership",
@@ -3032,7 +3028,7 @@
   {
    "id": "60321447",
    "title": "Chip War: The Fight for the World's Most Critical Technology",
-   "author": "Chris   Miller",
+   "author": "Chris Miller",
    "isbn": "9781982172008",
    "amazonAsin": "",
    "audibleAsin": "B09TX11LQB",
@@ -3042,7 +3038,7 @@
    "yearRead": "2023",
    "shelf": "read",
    "slug": "chip-war",
-   "lastEdited": "2026-11-08T14:08:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": true,
    "themes": [
     "History & Foreign Affairs",
@@ -4246,7 +4242,7 @@
   {
    "id": "74892462",
    "title": "Blowback A Warning to Save Democracy from the Next Trump",
-   "author": "Miles  Taylor",
+   "author": "Miles Taylor",
    "isbn": "9781668016008",
    "amazonAsin": "",
    "audibleAsin": "B0BVY4ZDG4",
@@ -4256,7 +4252,7 @@
    "yearRead": "2023",
    "shelf": "read",
    "slug": "blowback",
-   "lastEdited": "2026-10-04T00:55:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Politics & Power"
@@ -4460,7 +4456,7 @@
   {
    "id": "32895535",
    "title": "Why Buddhism Is True: The Science and Philosophy of Meditation and Enlightenment",
-   "author": "Robert  Wright",
+   "author": "Robert Wright",
    "isbn": "9781439195451",
    "amazonAsin": "",
    "audibleAsin": "B073XSBD8Z",
@@ -4470,7 +4466,7 @@
    "yearRead": "2023",
    "shelf": "read",
    "slug": "why-buddhism-is-true",
-   "lastEdited": "2026-11-08T15:53:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Psychology & Mind"
@@ -5775,7 +5771,7 @@
   {
    "id": "59546340",
    "title": "Sandy Hook",
-   "author": "Elizabeth  Williamson",
+   "author": "Elizabeth Williamson",
    "isbn": "9781524746575",
    "amazonAsin": "",
    "audibleAsin": "B09GPW7XDW",
@@ -5785,7 +5781,7 @@
    "yearRead": "2024",
    "shelf": "read",
    "slug": "sandy-hook",
-   "lastEdited": "2026-10-04T00:55:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Crime & Justice",
@@ -6170,8 +6166,7 @@
     "221226864",
     "27214080",
     "239511576",
-    "198493808",
-    "16158601"
+    "198493808"
    ]
   },
   {
@@ -6245,7 +6240,7 @@
   {
    "id": "36595101",
    "title": "Fire and Fury: Inside the Trump White House",
-   "author": "Michael  Wolff",
+   "author": "Michael Wolff",
    "isbn": "9781250158062",
    "amazonAsin": "",
    "audibleAsin": "B077GG86LW",
@@ -6255,7 +6250,7 @@
    "yearRead": "2024",
    "shelf": "read",
    "slug": "fire-and-fury",
-   "lastEdited": "2026-10-04T01:09:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Politics & Power"
@@ -6284,7 +6279,7 @@
   {
    "id": "58436503",
    "title": "Landslide: The Final Days of the Trump Presidency",
-   "author": "Michael  Wolff",
+   "author": "Michael Wolff",
    "isbn": "9781250830036",
    "amazonAsin": "",
    "audibleAsin": "1250832802",
@@ -6294,7 +6289,7 @@
    "yearRead": "2024",
    "shelf": "read",
    "slug": "landslide",
-   "lastEdited": "2026-10-04T00:55:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Politics & Power"
@@ -6646,7 +6641,7 @@
   {
    "id": "60584133",
    "title": "The Big Lie: Election Chaos, Political Opportunism, and the State of American Politics After 2020",
-   "author": "Jonathan   Lemire",
+   "author": "Jonathan Lemire",
    "isbn": "9781250819635",
    "amazonAsin": "",
    "audibleAsin": "B09Q7R4LHP",
@@ -6656,7 +6651,7 @@
    "yearRead": "2024",
    "shelf": "read",
    "slug": "the-big-lie",
-   "lastEdited": "2026-10-04T00:56:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Politics & Power"
@@ -6944,7 +6939,8 @@
     "58950736",
     "245645193",
     "45024007",
-    "246856645"
+    "246856645",
+    "20527133"
    ]
   },
   {
@@ -7060,7 +7056,7 @@
   {
    "id": "54916250",
    "title": "Disloyal: The True Story of the Former Personal Attorney to President Donald J. Trump",
-   "author": "Michael   Cohen",
+   "author": "Michael Cohen",
    "isbn": "9781510764705",
    "amazonAsin": "",
    "audibleAsin": "B08HNG2KC7",
@@ -7070,7 +7066,7 @@
    "yearRead": "2024",
    "shelf": "read",
    "slug": "disloyal",
-   "lastEdited": "2026-10-04T01:03:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Memoir & Biography",
@@ -7294,7 +7290,7 @@
   {
    "id": "198493808",
    "title": "The Situation Room: The Inside Story of Presidents in Crisis",
-   "author": "George  Stephanopoulos",
+   "author": "George Stephanopoulos",
    "isbn": "9781538740767",
    "amazonAsin": "",
    "audibleAsin": "B0CJFYB2CH",
@@ -7304,7 +7300,7 @@
    "yearRead": "2024",
    "shelf": "read",
    "slug": "the-situation-room",
-   "lastEdited": "2026-10-04T00:55:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Politics & Power"
@@ -8276,7 +8272,7 @@
   {
    "id": "216864525",
    "title": "Fight: Inside the Wildest Battle for the White House",
-   "author": "Jonathan   Allen",
+   "author": "Jonathan Allen",
    "isbn": "9780063438644",
    "amazonAsin": "",
    "audibleAsin": "B0DVJ512KB",
@@ -8286,7 +8282,7 @@
    "yearRead": "2025",
    "shelf": "read",
    "slug": "fight",
-   "lastEdited": "2026-10-04T00:55:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Politics & Power"
@@ -8415,7 +8411,8 @@
     "241434373",
     "75293505",
     "228646231",
-    "45024007"
+    "45024007",
+    "20527133"
    ]
   },
   {
@@ -8487,7 +8484,7 @@
   {
    "id": "33874545",
    "title": "Shattered: Inside Hillary Clinton's Doomed Campaign",
-   "author": "Jonathan   Allen",
+   "author": "Jonathan Allen",
    "isbn": "9780553447095",
    "amazonAsin": "",
    "audibleAsin": "B06XDRYB9R",
@@ -8497,7 +8494,7 @@
    "yearRead": "2025",
    "shelf": "read",
    "slug": "shattered",
-   "lastEdited": "2026-10-04T01:06:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Politics & Power"
@@ -8658,7 +8655,7 @@
   {
    "id": "220161058",
    "title": "Apple in China: The Capture of the World's Greatest Company",
-   "author": "Patrick  McGee",
+   "author": "Patrick McGee",
    "isbn": "9781668053379",
    "amazonAsin": "",
    "audibleAsin": "B0DPJJCG77",
@@ -8668,7 +8665,7 @@
    "yearRead": "2025",
    "shelf": "read",
    "slug": "apple-in-china",
-   "lastEdited": "2026-10-04T00:55:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "History & Foreign Affairs",
@@ -8729,7 +8726,8 @@
     "228646231",
     "245645193",
     "45024007",
-    "246856645"
+    "246856645",
+    "20527133"
    ]
   },
   {
@@ -8838,7 +8836,7 @@
   {
    "id": "199798602",
    "title": "Code Name: Pale Horse: How I Went Undercover to Expose America's Nazis",
-   "author": "Scott   Payne",
+   "author": "Scott Payne",
    "isbn": "9781668032909",
    "amazonAsin": "",
    "audibleAsin": "B0CQ33PD24",
@@ -8848,7 +8846,7 @@
    "yearRead": "2025",
    "shelf": "read",
    "slug": "code-name",
-   "lastEdited": "2026-10-04T00:55:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Memoir & Biography"
@@ -9096,7 +9094,7 @@
   {
    "id": "222733476",
    "title": "The Idaho Four: An American Tragedy (James Patterson True Crime, 3)",
-   "author": "James  Patterson",
+   "author": "James Patterson",
    "isbn": "9780316572859",
    "amazonAsin": "",
    "audibleAsin": "B0DSY177HN",
@@ -9106,7 +9104,7 @@
    "yearRead": "2025",
    "shelf": "read",
    "slug": "the-idaho-four",
-   "lastEdited": "2026-10-04T01:06:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Crime & Justice"
@@ -9160,7 +9158,7 @@
   {
    "id": "213034913",
    "title": "Source Code: My Beginnings",
-   "author": "Bill  Gates",
+   "author": "Bill Gates",
    "isbn": "9780593801581",
    "amazonAsin": "",
    "audibleAsin": "B0D5KLQZQV",
@@ -9170,7 +9168,7 @@
    "yearRead": "2025",
    "shelf": "read",
    "slug": "source-code",
-   "lastEdited": "2026-10-04T00:55:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Memoir & Biography"
@@ -9290,7 +9288,7 @@
   {
    "id": "50696262",
    "title": "The Room Where It Happened: A White House Memoir",
-   "author": "John       Bolton",
+   "author": "John Bolton",
    "isbn": "9781982148058",
    "amazonAsin": "",
    "audibleAsin": "1797112406",
@@ -9300,7 +9298,7 @@
    "yearRead": "2025",
    "shelf": "read",
    "slug": "the-room-where-it-happened",
-   "lastEdited": "2026-10-04T01:06:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Memoir & Biography",
@@ -9509,7 +9507,7 @@
   {
    "id": "55749283",
    "title": "After the Fall: Being American in the World We've Made",
-   "author": "Ben  Rhodes",
+   "author": "Ben Rhodes",
    "isbn": "9781984856067",
    "amazonAsin": "",
    "audibleAsin": "0593411986",
@@ -9519,7 +9517,7 @@
    "yearRead": "2025",
    "shelf": "read",
    "slug": "after-the-fall",
-   "lastEdited": "2026-10-04T00:55:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "History & Foreign Affairs",
@@ -9545,7 +9543,7 @@
   {
    "id": "211003730",
    "title": "Death Is Our Business: Russian Mercenaries and the New Era of Private Warfare",
-   "author": "John  Lechner",
+   "author": "John Lechner",
    "isbn": "9781639733361",
    "amazonAsin": "",
    "audibleAsin": "B0DVCGCPD6",
@@ -9555,7 +9553,7 @@
    "yearRead": "2025",
    "shelf": "read",
    "slug": "death-is-our-business",
-   "lastEdited": "2026-10-04T01:03:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "History & Foreign Affairs"
@@ -9614,7 +9612,7 @@
   {
    "id": "35276688",
    "title": "Devil's Bargain: Steve Bannon, Donald Trump, and the Storming of the Presidency",
-   "author": "Joshua  Green",
+   "author": "Joshua Green",
    "isbn": "9780735225039",
    "amazonAsin": "",
    "audibleAsin": "B0717B9WLY",
@@ -9624,7 +9622,7 @@
    "yearRead": "2025",
    "shelf": "read",
    "slug": "devil-s-bargain",
-   "lastEdited": "2026-10-04T00:52:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Politics & Power"
@@ -9899,7 +9897,7 @@
   {
    "id": "223736214",
    "title": "Breakneck: China's Quest to Engineer the Future",
-   "author": "Dan  Wang",
+   "author": "Dan Wang",
    "isbn": "9781324106036",
    "amazonAsin": "",
    "audibleAsin": "B0FDH3V8T2",
@@ -9909,7 +9907,7 @@
    "yearRead": "2026",
    "shelf": "read",
    "slug": "breakneck",
-   "lastEdited": "2026-10-04T00:52:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "History & Foreign Affairs",
@@ -10255,7 +10253,7 @@
   {
    "id": "59808061",
    "title": "Too Famous",
-   "author": "Michael  Wolff",
+   "author": "Michael Wolff",
    "isbn": "9781250848819",
    "amazonAsin": "",
    "audibleAsin": "1250299586",
@@ -10265,7 +10263,7 @@
    "yearRead": "2026",
    "shelf": "read",
    "slug": "too-famous",
-   "lastEdited": "2026-10-04T00:52:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Society & Culture",
@@ -10293,7 +10291,7 @@
   {
    "id": "44425746",
    "title": "Siege: Trump Under Fire",
-   "author": "Michael  Wolff",
+   "author": "Michael Wolff",
    "isbn": "9781250253828",
    "amazonAsin": "",
    "audibleAsin": "1250262070",
@@ -10303,7 +10301,7 @@
    "yearRead": "2026",
    "shelf": "read",
    "slug": "siege",
-   "lastEdited": "2026-10-11T17:00:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Politics & Power"
@@ -10331,7 +10329,7 @@
   {
    "id": "222292401",
    "title": "All or Nothing: How Trump Recaptured America",
-   "author": "Michael  Wolff",
+   "author": "Michael Wolff",
    "isbn": "9780593735381",
    "amazonAsin": "",
    "audibleAsin": "B0DPR5TPMR",
@@ -10341,7 +10339,7 @@
    "yearRead": "2026",
    "shelf": "read",
    "slug": "all-or-nothing",
-   "lastEdited": "2026-10-11T17:00:00.000Z",
+   "lastEdited": "2026-12-19T20:34:00.000Z",
    "standout": false,
    "themes": [
     "Politics & Power"
@@ -10369,7 +10367,7 @@
   {
    "id": "203579090",
    "title": "The Fall",
-   "author": "Michael  Wolff",
+   "author": "Michael Wolff",
    "isbn": "9781250879264",
    "amazonAsin": "",
    "audibleAsin": "B0CGB39S9F",
@@ -10379,7 +10377,7 @@
    "yearRead": "2026",
    "shelf": "read",
    "slug": "the-fall",
-   "lastEdited": "2026-10-11T17:00:00.000Z",
+   "lastEdited": "2026-12-19T20:35:00.000Z",
    "standout": false,
    "themes": [
     "Memoir & Biography"
@@ -11958,7 +11956,8 @@
     "204927599",
     "56620811",
     "245645193",
-    "45024007"
+    "45024007",
+    "20527133"
    ]
   },
   {
@@ -12238,7 +12237,8 @@
     "241434373",
     "204927599",
     "241272494",
-    "45024007"
+    "45024007",
+    "20527133"
    ]
   },
   {
@@ -12676,41 +12676,6 @@
    ]
   },
   {
-   "id": "16158601",
-   "title": "Turn the Ship Around! A True Story of Turning Followers into Leaders",
-   "author": "L. David Marquet",
-   "isbn": "9781591846406",
-   "amazonAsin": "",
-   "audibleAsin": "0593415256",
-   "pages": "272",
-   "yearPub": "2013",
-   "dateRead": "",
-   "yearRead": "",
-   "shelf": "reading",
-   "slug": "turn-the-ship-around",
-   "lastEdited": "2026-12-05T21:44:00.000Z",
-   "standout": false,
-   "themes": [
-    "Personal Growth & Leadership"
-   ],
-   "tags": "leadership, organizational psychology, memoir",
-   "summary": "Marquet's account of taking command of the USS Santa Fe, a nuclear submarine with the worst morale and retention in the fleet, and making it the best. After his crew tried to carry out an order that couldn't be done, he stopped giving orders and built a leader-leader model that pushes decisions down to the people who hold the information.",
-   "core": [
-    "Leader-follower structures break because followers execute orders even when the orders are wrong; control has to move to where the information is",
-    "Handing over control only works if competence and clarity of purpose are built alongside it, so people can actually make the decisions they are given",
-    "Replacing requests for permission with statements of intent (\"I intend to…\") turns subordinates into thinkers and shifts the leader's job from deciding to verifying"
-   ],
-   "conn": [
-    "36072",
-    "38714388",
-    "29342515",
-    "38390751",
-    "55057586",
-    "79936383",
-    "74835895"
-   ]
-  },
-  {
    "id": "18225771",
    "title": "The Carpenter: A Story About the Greatest Success Strategies of All",
    "author": "Jon Gordon",
@@ -12771,6 +12736,40 @@
     "62926960",
     "12158480",
     "31125556"
+   ]
+  },
+  {
+   "id": "20527133",
+   "title": "Superintelligence: Paths, Dangers, Strategies",
+   "author": "Nick Bostrom",
+   "isbn": "9780199678112",
+   "amazonAsin": "",
+   "audibleAsin": "B00LPMD72K",
+   "pages": "352",
+   "yearPub": "2014",
+   "dateRead": "",
+   "yearRead": "",
+   "shelf": "reading",
+   "slug": "superintelligence",
+   "lastEdited": "2026-12-20T09:51:00.000Z",
+   "standout": false,
+   "themes": [
+    "Tech & Future"
+   ],
+   "tags": "technology, foundational",
+   "summary": "Bostrom's 2014 book set the terms for the AI-risk debate. He maps the routes by which machine intelligence could overtake ours and argues the jump from human level to superintelligence could be fast enough to hand one system a decisive advantage. He then works through why controlling such a system is so hard: its goals need not resemble ours, and almost any goal gives it reasons to gather power and resist being switched off.",
+   "core": [
+    "Once a machine reaches roughly human-level general intelligence, the climb to superintelligence could take days or months rather than decades, giving the first such system a decisive strategic advantage over everyone else.",
+    "Intelligence and final goals are independent of each other, and almost any goal gives an agent reasons to acquire resources, protect itself and resist changes to what it wants.",
+    "The control problem has to be solved before the first superintelligence exists, because a mind smarter than ours would defeat any safeguard added afterward."
+   ],
+   "conn": [
+    "228646231",
+    "90590134",
+    "245645193",
+    "204927599",
+    "56620811",
+    "45024007"
    ]
   },
   {
@@ -13092,9 +13091,9 @@
    "yearPub": "2019",
    "dateRead": "",
    "yearRead": "",
-   "shelf": "TBR",
+   "shelf": "reading",
    "slug": "how-to-hide-an-empire",
-   "lastEdited": "2026-10-04T01:08:00.000Z",
+   "lastEdited": "2026-12-19T11:38:00.000Z",
    "standout": false,
    "themes": [
     "History & Foreign Affairs",
@@ -13181,7 +13180,8 @@
     "204927599",
     "211399783",
     "56620811",
-    "245645193"
+    "245645193",
+    "20527133"
    ]
   },
   {
@@ -13625,8 +13625,7 @@
    ],
    "conn": [
     "38714388",
-    "41721428",
-    "16158601"
+    "41721428"
    ]
   },
   {
@@ -13690,8 +13689,7 @@
     "After a setback, leaders should guide the team through deliberate reflection so adversity becomes learning rather than lingering damage"
    ],
    "conn": [
-    "40109367",
-    "16158601"
+    "40109367"
    ]
   },
   {
@@ -13807,9 +13805,9 @@
    "yearPub": "2025",
    "dateRead": "",
    "yearRead": "",
-   "shelf": "TBR",
+   "shelf": "reading",
    "slug": "one-day-everyone-will-have-always-been-against-this",
-   "lastEdited": "2026-10-04T01:08:00.000Z",
+   "lastEdited": "2026-12-19T11:38:00.000Z",
    "standout": false,
    "themes": [
     "Society & Culture",
@@ -14396,7 +14394,7 @@
   ],
   [
    2,
-   358
+   357
   ],
   [
    3,
@@ -14484,10 +14482,6 @@
   ],
   [
    4,
-   357
-  ],
-  [
-   4,
    349
   ],
   [
@@ -14496,7 +14490,7 @@
   ],
   [
    4,
-   358
+   357
   ],
   [
    5,
@@ -14872,7 +14866,7 @@
   ],
   [
    16,
-   359
+   358
   ],
   [
    16,
@@ -15364,10 +15358,6 @@
   ],
   [
    31,
-   357
-  ],
-  [
-   31,
    384
   ],
   [
@@ -15481,10 +15471,6 @@
   [
    34,
    364
-  ],
-  [
-   34,
-   357
   ],
   [
    35,
@@ -15949,10 +15935,6 @@
   [
    54,
    31
-  ],
-  [
-   54,
-   357
   ],
   [
    54,
@@ -17548,7 +17530,7 @@
   ],
   [
    113,
-   359
+   358
   ],
   [
    113,
@@ -19415,10 +19397,6 @@
    203
   ],
   [
-   171,
-   357
-  ],
-  [
    172,
    114
   ],
@@ -20087,6 +20065,10 @@
    403
   ],
   [
+   192,
+   359
+  ],
+  [
    193,
    269
   ],
@@ -20180,7 +20162,7 @@
   ],
   [
    195,
-   359
+   358
   ],
   [
    195,
@@ -21171,6 +21153,10 @@
    371
   ],
   [
+   234,
+   359
+  ],
+  [
    235,
    12
   ],
@@ -21401,6 +21387,10 @@
   [
    243,
    403
+  ],
+  [
+   243,
+   359
   ],
   [
    244,
@@ -21660,7 +21650,7 @@
   ],
   [
    252,
-   359
+   358
   ],
   [
    252,
@@ -23815,6 +23805,10 @@
    371
   ],
   [
+   335,
+   359
+  ],
+  [
    336,
    191
   ],
@@ -24005,6 +23999,10 @@
   [
    343,
    371
+  ],
+  [
+   343,
+   359
   ],
   [
    344,
@@ -24248,55 +24246,51 @@
   ],
   [
    357,
-   4
-  ],
-  [
-   357,
-   31
-  ],
-  [
-   357,
-   34
-  ],
-  [
-   357,
-   54
-  ],
-  [
-   357,
-   171
-  ],
-  [
-   357,
-   386
-  ],
-  [
-   357,
-   384
-  ],
-  [
-   358,
    2
   ],
   [
-   358,
+   357,
    4
   ],
   [
-   359,
+   358,
    16
   ],
   [
-   359,
+   358,
    113
   ],
   [
-   359,
+   358,
    195
   ],
   [
-   359,
+   358,
    252
+  ],
+  [
+   359,
+   335
+  ],
+  [
+   359,
+   243
+  ],
+  [
+   359,
+   343
+  ],
+  [
+   359,
+   192
+  ],
+  [
+   359,
+   234
+  ],
+  [
+   359,
+   371
   ],
   [
    360,
@@ -24557,6 +24551,10 @@
   [
    371,
    343
+  ],
+  [
+   371,
+   359
   ],
   [
    372,
@@ -24831,10 +24829,6 @@
    223
   ],
   [
-   384,
-   357
-  ],
-  [
    385,
    148
   ],
@@ -24857,10 +24851,6 @@
   [
    386,
    15
-  ],
-  [
-   386,
-   357
   ],
   [
    387,
