@@ -247,7 +247,7 @@ const unresolved = [];
 for (const p of pages) {
   for (const m of p.html.matchAll(/href="(\/[^"#?]*)(?:[#?][^"]*)?"/g)) {
     const href = m[1].replace(/\/$/, '') || '/';
-    if (/^\/(assets|styles|covers|data)\//.test(href) || href === '/books.json') {
+    if (/^\/(assets|styles|covers|data)\//.test(href) || ['/books.json', '/favicon.svg', '/favicon.ico', '/apple-touch-icon.png'].includes(href)) {
       if (!fs.existsSync(path.join(DIST, href.slice(1))) && !href.startsWith('/covers/')) unresolved.push(`${p.route} -> ${href}`);
       continue;
     }
@@ -514,21 +514,27 @@ check(!pages.some((p) => /fetch\(['"]\/books\.json/.test(p.html)), 'no page fetc
     '.booksheet opts out of the modal scroll box (max-height:none; overflow:visible)',
     rule ? rule[1].slice(0, 80) : 'no .booksheet rule');
 
-  // The home panel shows currently-reading books, which have no page of their own.
-  // They must render unlinked — a link would 404 and would also trip the unread guardrail.
+  // Dec 2026 home: the phone "Currently reading" rail shows reading-shelf books, which have
+  // no page of their own. They must render unlinked; a link would 404 and trip the unread guardrail.
   const home = pages.find((p2) => p2.route === '/');
-  const panel = /<div class="feat-panel">([\s\S]*?)<\/div>\s*<div class="home-divider">/.exec(home.html);
-  check(!!panel, 'the home page still has its feature panel');
-  if (panel) {
-    const linked = [...panel[1].matchAll(/<a class="pickcard"/g)].length;
-    check(linked === 0, 'home currently-reading cards are unlinked, because those books have no page', `${linked} linked`);
-    const titles = [...panel[1].matchAll(/<span class="pc-t">([^<]+)<\/span>/g)].map((m) => m[1]);
-    const readingTitles = new Set(enriched.filter((b) => b.shelf === 'reading' || b.shelf === 'currently-reading')
-      .map((b) => String(b.title).replace(/&/g, '&amp;')));
-    const notReading = titles.filter((t) => !readingTitles.has(t));
+  const rail = /<div class="rail rail-reading"[^>]*>([\s\S]*?)<\/div>\s*<\/section>/.exec(home.html);
+  const anyReading = enriched.some((b) => b.public !== false && (b.shelf === 'reading' || b.shelf === 'currently-reading'));
+  check(!anyReading || !!rail, 'the home page has its currently-reading rail');
+  if (rail) {
+    check(!/<a[\s>]/.test(rail[1]), 'home currently-reading books are unlinked, because those books have no page');
+    const titles = [...rail[1].matchAll(/<span class="clamp2">([^<]+)<\/span>/g)].map((m) => m[1]);
+    const readingShort = new Set(enriched.filter((b) => b.shelf === 'reading' || b.shelf === 'currently-reading')
+      .map((b) => String(b.title).split(':')[0].replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;')));
+    const notReading = titles.filter((t) => !readingShort.has(t));
     check(titles.length > 0 && notReading.length === 0,
-      `the home panel shows ${titles.length} book(s), all on the reading shelf`, notReading.join(' | '));
-    check(titles.length <= 2, 'the home panel shows at most two', `${titles.length}`);
+      `the home rail shows ${titles.length} book(s), all on the reading shelf`, notReading.join(' | '));
+  }
+  // The pool behind the random shelf / Surprise me / A year ago lists read books only.
+  const pool = /<script type="application\/json" id="homePool">([\s\S]*?)<\/script>/.exec(home.html);
+  check(!!pool, 'the home page carries its #homePool data');
+  if (pool) {
+    const rows = JSON.parse(pool[1]);
+    check(rows.length === readBooks.length && rows.every((r) => /^\/book\//.test(r[3])), `#homePool lists every read book with a page (${rows.length})`);
   }
 }
 
@@ -580,8 +586,8 @@ check(!pages.some((p) => /fetch\(['"]\/books\.json/.test(p.html)), 'no page fetc
     check(!!bar && !/href="\/recommendations"/.test(bar[1]), 'Recommendations is out of the desktop nav bar');
     check(/class="navgroup"[\s\S]*?href="\/recommendations"/.test(home.html), 'Recommendations is in the mobile Explore group');
     // The home shelf must not repeat the feature card's book.
-    const feat = /<a class="ft-cover" href="([^"]+)"/.exec(home.html);
-    const shelf = /<div class="shelf" id="randomShelf">([\s\S]*?)<\/div>\s*<div class="home-cta">/.exec(home.html);
+    const feat = /<a class="hm-recent-cov" href="([^"]+)"/.exec(home.html);
+    const shelf = /<div class="hm-shelf rail" id="randomShelf"[^>]*>([\s\S]*?)<\/div>\s*<a class="hm-surprise/.exec(home.html);
     check(!!feat && !!shelf && !shelf[1].includes(`href="${feat[1]}"`), 'home shelf does not repeat the most recent read');
   }
   // Recommendations left the desktop nav, so these pages must link to it in their body.

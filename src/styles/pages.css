@@ -704,22 +704,12 @@ a:hover>.arr,button:hover>.arr{transform:translateX(3px)}
 #tip,.gnodecard,.mcopy .ctoast{background:var(--tip-bg);color:#f2efe9}
 .mcopy .ctoast::after{border-right-color:var(--tip-bg)}
 
-:root[data-theme="dark"] body{background:radial-gradient(120% 80% at -10% 0%, rgba(201,138,40,.05) 0%, transparent 45%),var(--paper)}
-:root[data-theme="dark"] nav,:root[data-theme="dark"] .navmenu{background:rgba(21,23,27,.9)}
-:root[data-theme="dark"] .lensbar{background:rgba(29,32,39,.92)}
-:root[data-theme="dark"] .ctcell span{background:rgba(21,23,27,.85)}
 :root[data-theme="dark"] .matrix td.deep{color:#fff}
 :root[data-theme="dark"] .standout-badge{background:rgba(216,160,40,.16);border-color:rgba(216,160,40,.4);color:#f0c56a}
-:root[data-theme="dark"] .mcopy{background:rgba(29,32,39,.85)}
 :root[data-theme="dark"] .pc-cover,:root[data-theme="dark"] .now-cov img,:root[data-theme="dark"] .shelf .cover{box-shadow:0 6px 14px rgba(0,0,0,.45)}
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]) body{background:radial-gradient(120% 80% at -10% 0%, rgba(201,138,40,.05) 0%, transparent 45%),var(--paper)}
-  :root:not([data-theme="light"]) nav,:root:not([data-theme="light"]) .navmenu{background:rgba(21,23,27,.9)}
-  :root:not([data-theme="light"]) .lensbar{background:rgba(29,32,39,.92)}
-  :root:not([data-theme="light"]) .ctcell span{background:rgba(21,23,27,.85)}
   :root:not([data-theme="light"]) .matrix td.deep{color:#fff}
   :root:not([data-theme="light"]) .standout-badge{background:rgba(216,160,40,.16);border-color:rgba(216,160,40,.4);color:#f0c56a}
-  :root:not([data-theme="light"]) .mcopy{background:rgba(29,32,39,.85)}
   :root:not([data-theme="light"]) .pc-cover,:root:not([data-theme="light"]) .now-cov img,:root:not([data-theme="light"]) .shelf .cover{box-shadow:0 6px 14px rgba(0,0,0,.45)}
 }
 

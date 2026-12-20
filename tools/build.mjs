@@ -15,6 +15,7 @@ import {
 } from './derive.mjs';
 import { storeLinks } from './store-links.mjs';
 import { buildOgManifest, renderOgImages } from './og/og.mjs';
+import { ACCENT, LOGO, logoSvg, faviconHref, writeAccentCss } from './accent.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
@@ -126,6 +127,12 @@ const fmtDate = (d) => {
   if (!m) return '';
   return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1] + ' ' + m[1];
 };
+
+// Day-level dates for the Dec 2026 home and book page ("Feb 6, 2023"). dateRead is YYYY/MM/DD.
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const readDate = (d) => { const m = /^(\d{4})\/(\d{2})\/(\d{2})/.exec(d || ''); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)) : null; };
+const fmtDay = (d) => { const t = readDate(d); return t ? `${MON[t.getUTCMonth()]} ${t.getUTCDate()}, ${t.getUTCFullYear()}` : ''; };
 
 // ---------------------------------------------------------------- load
 const data = readJson(path.join(SRC, 'data/books.json'));
@@ -488,12 +495,14 @@ function bookSchema(b) {
 const env = nunjucks.configure(path.join(SRC, 'templates'), { autoescape: true });
 env.addFilter('fmt', (s) => fmtText(s));
 env.addFilter('date', (s) => fmtDate(s));
+env.addFilter('day', (s) => fmtDay(s));
 env.addFilter('num', (n) => Number(n).toLocaleString('en-US'));
 env.addFilter('take', (a, n) => (Array.isArray(a) ? a.slice(0, n) : a));
 env.addFilter('startsWith', (s2, p2) => String(s2 ?? '').startsWith(p2));
 // Notion (source) theme name -> the name the site shows. One mapping, from themes.json.
 const THEME_DISPLAY = new Map(themesCfg.map((t) => [t.source, t.name]));
 env.addFilter('themeName', (t) => THEME_DISPLAY.get(t) || t);
+env.addFilter('themeColor', (t) => THEME_COLORS[t] || THEME_COLORS.Other);
 
 // ---------------------------------------------------------------- asset()
 // Content-hashed URLs for the JS and CSS.
@@ -507,6 +516,10 @@ env.addFilter('themeName', (t) => THEME_DISPLAY.get(t) || t);
 //
 // Appending a hash of the file's own bytes makes a changed file a different URL, so the
 // pair can never be mixed. Same mechanism as the ?v= on the OG cards.
+// The accent stylesheet is generated from src/data/accent.json before anything hashes it.
+writeAccentCss();
+env.addGlobal('faviconHref', faviconHref());
+env.addGlobal('accent', ACCENT);
 const _assetHash = new Map();
 function assetUrl(p2) {
   const rel = String(p2).replace(/^\//, '');
@@ -635,7 +648,42 @@ const OG = buildOgManifest({
     trail: [{ name: 'Bookshelf', path: '/' }],
   };
   page.extraJson = collectionSchema({ ...page, h1Plain: 'Alex Drost’s bookshelf' }, recent);
-  emit('/', 'home.njk', { page, featuredBook, recent, picks: picks.slice(0, 6), readingPicks, themeIndex }, { priority: 1.0 });
+  // ---- Dec 2026 home redesign (handoff: project files homepage-bookpage/HANDOFF.md) ----
+  // Stats card: books and pages per year from 2022, the current year highlighted.
+  const statYears = yearsPresent.filter((y) => +y >= 2022).map((y) => {
+    const bs = readBooks.filter((b) => b.yearRead === y);
+    return { y, books: bs.length, pages: bs.reduce((n, b) => n + (b.pagesNum || 0), 0) };
+  });
+  const maxB = Math.max(1, ...statYears.map((y) => y.books)), maxP = Math.max(1, ...statYears.map((y) => y.pages));
+  for (const y of statYears) { y.hb = Math.round(1000 * y.books / maxB) / 10; y.hp = Math.round(1000 * y.pages / maxP) / 10; }
+  const thisYear = statYears[statYears.length - 1] || { y: '', books: 0, pages: 0 };
+  // Books by theme: ten tiles, Religion & Faith pinned last. home.js reshuffles the rest
+  // on every load (weighted by count); this server order is the no-JS fallback.
+  const PINNED_LAST = 'Religion & Faith';
+  const themeTiles = themeIndex.slice()
+    .sort((a, b) => (a.source === PINNED_LAST) - (b.source === PINNED_LAST) || b.books.length - a.books.length)
+    .map((t) => ({ name: t.name, source: t.source, href: `/themes/${t.slug}`, n: t.books.length, color: t.color,
+      covers: t.books.filter((b) => b.hasCover).slice(0, 3) }));
+  // Pool for the random shelf, Surprise me and A year ago (all client-side, so they change
+  // per visit and per day without a rebuild). Compact rows: [id, title, author, href, dateRead, hasCover].
+  const homePool = orderedRead.map((b) => [b.id, b.shortTitle, b.author, b.href, b.dateRead || '', b.hasCover ? 1 : 0]);
+  // Server-side first paint for the random shelf: a random 16 with covers, never the feature.
+  const shelfFirst = orderedRead.filter((b) => b.hasCover && b !== featuredBook)
+    .map((b) => [Math.random(), b]).sort((x, y) => x[0] - y[0]).slice(0, 16).map((x) => x[1]);
+  // A year ago: the dated read closest to exactly one year before the build. home.js redoes
+  // this against the visitor's own date, so it moves daily even between builds.
+  const yearAgo = (() => {
+    const t = new Date(); t.setFullYear(t.getFullYear() - 1);
+    let best = null, bd = Infinity;
+    for (const b of orderedRead) {
+      if (!b.dateRead) continue;
+      const d = Math.abs(readDate(b.dateRead) - t);
+      if (d < bd) { bd = d; best = b; }
+    }
+    return best;
+  })();
+  emit('/', 'home.njk', { page, featuredBook, recent, picks: picks.slice(0, 6), readingPicks, currentlyReading, themeIndex,
+    statYears, thisYear, themeTiles, homePool: JSON.stringify(homePool).replace(/</g, '\\u003c'), shelfFirst, yearAgo }, { priority: 1.0 });
 }
 
 // ---- /about /recommendations /up-next ----------------------------------
@@ -859,6 +907,42 @@ for (const y of yearIndex) {
   emit('/analytics', 'analytics.njk', { page, lag, streaks, cumPages, yearFloor: YEAR_FLOOR }, { priority: 0.8 });
 }
 
+// ---- book page helpers (Dec 2026) ----------------------------------------
+const tagList = (b) => String(b.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
+/**
+ * The "Connected to N other books" web: the book in the middle, its connections on an
+ * ellipse. Width grows with N (max(560, min(1080, 400 + N*42))), height is fixed at 400.
+ * Positions are returned as percentages so the web scales down on phones. Each link carries
+ * the reasons it exists, derived at build: shared themes and shared tags. Edges have no
+ * reason text of their own in Notion yet; a link with neither is drawn dashed.
+ */
+function connectionWeb(b) {
+  const N = b.connections.length;
+  if (!N) return null;
+  const W = Math.max(560, Math.min(1080, 400 + N * 42)), H = 400, CX = W / 2, CY = 200, RX = CX - 60, RY = 150;
+  const myTags = tagList(b);
+  const nodes = b.connections.map((c, i) => {
+    const ang = -Math.PI / 2 + (i * 2 * Math.PI) / N;
+    const x = CX + RX * Math.cos(ang), y = CY + RY * Math.sin(ang);
+    const sharedTags = tagList(c.book).filter((t) => myTags.includes(t));
+    const why = [...c.shared.map((t) => `Both ${THEME_DISPLAY.get(t) || t}`), ...sharedTags.map((t) => `Both tagged ${t}`)];
+    return { book: c.book, x: Math.round(x), y: Math.round(y), lx: +(100 * (x - 28) / W).toFixed(2), ly: +(100 * (y - 42) / H).toFixed(2), why };
+  });
+  return { W, H, CX, CY, RX, RY, nodes, cw: +(100 * 56 / W).toFixed(2), mw: +(100 * 88 / W).toFixed(2), ml: +(100 * (CX - 44) / W).toFixed(2) };
+}
+/** "Where this sits in my reading": 5 dated reads before and 5 after, oldest first. */
+const datedAsc = orderedRead.filter((b) => readDate(b.dateRead)).slice().reverse();
+function readingStrip(b) {
+  const i = datedAsc.indexOf(b);
+  if (i < 0) return null;
+  const t0 = readDate(b.dateRead);
+  return datedAsc.slice(Math.max(0, i - 5), i + 6).map((o) => {
+    const t = readDate(o.dateRead), days = Math.round((t - t0) / 864e5);
+    return { book: o, cur: o === b, weekday: WEEKDAY[t.getUTCDay()], date: fmtDay(o.dateRead),
+      off: o === b ? 'Read this day' : days === 0 ? 'Same day' : `${days > 0 ? '+' : '\u2212'}${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'}` };
+  });
+}
+
 // ---- /book/{slug} × 318 -------------------------------------------------
 const gated = [];
 for (const b of orderedRead) {
@@ -878,7 +962,18 @@ for (const b of orderedRead) {
     extraJson: bookSchema(b),
     showCrumbs: true,
   };
-  emit(b.href, 'book.njk', { page, book: b, themeLinks, yearLink, connections: b.connections }, { priority: 0.5 });
+  // ---- Dec 2026 book page (handoff: project files homepage-bookpage/HANDOFF.md) ----
+  const ci = String(b.title).indexOf(':');
+  const subtitle = ci > 0 ? String(b.title).slice(ci + 1).trim() : '';
+  const themeChips = themeLinks.map((t) => ({ ...t, color: t.color, n: t.books.length }));
+  // Core ideas arrive as "Label: text"; the label becomes the card heading.
+  const coreCards = (b.core || []).map((c) => {
+    const i = String(c).indexOf(': ');
+    return i > 0 && i < 70 ? { k: c.slice(0, i), v: c.slice(i + 2) } : { k: '', v: c };
+  });
+  const web = connectionWeb(b);
+  const strip = readingStrip(b);
+  emit(b.href, 'book.njk', { page, book: b, themeLinks, yearLink, connections: b.connections, subtitle, themeChips, coreCards, web, strip }, { priority: 0.5 });
 }
 
 // ---- /404 ---------------------------------------------------------------
@@ -906,6 +1001,15 @@ function copyDir(from, to) {
 }
 copyDir(path.join(SRC, 'styles'), path.join(DIST, 'styles'));
 copyDir(path.join(SRC, 'assets'), path.join(DIST, 'assets'));
+// Favicons in the logo's accent colours (src/data/accent.json): SVG for modern browsers,
+// PNGs for /favicon.ico requests, search results and iOS home screens.
+{
+  const svg = logoSvg(LOGO.light);
+  fs.writeFileSync(path.join(DIST, 'favicon.svg'), svg);
+  const padded = (size, bg) => sharp(Buffer.from(svg.replace('<svg ', `<svg width="${size}" height="${size}" `))).flatten(bg ? { background: bg } : false).png().toBuffer();
+  fs.writeFileSync(path.join(DIST, 'favicon.ico'), await sharp(Buffer.from(svg.replace('<svg ', '<svg width="48" height="48" '))).png().toBuffer());
+  fs.writeFileSync(path.join(DIST, 'apple-touch-icon.png'), await padded(180, '#ffffff'));
+}
 const coverCount = copyDir(path.join(SRC, 'covers'), path.join(DIST, 'covers'));
 // Covers render at 170px wide at most (340px on a 2x screen), but a few arrive from the
 // Worker as multi-megabyte print scans (up to 3.8 MB). Downscale anything wider than

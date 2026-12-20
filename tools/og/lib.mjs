@@ -12,24 +12,26 @@ import { fileURLToPath } from 'node:url';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
+import { ACCENT, LOGO } from '../accent.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const SRC = path.join(ROOT, 'src');
 
 /** Bump whenever the card DESIGN changes. It is hashed into every ?v=, so a bump
  *  re-cuts every URL and makes LinkedIn, Slack and X re-fetch the images. */
-export const OG_TEMPLATE_VERSION = 1;
+export const OG_TEMPLATE_VERSION = `2-${ACCENT.name}`;  // 2 = Dec 2026 look; the accent name re-cuts every card when the pick changes
 
 export const W = 1200;
 export const H = 630;
 
 // ---------------------------------------------------------------- palette
-// Mirrors :root in src/styles/tokens.css. Kept as literals because the cards are
-// rasterised outside the browser and never load the stylesheet.
+// Mirrors :root in src/styles/look.css (neutrals) and src/data/accent.json (accent). Kept as
+// values because the cards are rasterised outside the browser and never load the stylesheet.
+// The blue* keys are the accent (historical names, same as the CSS tokens).
 export const C = {
-  paper: '#f6f5f1', paper2: '#ecebe4', card: '#ffffff',
-  ink: '#1f2530', ink2: '#3d4654', muted: '#6b7480', faint: '#a3abb5',
-  line: '#e6e3da', blue: '#3a6ea5', blueD: '#2c5680', blueLt: '#aecbe2',
+  paper: '#ffffff', paper2: '#f3f2ef', card: '#ffffff',
+  ink: '#16161a', ink2: '#33343a', muted: '#666870', faint: '#a6a8ae',
+  line: '#e7e6e2', blue: ACCENT.accent, blueD: ACCENT.deep, blueLt: ACCENT.soft, tint: ACCENT.tint,
 };
 
 // The site's theme palette. CANONICAL COPY lives in tools/build.mjs (const THEME_COLORS);
@@ -202,7 +204,7 @@ export async function renderCardPng(tree, { width = W, height = H, scale = 2 } =
  * only on /share.png.
  *
  * The three bars are the same geometry as tools/og/cards/home.mjs used inline —
- * two blue spines and one green one tipped 7 degrees, which reads as books on a
+ * an ink spine, a bright-accent one and a soft-accent one tipped 7 degrees, which reads as books on a
  * shelf at feed size without needing a literal shelf.
  *
  * @param scale 1 is the home card's size; the smaller cards use 0.72.
@@ -214,9 +216,9 @@ export function brandLockup({ scale = 1, tagline = true } = {}) {
   const box = s(40);
   return h('div', { style: { display: 'flex', flexDirection: 'row', alignItems: 'center' } },
     h('svg', { width: box, height: box, viewBox: '0 0 40 40' },
-      h('rect', { x: 8, y: 9, width: 9, height: 23, rx: 1.5, fill: '#2e6fb5' }),
-      h('rect', { x: 17.5, y: 11, width: 8, height: 21, rx: 1.5, fill: '#5b97d4' }),
-      h('rect', { x: 25, y: 8, width: 8, height: 24, rx: 1.5, transform: 'rotate(7 29 20)', fill: '#2f9e6b' })),
+      h('rect', { x: 8, y: 9, width: 9, height: 23, rx: 1.5, fill: LOGO.light[0] }),
+      h('rect', { x: 17.5, y: 11, width: 8, height: 21, rx: 1.5, fill: LOGO.light[1] }),
+      h('rect', { x: 25, y: 8, width: 8, height: 24, rx: 1.5, transform: 'rotate(7 29 20)', fill: LOGO.light[2] })),
     h('div', { style: { display: 'flex', flexDirection: 'column', marginLeft: s(14) } },
       h('div', { style: { display: 'flex', fontFamily: 'Archivo', fontWeight: 800, fontSize: s(29), color: C.ink, letterSpacing: '-0.02em', lineHeight: 1 } }, 'Alex’s Bookshelf'),
       tagline

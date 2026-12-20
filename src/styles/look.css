@@ -1,0 +1,75 @@
+/* ===================================================================== Look — Dec 2026
+   Locked 20 Dec 2026: current type and shapes (Archivo + Inter, rounded cards), white page,
+   near-black ink, black primary buttons, NO band behind cover grids, one accent colour.
+   Loaded last, so it re-points the tokens every earlier layer uses. The accent itself lives
+   in src/data/accent.json -> src/styles/accent.css (--accent-*); nothing here names a hue.
+   Token slots keep their historical names: --blue-* = the accent, --green/--amber = accent
+   fills. Theme colours (per-theme chips and charts) are separate and unchanged. */
+:root{
+  --paper:#ffffff; --paper2:#f3f2ef; --card:#ffffff; --shelf-band:#ffffff;
+  --ink:#16161a; --ink2:#33343a; --muted:#666870; --faint:#a6a8ae; --line:#e7e6e2;
+  --blue-d:var(--accent-deep); --blue:var(--accent); --blue-br:var(--accent-bright);
+  --blue-lt:var(--accent-soft); --blue-tint:var(--accent-tint);
+  --green-d:#16161a; --green:var(--accent-bright); --green-br:var(--accent-soft); --green-lt:#e7e6e2;
+  --amber:var(--accent-bright); --amber-lt:var(--accent-soft);
+  --btn:#16161a; --btn-hover:var(--accent-deep); --tip-bg:#16161a;
+  --line-g:rgba(0,0,0,.1);
+  --shadow:0 1px 2px rgba(22,22,26,.04),0 8px 24px rgba(22,22,26,.06);
+  --shadow-g:0 8px 24px rgba(22,22,26,.12);
+  --on-btn:#ffffff;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#121214; --paper2:#1d1d21; --card:#18181b; --shelf-band:#121214;
+  --ink:#f2f1ee; --ink2:#cfcec9; --muted:#9a9a9f; --faint:#69696e; --line:#2a2a2f;
+  --blue-d:var(--accent-deep); --blue:var(--accent); --blue-br:var(--accent-bright);
+  --blue-lt:color-mix(in srgb,var(--accent-bright) 32%,#121214); --blue-tint:color-mix(in srgb,var(--accent-bright) 13%,#121214);
+  --green-d:#f2f1ee; --green:var(--accent-bright); --green-br:var(--accent-bright); --green-lt:#2a2a2f;
+  --amber:var(--accent-bright); --amber-lt:var(--accent-deep);
+  --btn:#f2f1ee; --btn-hover:var(--accent-deep); --tip-bg:#26262b;
+  --line-g:color-mix(in srgb,var(--accent) 18%,transparent);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  --shadow-g:0 8px 24px rgba(0,0,0,.45);
+  --on-btn:#121214;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#121214; --paper2:#1d1d21; --card:#18181b; --shelf-band:#121214;
+    --ink:#f2f1ee; --ink2:#cfcec9; --muted:#9a9a9f; --faint:#69696e; --line:#2a2a2f;
+    --blue-d:var(--accent-deep); --blue:var(--accent); --blue-br:var(--accent-bright);
+    --blue-lt:color-mix(in srgb,var(--accent-bright) 32%,#121214); --blue-tint:color-mix(in srgb,var(--accent-bright) 13%,#121214);
+    --green-d:#f2f1ee; --green:var(--accent-bright); --green-br:var(--accent-bright); --green-lt:#2a2a2f;
+    --amber:var(--accent-bright); --amber-lt:var(--accent-deep);
+    --btn:#f2f1ee; --btn-hover:var(--accent-deep); --tip-bg:#26262b;
+    --line-g:color-mix(in srgb,var(--accent) 18%,transparent);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+    --shadow-g:0 8px 24px rgba(0,0,0,.45);
+    --on-btn:#121214;
+  }
+}
+
+/* Surfaces that were hardcoded to the old cream and blue. */
+html body{background:var(--paper)}
+html nav,html .navmenu{background:color-mix(in srgb,var(--paper) 88%,transparent)}
+html .lensbar{background:color-mix(in srgb,var(--card) 92%,transparent)}
+html .mcopy{background:color-mix(in srgb,var(--card) 85%,transparent)}
+html .ctcell span{background:color-mix(in srgb,var(--card) 88%,transparent)}
+html .recap-card{background:linear-gradient(150deg,#16161a,var(--accent-deep) 60%,var(--accent-bright))}
+html .yir-card::before,html .bookshelf-unit::before{background:linear-gradient(90deg,var(--accent),var(--accent-bright),var(--accent-soft))}
+html .matrix td[style*="--heat"]{background:color-mix(in srgb,var(--accent) calc(var(--heat) * 62%),transparent)}
+html .rec-status.ok{color:var(--accent-deep)}
+html .yir-hero:hover,html .stat:hover,html .mrel .mrel-bk:hover{box-shadow:var(--shadow-g)}
+
+/* Primary buttons: black on light, near-white on dark; hover takes the accent. */
+html :is(.browse-all,a.browse-all,.section-head .more,.ctabtn,.navrec){background:var(--btn);color:var(--on-btn);box-shadow:var(--shadow-g)}
+html :is(.browse-all,a.browse-all,.section-head .more,.ctabtn,.navrec):hover{background:var(--btn-hover);color:var(--on-btn);box-shadow:var(--shadow-g)}
+
+/* Text that sits on an accent fill. White everywhere except where the accent is too light
+   for it (marigold) and on the dark theme, where the fills are light. */
+html :is(.chip.on,.fpill .fx,.rec-submit,.lensbar .lreset:hover,.showmore:hover,.tab.recapbtn:hover,.tab.copylink:hover,.rb-dl,footer.ft .ft-li:hover,.ft-tag,.latest-cue,.tagchip:hover){color:var(--accent-on)}
+
+/* The logo: three books in ink, bright accent and soft accent (src/data/accent.json). */
+.brand .logo rect:nth-of-type(1){fill:var(--logo-1)}
+.brand .logo rect:nth-of-type(2){fill:var(--logo-2)}
+.brand .logo rect:nth-of-type(3){fill:var(--logo-3)}

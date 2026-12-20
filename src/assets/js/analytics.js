@@ -569,7 +569,7 @@ function renderHeatMonths(L){
   const years=yearsFrom("2023").map(Number).filter(y=>L.some(b=>(b.yearRead||"")===String(y)));
   if(!years.length){$("#heatGrid").innerHTML='<div class="sd-empty" style="grid-column:1/-1">No dated books since 2023 in this lens.</div>';$("#heatScale").innerHTML="";return;}
   const cmax=Math.max(...Object.values(cells).map(a=>a.length),1);
-  const col=n=>!n?"var(--paper2)":`rgba(58,110,165,${(0.18+0.82*(n/cmax)).toFixed(2)})`;
+  const col=n=>!n?"var(--paper2)":`color-mix(in srgb,var(--blue) ${Math.round(18+82*(n/cmax))}%,transparent)`;
   const today=new Date(); const cy=today.getFullYear(), cm=today.getMonth()+1;
   let html='<div class="hm-grid" id="hmGrid"><div class="hm-hh"></div>'+MNs.map(m=>`<div class="hm-hh">${m}</div>`).join("");
   years.forEach(y=>{
@@ -588,7 +588,7 @@ function renderHeatMonths(L){
     const mo=+el.dataset.mo,y=el.dataset.y; if(!list.length)return;
     bindList(el,MNF[mo-1]+" "+y,list.length+" book"+(list.length===1?"":"s")+" finished",list);
   });
-  $("#heatScale").innerHTML=`Fewer <span class="sw" style="background:var(--paper2)"></span><span class="sw" style="background:rgba(58,110,165,.35)"></span><span class="sw" style="background:rgba(58,110,165,.7)"></span><span class="sw" style="background:rgba(58,110,165,1)"></span> More \u00b7 peak month = ${cmax} books`;
+  $("#heatScale").innerHTML=`Fewer <span class="sw" style="background:var(--paper2)"></span><span class="sw" style="background:color-mix(in srgb,var(--blue) 35%,transparent)"></span><span class="sw" style="background:color-mix(in srgb,var(--blue) 70%,transparent)"></span><span class="sw" style="background:var(--blue)"></span> More \u00b7 peak month = ${cmax} books`;
 }
 function renderHeatDays(L){
   // Single-year lens -> 12 months across, 4 week-buckets down. Each cell = books finished
@@ -608,7 +608,7 @@ function renderHeatDays(L){
   const counts=Object.values(cells).map(a=>a.length);
   if(!counts.length){$("#heatGrid").style.gridTemplateColumns="";$("#heatGrid").innerHTML='<div class="sd-empty">No dated books in '+yr+'.</div>';$("#heatScale").innerHTML="";return;}
   const cmax=Math.max(...counts,1);
-  const col=n=>!n?"var(--paper2)":`rgba(58,110,165,${(0.18+0.82*(n/cmax)).toFixed(2)})`;
+  const col=n=>!n?"var(--paper2)":`color-mix(in srgb,var(--blue) ${Math.round(18+82*(n/cmax))}%,transparent)`;
   const today=new Date(); today.setHours(0,0,0,0);
   const peakMonthCount=(()=>{const mt={};Object.keys(cells).forEach(k=>{const mo=+k.split(":")[0];mt[mo]=(mt[mo]||0)+cells[k].length;});return Math.max(...Object.values(mt),0);})();
   // header row: month labels
@@ -630,7 +630,7 @@ function renderHeatDays(L){
     const mo=+el.dataset.mo, wk=+el.dataset.wk;
     bindList(el,`${MNF[mo-1]} ${WKLAB[wk]}, ${yr}`,list.length+" book"+(list.length===1?"":"s")+" finished",list.slice().sort((a,b)=>(a.dateRead||"").localeCompare(b.dateRead||"")));
   });
-  $("#heatScale").innerHTML=`Fewer <span class="sw" style="background:var(--paper2)"></span><span class="sw" style="background:rgba(58,110,165,.35)"></span><span class="sw" style="background:rgba(58,110,165,.7)"></span><span class="sw" style="background:rgba(58,110,165,1)"></span> More \u00b7 busiest week = ${cmax} book${cmax===1?"":"s"} \u00b7 busiest month = ${peakMonthCount} book${peakMonthCount===1?"":"s"}`;
+  $("#heatScale").innerHTML=`Fewer <span class="sw" style="background:var(--paper2)"></span><span class="sw" style="background:color-mix(in srgb,var(--blue) 35%,transparent)"></span><span class="sw" style="background:color-mix(in srgb,var(--blue) 70%,transparent)"></span><span class="sw" style="background:var(--blue)"></span> More \u00b7 busiest week = ${cmax} book${cmax===1?"":"s"} \u00b7 busiest month = ${peakMonthCount} book${peakMonthCount===1?"":"s"}`;
 }
 let paceGran="month";
 function renderPace(){

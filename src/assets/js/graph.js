@@ -101,9 +101,11 @@ function initGraph(){
         if(l.a!==hot && l.b!==hot) return;
         const a=nodes[l.a], b=nodes[l.b];
         if(hidden.has(a.theme)||hidden.has(b.theme)) return;
-        ctx.strokeStyle="rgba(58,110,165,.45)";
+        ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--blue").trim()||"#d9541e";
+        ctx.globalAlpha=.45;
         const [ax,ay]=toScreen(a), [bx,by]=toScreen(b);
         ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
+        ctx.globalAlpha=1;
       });
     }
     // nodes

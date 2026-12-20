@@ -67,6 +67,7 @@ says "this is a thing" without promising a click that doesn't exist.
 | Public on the site | Notion `Public?` | The only visibility gate |
 | Recommendations / standouts | Notion `Standout` | Read books only; year = Date Read year |
 | Theme names, order, intro copy | `src/data/themes.json` | The 11 are locked |
+| Site accent colour (links, highlights, logo, favicon, OG cards) | `src/data/accent.json` `pick` | One setting. `tools/accent.mjs` generates `src/styles/accent.css`; neutrals and the locked Dec 2026 look live in `src/styles/look.css`. Theme colours are separate |
 | Page copy (about, up-next, recommendations) | `src/pages/*.md` | Markdown + front matter. The About bio is the `bio:` line |
 | Which themes appear on the connection matrix | `tools/build.mjs` → `MATRIX_EXCLUDE` | Theology & Faith is excluded |
 | Books on the home shelf | `tools/build.mjs` → `recent` | 24 from book 2 (book 1 is the feature card); 12 on a phone |

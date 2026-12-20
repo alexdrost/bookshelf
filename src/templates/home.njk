@@ -1,67 +1,121 @@
 {% extends "_layout.njk" %}
+{# Home, Dec 2026 redesign. Spec: project files homepage-bookpage/HANDOFF.md (mockups approved
+   20 Dec). Desktop: hero + search | stats card, most recent read | a year ago, books by theme,
+   more from my library, full-library button. Phone: hero + search, most recent read, then
+   swipe rails (currently reading, themes, library) that loop, Surprise me, full library.
+   Everything that should change per visit or per day (theme order, random shelf, Surprise me,
+   A year ago) is done in /assets/js/home.js from the #homePool data; the server render is the
+   no-JS fallback. #}
+{% macro cov(b, w, h, eager=false) -%}
+  {%- if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" width="{{ w }}" height="{{ h }}" alt="{{ b.title }} by {{ b.author }}"{% if eager %} loading="eager" fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+  {%- else %}<span class="hm-ph"><b>{{ b.shortTitle }}</b>{{ b.author }}</span>{% endif -%}
+{%- endmacro %}
 {% block content %}
-    {# The h1 was hidden for a while and the page opened cold on four numbers with
-       nothing saying whose they were. It is visible again — the name above, the line
-       that explains the premise below, then the counts as evidence for it. #}
-    <div class="hero">
-      <h1 class="hero-h1">Alex Drost&rsquo;s Bookshelf</h1>
-      <p class="hero-sub">{{ site.readCount }} books read, each one summarised and linked by hand to the others it argues with.</p>
-      <div class="lead-stats">
-        <a class="s" href="/library" style="text-decoration:none"><span class="n">{{ site.readCount }}</span><span class="l">Books read</span></a>
-        <a class="s" href="/connections" style="text-decoration:none"><span class="n">{{ site.uniqueConnections | num }}</span><span class="l">Connections</span></a>
-        <a class="s" href="/themes" style="text-decoration:none"><span class="n">{{ site.themeCount }}</span><span class="l">Themes</span></a>
-        <a class="s" href="/analytics" style="text-decoration:none"><span class="n">{{ site.totalPages | num }}</span><span class="l">Pages</span></a>
+    <section class="hm-top">
+      <div class="hm-hero">
+        <h1 class="hero-h1">Alex Drost&rsquo;s Bookshelf</h1>
+        <p class="hero-sub">{{ site.readCount }} books read, each one summarised and linked by hand to the others it argues with.</p>
+        <label class="hm-search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="hmSearch" type="search" autocomplete="off" placeholder="Search {{ site.readCount }} books, authors, themes&hellip;" aria-label="Search the library">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
       </div>
-    </div>
 
-    <div class="section-head"><h2>Most recent read</h2><a class="more" href="/library">Browse all <span class="arr" aria-hidden="true">&rarr;</span></a></div>
-    <div class="feature">
-      <a class="ft-cover" href="{{ featuredBook.href }}">
-        <div class="cover">
-          {% if featuredBook.hasCover %}<img src="/covers/{{ featuredBook.id }}.jpg" width="200" height="300" alt="{{ featuredBook.title }} by {{ featuredBook.author }}" loading="eager" fetchpriority="high">
-          {% else %}<div class="ph"><div class="t">{{ featuredBook.title }}</div><div class="a">{{ featuredBook.author }}</div></div>{% endif %}
-        </div>
-      </a>
-      <div class="ft-body">
-        <div class="ft-themes">{% for t in featuredBook.themes %}<span class="ft-th">{{ t | themeName }}</span>{% endfor %}</div>
-        <h3 class="ft-title"><a href="{{ featuredBook.href }}" style="text-decoration:none;color:inherit">{{ featuredBook.title }}</a></h3>
-        <div class="ft-author">{{ featuredBook.author }}{% if featuredBook.dateRead %} &middot; completed {{ featuredBook.dateRead | date }}{% endif %}</div>
-        {# Guardrail 5: the full summary and core ideas live on exactly one URL.
-           The feature block keeps its visual treatment but teases rather than republishes. #}
-        {% if featuredBook.summary %}<p class="ft-sum">{{ featuredBook.leadIn | safe }}</p>{% endif %}
-        {% if featuredBook.core and featuredBook.core.length %}<p class="ft-core"><span class="ft-corek">Core idea</span> {{ featuredBook.coreLead | safe }}</p>{% endif %}
-        <a class="ft-open" href="{{ featuredBook.href }}">Read more about it &rarr;</a>
-      </div>
-    </div>
-
-    {# Two of what is open on the desk, in place of the old standout picks. Still
-       .feat-panel, so it stays desktop-only exactly as that block did. These books have
-       no page of their own — book-card.njk renders them unlinked when href is absent,
-       which is the same treatment /up-next gives them. #}
-    {% if readingPicks.length %}
-    <div class="feat-panel">
-      <div class="section-head"><h2>Currently reading</h2><a class="more" href="/up-next">What&rsquo;s up next <span class="arr" aria-hidden="true">&rarr;</span></a></div>
-      <div class="cardlist">
-        {% for book in readingPicks %}{% include "_partials/book-card.njk" %}{% endfor %}
-      </div>
-    </div>
-    {% endif %}
-
-    <div class="home-divider"><span></span></div>
-    <div class="section-head section-head-c"><h2>More from my library</h2></div>
-    <div class="shelf" id="randomShelf">
-      {% for b in recent %}
-      <a class="book" href="{{ b.href }}">
-        <div class="covwrap">
-          <div class="cover">
-            {% if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" width="132" height="198" alt="{{ b.title }} by {{ b.author }}" loading="lazy">
-            {% else %}<div class="ph"><div class="t">{{ b.title }}</div><div class="a">{{ b.author }}</div></div>{% endif %}
+      <div class="hm-stats" id="hmStats" data-mode="books">
+        <div class="hm-stats-head">
+          <div class="hm-stats-n">
+            <span class="hm-total" data-books="{{ site.readCount | num }}" data-pages="{{ site.totalPages | num }}">{{ site.readCount | num }}</span>
+            <span class="hm-sub"><span class="hm-lab" data-books="books read" data-pages="pages read">books read</span> &middot; <b data-books="{{ thisYear.books | num }}" data-pages="{{ thisYear.pages | num }}">{{ thisYear.books | num }}</b> <b>this year</b></span>
+          </div>
+          <div class="hm-toggle" role="group" aria-label="Show books or pages">
+            <button type="button" data-set="books" aria-pressed="true">Books</button>
+            <button type="button" data-set="pages" aria-pressed="false">Pages</button>
           </div>
         </div>
-        <div class="meta"><div class="t">{{ b.shortTitle }}</div><div class="a">{{ b.author }}</div></div>
-      </a>
-      {% endfor %}
-    </div>
+        <div class="hm-bars" role="img" aria-label="Books read per year, {{ statYears[0].y }} to {{ thisYear.y }}">
+          {% for y in statYears %}
+          <a class="hm-bar{% if loop.last %} now{% endif %}" href="/{{ y.y }}" style="--hb:{{ y.hb }}%;--hp:{{ y.hp }}%">
+            <span class="v" data-books="{{ y.books | num }}" data-pages="{{ y.pages | num }}">{{ y.books | num }}</span>
+            <i></i>
+            <span class="y">{{ y.y }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="hm-row">
+      <div class="hm-recent">
+        <a class="hm-recent-cov" href="{{ featuredBook.href }}">{{ cov(featuredBook, 200, 300, true) }}</a>
+        <div class="hm-recent-body">
+          <div class="hm-k">Most recent read{% if featuredBook.dateRead %} &middot; {{ featuredBook.dateRead | day }}{% endif %}</div>
+          <h2><a href="{{ featuredBook.href }}">{{ featuredBook.shortTitle }}</a></h2>
+          <div class="hm-by">{{ featuredBook.author }}</div>
+          <div class="hm-chips">{% for t in featuredBook.themes %}<span class="tchip"><i style="background:{{ t | themeColor }}"></i>{{ t | themeName }}</span>{% endfor %}</div>
+          {# Guardrail 5: a teaser, never the whole summary. #}
+          {% if featuredBook.summary %}<p class="hm-teaser">{{ featuredBook.leadIn | safe }}</p>{% endif %}
+          <a class="hm-go" href="{{ featuredBook.href }}">Read more about it <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
+      {% if yearAgo %}
+      <div class="hm-yago" id="hmYago">
+        <h2>A year ago today</h2>
+        <a class="hm-yago-in" href="{{ yearAgo.href }}">
+          <span class="hm-yago-cov">{{ cov(yearAgo, 88, 132) }}</span>
+          <span class="hm-yago-t">
+            <span class="hm-yago-d">On {{ yearAgo.dateRead | day }} I finished</span>
+            <b>{{ yearAgo.shortTitle }}</b>
+            <span class="hm-yago-a">{{ yearAgo.author }}</span>
+          </span>
+        </a>
+      </div>
+      {% endif %}
+    </section>
+
+    {% if currentlyReading.length %}
+    <section class="hm-sec hm-phone-only">
+      <div class="hm-head"><h2>Currently reading</h2><a class="hm-more" href="/up-next">Up next <span class="arr" aria-hidden="true">&rarr;</span></a></div>
+      <div class="rail rail-reading" data-loop>
+        {% for b in currentlyReading %}
+        <div class="rail-book">{{ cov(b, 100, 150) }}<span class="clamp2">{{ b.shortTitle }}</span></div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="hm-sec">
+      <div class="hm-head"><h2>Books by theme</h2><a class="hm-more" href="/themes">All themes <span class="arr" aria-hidden="true">&rarr;</span></a></div>
+      <div class="hm-themes" id="hmThemes">
+        {% for t in themeTiles %}
+        <a class="ttile" href="{{ t.href }}" style="--tc:{{ t.color }}" data-n="{{ t.n }}"{% if t.source == 'Religion & Faith' %} data-pin="last"{% endif %}>
+          <span class="ttile-stack">{% for b in t.covers %}<img src="/covers/{{ b.id }}.jpg" width="64" height="96" alt="" loading="lazy">{% endfor %}</span>
+          <span class="ttile-name">{{ t.name }}</span>
+          <span class="ttile-n">{{ t.n }} books</span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="hm-sec">
+      <div class="hm-head">
+        <h2>More from my library</h2>
+        <div class="hm-actions">
+          <button type="button" class="hm-shuffle" id="hmShuffle" aria-label="Shuffle"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Shuffle</span></button>
+          <a class="hm-surprise hm-desk-only" id="hmSurprise" href="{{ shelfFirst[0].href }}">Surprise me <span class="arr" aria-hidden="true">&rarr;</span></a>
+        </div>
+      </div>
+      <div class="hm-shelf rail" id="randomShelf" data-loop>
+        {% for b in shelfFirst %}
+        <a class="hm-book" href="{{ b.href }}">{{ cov(b, 132, 198) }}<span class="t clamp2">{{ b.shortTitle }}</span><span class="a">{{ b.author }}</span></a>
+        {% endfor %}
+      </div>
+      <a class="hm-surprise hm-phone-only hm-surprise-wide" href="{{ shelfFirst[1].href }}">Surprise me <span class="arr" aria-hidden="true">&rarr;</span></a>
+    </section>
+
     <div class="home-cta"><a class="browse-all" href="/library">See the full {{ site.readCount }}-book library <span class="arr" aria-hidden="true">&rarr;</span></a></div>
     <p class="home-also">Or start with <a href="/recommendations">the standout reads, year by year</a>.</p>
+
+    <script type="application/json" id="homePool">{{ homePool | safe }}</script>
 {% endblock %}
+{% block scripts %}<script src="{{ asset('/assets/js/home.js') }}" defer></script>{% endblock %}

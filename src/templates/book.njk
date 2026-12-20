@@ -1,75 +1,83 @@
 {% extends "_layout.njk" %}
+{# Book page, Dec 2026 redesign (project files homepage-bookpage/HANDOFF.md):
+   1 header card (cover, title/subtitle/author, store links, coloured theme chips with counts,
+   summary, facts) · 2 core ideas as three cards · 3 the connection web, full width, with the
+   connected books in a grid below · 4 where this sits in my reading (5 before, 5 after).
+   Keeps .booksheet (QA: opts out of the modal scroll box) and .blinks (QA: store links). #}
 {% block content %}
-    {# SESSION 3 Step 1. Deliberately reuses the book modal's own classes — .mhead,
-       .mcov, .mintro, .msum, .mcore, .rrow, .msec-h — so the page is that design
-       given a URL, not a new treatment. #}
-    <article class="sheet booksheet">
-      <div class="mhead">
-        <div class="mcov">
-          {% if book.hasCover %}<img src="/covers/{{ book.id }}.jpg" width="170" height="255" alt="{{ book.title }} by {{ book.author }}" loading="lazy">
-          {% else %}<div class="ph"><div class="t">{{ book.title }}</div><div class="a">{{ book.author }}</div></div>{% endif %}
-        </div>
-        <div class="mintro">
-          <h1>{{ book.title }}</h1>
-          {% if book.standout %}<span class="standout-badge"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.06 6.6.78-4.9 4.5 1.3 6.56L12 17.9 6.1 20.9l1.3-6.56-4.9-4.5 6.6-.78z"/></svg>Standout read</span>{% endif %}
-          <p class="by">by {% for a in book.authorLinks %}{% if a.href %}<a href="{{ a.href }}">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</p>
-          {# Goodreads / Amazon / Audible. Same small treatment the Goodreads link has
-             always had — a brand glyph and a short label, not a button. Each one renders
-             ONLY when tools/store-links.mjs could build it from real data, so the row is
-             one, two or three links and never a dead one. Audible is blank on most books
-             until the ASINs are filled in; that is the intended state, not a bug. #}
-          <div class="blinks">
+    <article class="sheet booksheet bk-head">
+      <div class="bk-cov">
+        {% if book.hasCover %}<img src="/covers/{{ book.id }}.jpg" width="190" height="285" alt="{{ book.title }} by {{ book.author }}" loading="eager" fetchpriority="high">
+        {% else %}<div class="hm-ph"><b>{{ book.shortTitle }}</b>{{ book.author }}</div>{% endif %}
+      </div>
+      <div class="bk-intro">
+        <h1>{{ book.shortTitle }}</h1>
+        <p class="bk-by">{% if subtitle %}<span class="bk-sub">{{ subtitle }}</span> &middot; {% endif %}by {% for a in book.authorLinks %}{% if a.href %}<a href="{{ a.href }}">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+        {% if book.standout %}<span class="standout-badge"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.06 6.6.78-4.9 4.5 1.3 6.56L12 17.9 6.1 20.9l1.3-6.56-4.9-4.5 6.6-.78z"/></svg>Standout read</span>{% endif %}
+        {# Goodreads / Amazon / Audible: each renders only when tools/store-links.mjs could build it from real data. #}
+        <div class="blinks">
             {% if book.links.goodreads %}<a class="glink" href="{{ book.links.goodreads }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M11.43 23.94c-2.16-.1-4-1.05-4.92-2.74-.36-.66-.5-1.2-.5-1.9h2.2c.07.5.18.84.42 1.2.55.83 1.5 1.28 2.85 1.3 2.2.03 3.5-1.36 3.5-3.84v-2.2c-.78 1.3-2.1 2-3.86 2-3.1 0-5.2-2.46-5.2-6.13 0-3.74 2.12-6.3 5.27-6.3 1.76 0 3.06.74 3.8 2.04V5.1h2.13v13.06c0 3.7-2.16 5.86-5.7 5.78h.01zm.32-7.97c2.1 0 3.46-1.8 3.46-4.4 0-2.62-1.37-4.43-3.45-4.43-2.13 0-3.42 1.74-3.42 4.43 0 2.7 1.3 4.4 3.4 4.4z"/></svg>Goodreads</a>{% endif %}
             {% if book.links.amazon %}<a class="glink" href="{{ book.links.amazon }}" target="_blank" rel="noopener noreferrer nofollow"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M.92 18.3c.2-.33.53-.35.98-.07a19.6 19.6 0 0 0 10.2 2.72 20.3 20.3 0 0 0 7.4-1.53l.4-.17c.17-.08.3-.13.38-.16.3-.12.54-.06.7.17.17.23.12.44-.14.63-.35.25-.79.55-1.33.88a16.4 16.4 0 0 1-8.5 2.27 16.5 16.5 0 0 1-9.9-3.3c-.26-.2-.3-.42-.19-.65zm6.3-6.24c0-.93.23-1.72.69-2.38.46-.66 1.09-1.16 1.9-1.5a9.3 9.3 0 0 1 2.3-.6c.3-.04.78-.09 1.45-.15v-.56c0-.7-.08-1.18-.23-1.42-.23-.33-.6-.5-1.1-.5h-.14c-.37.04-.69.16-.96.37-.27.2-.44.49-.52.85-.04.23-.16.36-.34.39l-2-.25c-.2-.04-.3-.15-.3-.32 0-.03 0-.08.02-.13.2-1.03.68-1.8 1.45-2.3A5.9 5.9 0 0 1 12.1 3h.52c1.26 0 2.25.33 2.96.98.11.12.21.24.3.38.1.13.17.25.22.35.05.1.1.25.14.44.04.2.07.33.09.4.02.08.03.23.04.46v6.42c0 .19.03.36.08.5.06.16.11.27.16.34l.26.33c.13.16.2.28.2.36 0 .1-.05.18-.14.25-.95.83-1.47 1.28-1.55 1.35-.13.1-.3.11-.48.03a4.8 4.8 0 0 1-.4-.37l-.24-.26-.25-.33-.19-.26c-.52.57-1.03.93-1.53 1.08-.31.1-.7.14-1.16.14-.71 0-1.3-.22-1.75-.66-.46-.44-.69-1.07-.69-1.87zm2.86-.33c0 .36.09.64.27.86.18.21.42.32.73.32l.1-.01.13-.02c.4-.1.7-.37.93-.78.1-.19.19-.39.24-.6.06-.22.09-.4.1-.54l.01-.6V9.9c-.5 0-.89.03-1.15.1-.76.21-1.14.7-1.14 1.47l-.22.26zm8.1 7.78c.03-.05.07-.1.13-.15.35-.23.69-.4 1.01-.48.53-.13 1.05-.2 1.56-.23.14-.01.27 0 .4.02.64.06 1.03.17 1.16.33.06.08.09.2.09.35v.14c0 .46-.13 1-.38 1.63-.25.62-.6 1.13-1.04 1.51-.07.06-.13.08-.18.08l-.1-.02c-.08-.04-.1-.11-.06-.22.47-1.1.7-1.87.7-2.3 0-.14-.02-.24-.08-.3-.13-.15-.5-.23-1.1-.23-.23 0-.49.02-.8.05-.33.04-.63.09-.9.13-.08 0-.13-.01-.16-.04-.02-.03-.03-.05-.02-.07 0-.01 0-.04.02-.07l-.25-.13z"/></svg>Amazon</a>{% endif %}
             {% if book.links.audible %}<a class="glink" href="{{ book.links.audible }}" target="_blank" rel="noopener noreferrer nofollow"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 3.2A8.3 8.3 0 0 0 3.7 11.5v5a1 1 0 0 0 2 0v-5a6.3 6.3 0 0 1 12.6 0v5a1 1 0 0 0 2 0v-5A8.3 8.3 0 0 0 12 3.2z"/><rect x="3" y="13.4" width="3.6" height="7.4" rx="1.8"/><rect x="17.4" y="13.4" width="3.6" height="7.4" rx="1.8"/></svg>Audible</a>{% endif %}
           </div>
-
-          <div class="mthemes">
-            {% for t in themeLinks %}<a class="mtheme" href="/themes/{{ t.slug }}">{{ t.name }}</a>{% endfor %}
-          </div>
-          {% if book.summary %}<p class="msum">{{ book.summary | fmt | safe }}</p>{% endif %}
+        <div class="bk-chips">
+          {% for t in themeChips %}<a class="tchip" href="/themes/{{ t.slug }}"><i style="background:{{ t.color }}"></i>{{ t.name }} <span class="n">&middot; {{ t.n }} books</span></a>{% endfor %}
         </div>
-      </div>
-
-      <div class="mbody">
-        {% if book.core and book.core.length %}
-        <div class="msec-h">Core ideas</div>
-        <ul class="mcore">{% for c in book.core %}<li>{{ c | fmt | safe }}</li>{% endfor %}</ul>
-        {% endif %}
-
-        {% if book.standoutNote %}
-        <blockquote class="standout-quote">{{ book.standoutNote }}</blockquote>
-        {% endif %}
-
-        {% if book.yearPub %}<div class="rrow"><span class="k">Published</span><span>{{ book.yearPub }}</span></div>{% endif %}
-        {% if book.pagesNum %}<div class="rrow"><span class="k">Pages</span><span>{{ book.pagesNum }}</span></div>{% endif %}
-        {% if book.isbn %}<div class="rrow"><span class="k">ISBN</span><span>{{ book.isbn }}</span></div>{% endif %}
-        <div class="rrow"><span class="k">Read</span><span>{% if book.dateRead %}{% if yearLink %}<a href="{{ yearLink }}">{{ book.dateRead | date }}</a>{% else %}{{ book.dateRead | date }}{% endif %}{% else %}<span style="color:var(--faint)">not recorded</span>{% endif %}</span></div>
+        {% if book.summary %}<p class="bk-sum">{{ book.summary | fmt | safe }}</p>{% endif %}
+        <div class="bk-facts">
+          {% if book.yearPub %}<span>Published <b>{{ book.yearPub }}</b></span>{% endif %}
+          {% if book.pagesNum %}<span>Pages <b>{{ book.pagesNum }}</b></span>{% endif %}
+          <span>Read <b>{% if book.dateRead %}{% if yearLink %}<a href="{{ yearLink }}">{{ book.dateRead | day }}</a>{% else %}{{ book.dateRead | day }}{% endif %}{% else %}<span class="bk-none">not recorded</span>{% endif %}</b></span>
+          {% if book.isbn %}<span>ISBN <b>{{ book.isbn }}</b></span>{% endif %}
+        </div>
       </div>
     </article>
 
-    {# Step 2 — the connections module. Prominent, not buried: this is the reason
-       {{ site.readCount }} book pages read as a library rather than as filler. #}
-    <section class="pagesec" id="connections">
-      <div class="section-head has-action">
-        <h2>Connected to {{ connections.length }} other books</h2>
-        {# Hash fragment, not a query parameter — creates no new indexable URL. #}
-        {% if connections.length %}<a class="mapbtn" href="/connections#book={{ book.id }}">See the connection map <span aria-hidden="true">&rarr;</span></a>{% endif %} <a class="mapbtn" href="/map#book={{ book.slug }}">Find it on the shelf map <span aria-hidden="true">&rarr;</span></a>
+    {% if coreCards.length %}
+    <section class="pagesec bk-sec">
+      <div class="bk-h"><h2>Core ideas</h2></div>
+      <div class="bk-core">
+        {% for c in coreCards %}
+        <div class="bk-idea"><span class="bk-idea-n">0{{ loop.index }}</span>{% if c.k %}<h3>{{ c.k | fmt | safe }}</h3>{% endif %}<p>{{ c.v | fmt | safe }}</p></div>
+        {% endfor %}
       </div>
-      {% if connections.length %}
-      <div class="cardlist">
-        {% for c in connections %}
-        <a class="pickcard" href="{{ c.book.href }}">
-          <span class="pc-cover">
-            {%- if c.book.hasCover -%}<img src="/covers/{{ c.book.id }}.jpg" width="76" height="114" alt="{{ c.book.title }} by {{ c.book.author }}" loading="lazy">
-            {%- else -%}<span class="pc-ph" role="img" aria-label="{{ c.book.title }}"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z"/></svg></span>{%- endif -%}
-          </span>
-          <span class="pc-body">
-            <span class="pc-t">{{ c.book.shortTitle }}</span>
-            <span class="pc-a">{{ c.book.author }}</span>
-            {% if c.book.dateRead %}<span class="pc-when">Read {{ c.book.dateRead | date }}</span>{% endif %}
-            {% if c.book.teaser %}<span class="pc-note">{{ c.book.teaser }}</span>{% endif %}
-          </span>
+    </section>
+    {% endif %}
+
+    {% if book.standoutNote %}
+    <blockquote class="standout-quote">{{ book.standoutNote }}</blockquote>
+    {% endif %}
+
+    <section class="pagesec bk-sec" id="connections">
+      <div class="section-head has-action bk-h">
+        <h2>Connected to {{ connections.length }} other book{% if connections.length != 1 %}s{% endif %}</h2>
+        <span class="bk-links">{% if connections.length %}<a class="mapbtn" href="/connections#book={{ book.id }}">See the connection map <span aria-hidden="true">&rarr;</span></a>{% endif %} <a class="mapbtn" href="/map#book={{ book.slug }}">Find it on the shelf map <span aria-hidden="true">&rarr;</span></a></span>
+      </div>
+      {% if web %}
+      <div class="bk-webcard">
+        <div class="bk-web" id="bkWeb" style="--ww:{{ web.W }}px;aspect-ratio:{{ web.W }}/{{ web.H }}">
+          <svg viewBox="0 0 {{ web.W }} {{ web.H }}" preserveAspectRatio="none" aria-hidden="true">
+            <ellipse cx="{{ web.CX }}" cy="{{ web.CY }}" rx="{{ web.RX }}" ry="{{ web.RY }}" fill="none" class="bk-ring"/>
+            {% for n in web.nodes %}<line x1="{{ web.CX }}" y1="{{ web.CY }}" x2="{{ n.x }}" y2="{{ n.y }}" class="bk-edge{% if not n.why.length %} dashed{% endif %}" data-i="{{ loop.index0 }}"/>{% endfor %}
+          </svg>
+          <span class="bk-web-me" style="left:{{ web.ml }}%;width:{{ web.mw }}%">{% if book.hasCover %}<img src="/covers/{{ book.id }}.jpg" alt="" width="88" height="132" loading="eager">{% else %}<span class="hm-ph"><b>{{ book.shortTitle }}</b></span>{% endif %}</span>
+          {% for n in web.nodes %}
+          <a class="bk-node" href="{{ n.book.href }}" data-i="{{ loop.index0 }}" style="left:{{ n.lx }}%;top:{{ n.ly }}%;width:{{ web.cw }}%" aria-label="{{ n.book.shortTitle }} by {{ n.book.author }}">{% if n.book.hasCover %}<img src="/covers/{{ n.book.id }}.jpg" alt="" width="56" height="84" loading="lazy">{% else %}<span class="hm-ph"><b>{{ n.book.shortTitle }}</b></span>{% endif %}</a>
+          {% endfor %}
+        </div>
+        <div class="bk-why" id="bkWhy" aria-live="polite">
+          {% set n0 = web.nodes[0] %}
+          <span class="bk-why-t"><b>{{ n0.book.shortTitle }}</b> &middot; {{ n0.book.author }}</span>
+          <span class="bk-why-c">{% for w in n0.why %}<span class="why">{{ w }}</span>{% else %}<span class="why none">Linked by hand</span>{% endfor %}</span>
+          <span class="bk-why-hint">Hover or tap a cover to see why it&rsquo;s connected.</span>
+        </div>
+      </div>
+      <div class="bk-conns">
+        {% for n in web.nodes %}
+        <a class="bk-conn" href="{{ n.book.href }}" data-i="{{ loop.index0 }}" data-t="{{ n.book.shortTitle }}" data-a="{{ n.book.author }}" data-why="{{ n.why | join('|') }}">
+          <span class="bk-conn-cov">{% if n.book.hasCover %}<img src="/covers/{{ n.book.id }}.jpg" alt="" width="44" height="66" loading="lazy">{% else %}<span class="hm-ph"></span>{% endif %}</span>
+          <span class="bk-conn-b"><span class="bk-conn-t"><b>{{ n.book.shortTitle }}</b> <span>&middot; {{ n.book.author }}</span></span>
+          <span class="bk-why-c">{% for w in n.why %}<span class="why">{{ w }}</span>{% else %}<span class="why none">Linked by hand</span>{% endfor %}</span></span>
         </a>
         {% endfor %}
       </div>
@@ -78,4 +86,25 @@
       {% endif %}
     </section>
 
+    {% if strip %}
+    <section class="pagesec bk-sec">
+      <div class="bk-h"><h2>Where this sits in my reading</h2><span class="bk-hint">{{ strip.length - 1 }} books around it, by date read</span></div>
+      <div class="bk-strip-card">
+        <div class="bk-strip" id="bkStrip">
+          {% for s in strip %}
+          {% if s.cur %}<div class="bk-col cur" aria-current="page">{% else %}<a class="bk-col" href="{{ s.book.href }}">{% endif %}
+            <span class="bk-pill">{% if s.cur %}<span>This book</span>{% endif %}</span>
+            <span class="bk-col-cov">{% if s.book.hasCover %}<img src="/covers/{{ s.book.id }}.jpg" alt="{{ s.book.shortTitle }} by {{ s.book.author }}" width="78" height="117" loading="eager">{% else %}<span class="hm-ph"><b>{{ s.book.shortTitle }}</b></span>{% endif %}</span>
+            <span class="bk-col-t clamp2" title="{{ s.book.title }}">{{ s.book.shortTitle }}</span>
+            <span class="bk-dot"><i></i></span>
+            <span class="bk-wd">{{ s.weekday }}</span>
+            <span class="bk-date">{{ s.date }}</span>
+            <span class="bk-off">{{ s.off }}</span>
+          {% if s.cur %}</div>{% else %}</a>{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
 {% endblock %}
+{% block scripts %}<script src="{{ asset('/assets/js/book.js') }}" defer></script>{% endblock %}

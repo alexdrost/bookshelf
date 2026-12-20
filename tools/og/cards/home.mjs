@@ -10,7 +10,7 @@
 // things that are not are `<br>` and inline `<em>`, so the headline is three stacked
 // rows instead of one element with markup.
 
-import { h, THEME_COLORS, brandLockup, W, H } from '../lib.mjs';
+import { h, C, THEME_COLORS, brandLockup, W, H } from '../lib.mjs';
 
 // Hand-placed clusters in the 1200x630 space, copied verbatim from make-og.mjs.
 // Deterministic by design — a random layout would change the image on every rebuild.
@@ -79,10 +79,9 @@ export function homeCard(recent) {
     style: {
       position: 'relative', display: 'flex', width: W, height: H, overflow: 'hidden',
       fontFamily: 'Inter',
-      backgroundColor: '#f6f5f1',
+      backgroundColor: C.paper,
       backgroundImage: [
-        'radial-gradient(120% 90% at 88% 8%, rgba(58,110,165,.13) 0%, rgba(246,245,241,0) 55%)',
-        'radial-gradient(90% 70% at 4% 92%, rgba(198,145,63,.10) 0%, rgba(246,245,241,0) 50%)',
+        `radial-gradient(120% 90% at 88% 8%, ${C.tint} 0%, rgba(255,255,255,0) 55%)`,
       ].join(', '),
     },
   },
@@ -101,8 +100,8 @@ export function homeCard(recent) {
 
     // RECENTLY READ
     h('div', { style: { position: 'absolute', right: 74, top: 70, display: 'flex', flexDirection: 'row', alignItems: 'center' } },
-      h('div', { style: { display: 'flex', width: 34, height: 1.5, backgroundColor: '#a3abb5', marginRight: 13 } }),
-      h('div', { style: { display: 'flex', fontFamily: 'Archivo', fontWeight: 600, fontSize: 12.5, letterSpacing: '0.22em', color: '#6b7480' } }, 'RECENTLY READ')),
+      h('div', { style: { display: 'flex', width: 34, height: 1.5, backgroundColor: C.faint, marginRight: 13 } }),
+      h('div', { style: { display: 'flex', fontFamily: 'Archivo', fontWeight: 600, fontSize: 12.5, letterSpacing: '0.22em', color: C.muted } }, 'RECENTLY READ')),
 
     // brand + headline
     h('div', { style: { position: 'absolute', left: 74, top: 62, width: 520, display: 'flex', flexDirection: 'column' } },
@@ -113,21 +112,21 @@ export function homeCard(recent) {
       // `<br>` and inline `<em>` are the two things Satori will not take, so the
       // headline is stacked rows and the accent word is its own coloured element.
       h('div', { style: { display: 'flex', flexDirection: 'column', marginTop: 118 } },
-        h('div', { style: { display: 'flex', fontFamily: 'Archivo', fontWeight: 800, fontSize: 78, lineHeight: 0.99, letterSpacing: '-0.035em', color: '#1f2530' } }, 'What I’ve'),
+        h('div', { style: { display: 'flex', fontFamily: 'Archivo', fontWeight: 800, fontSize: 78, lineHeight: 0.99, letterSpacing: '-0.035em', color: C.ink } }, 'What I’ve'),
         h('div', { style: { display: 'flex', flexDirection: 'row', fontFamily: 'Archivo', fontWeight: 800, fontSize: 78, lineHeight: 0.99, letterSpacing: '-0.035em' } },
-          h('div', { style: { display: 'flex', color: '#1f2530' } }, 'been '),
-          h('div', { style: { display: 'flex', color: '#3a6ea5' } }, 'reading.'))),
+          h('div', { style: { display: 'flex', color: C.ink } }, 'been '),
+          h('div', { style: { display: 'flex', color: C.blue } }, 'reading.'))),
 
-      h('div', { style: { display: 'block', fontSize: 22, lineHeight: 1.4, color: '#3d4654', fontStyle: 'italic', marginTop: 30, width: 430 } },
+      h('div', { style: { display: 'block', fontSize: 22, lineHeight: 1.4, color: C.ink2, fontStyle: 'italic', marginTop: 30, width: 430 } },
         'A small history of the books that have informed my thinking.')),
 
     // the domain pill
     h('div', {
       style: {
         position: 'absolute', left: 74, top: 512, display: 'flex',
-        border: '1.5px solid #aecbe2', borderRadius: 32,
+        border: `1.5px solid ${C.blueLt}`, borderRadius: 32,
         paddingTop: 14, paddingBottom: 14, paddingLeft: 30, paddingRight: 30,
-        fontFamily: 'Archivo', fontWeight: 700, fontSize: 19, color: '#2c5680',
+        fontFamily: 'Archivo', fontWeight: 700, fontSize: 19, color: C.blueD,
         backgroundColor: 'rgba(255,255,255,.6)',
       },
     }, 'bookshelf.drost.us'),
