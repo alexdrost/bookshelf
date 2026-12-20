@@ -9,7 +9,9 @@
       "source": "https://commons.wikimedia.org/wiki/File:Jeffrey_toobin_2012.jpg",
       "wikidata": "https://www.wikidata.org/wiki/Q6176320",
       "matched": "American lawyer and author",
-      "review": "pending"
+      "review": "pending",
+      "website": "https://www.jeffreytoobin.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Jeffrey_Toobin"
     },
     "jonathan-haidt": {
       "name": "Jonathan Haidt",
@@ -19,7 +21,9 @@
       "source": "https://commons.wikimedia.org/wiki/File:Jonathan_Haidt_2012_03.jpg",
       "wikidata": "https://www.wikidata.org/wiki/Q845573",
       "matched": "American social psychologist (1963-)",
-      "review": "pending"
+      "review": "pending",
+      "website": "https://jonathanhaidt.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Jonathan_Haidt"
     },
     "malcolm-gladwell": {
       "name": "Malcolm Gladwell",
@@ -29,7 +33,9 @@
       "source": "https://commons.wikimedia.org/wiki/File:Malcolm_Gladwell_2014_(cropped)_-2.jpg",
       "wikidata": "https://www.wikidata.org/wiki/Q318429",
       "matched": "Canadian journalist and science writer",
-      "review": "pending"
+      "review": "pending",
+      "website": "https://www.gladwellbooks.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Malcolm_Gladwell"
     },
     "anne-applebaum": {
       "name": "Anne Applebaum",
@@ -39,7 +45,9 @@
       "source": "https://commons.wikimedia.org/wiki/File:MS241015_304_(cropped).jpg",
       "wikidata": "https://www.wikidata.org/wiki/Q233479",
       "matched": "American journalist and historian (born 1964)",
-      "review": "pending"
+      "review": "pending",
+      "website": "https://www.anneapplebaum.com",
+      "wikipedia": "https://en.wikipedia.org/wiki/Anne_Applebaum"
     },
     "brian-tyler-cohen": {
       "name": "Brian Tyler Cohen",
@@ -49,7 +57,8 @@
       "source": "https://commons.wikimedia.org/wiki/File:Brian_Tyler_Cohen_at_the_2023_Streamy_Awards.jpg",
       "wikidata": "https://www.wikidata.org/wiki/Q100699801",
       "matched": "American journalist and podcaster (born 1989)",
-      "review": "pending"
+      "review": "pending",
+      "wikipedia": "https://en.wikipedia.org/wiki/Brian_Tyler_Cohen"
     },
     "carol-leonnig": {
       "name": "Carol Leonnig",
@@ -59,7 +68,181 @@
       "source": "https://commons.wikimedia.org/wiki/File:Pulitzer2018-carol-leonnig-20180530-wp.jpg",
       "wikidata": "https://www.wikidata.org/wiki/Q5044299",
       "matched": "American journalist",
-      "review": "pending"
+      "review": "pending",
+      "wikipedia": "https://en.wikipedia.org/wiki/Carol_D._Leonnig"
+    },
+    "adam-higginbotham": {
+      "name": "Adam Higginbotham",
+      "wikidata": "https://www.wikidata.org/wiki/Q99373492",
+      "matched": "Author and journalist in New York City",
+      "website": "https://www.adamhigginbotham.com/Archive/About.html",
+      "wikipedia": "https://en.wikipedia.org/wiki/Adam_Higginbotham"
+    },
+    "andy-greenberg": {
+      "name": "Andy Greenberg",
+      "wikidata": "https://www.wikidata.org/wiki/Q20740917",
+      "matched": "American technology journalist",
+      "website": "https://andygreenberg.net/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Andy_Greenberg"
+    },
+    "annie-jacobsen": {
+      "name": "Annie Jacobsen",
+      "wikidata": "https://www.wikidata.org/wiki/Q4769318",
+      "matched": "American journalist",
+      "wikipedia": "https://en.wikipedia.org/wiki/Annie_Jacobsen"
+    },
+    "bob-woodward": {
+      "name": "Bob Woodward",
+      "wikidata": "https://www.wikidata.org/wiki/Q312782",
+      "matched": "American investigative journalist (born 1943)",
+      "website": "https://www.bobwoodward.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Bob_Woodward"
+    },
+    "brene-brown": {
+      "name": "Brené Brown",
+      "wikidata": "https://www.wikidata.org/wiki/Q4961808",
+      "matched": "American writer and professor",
+      "website": "https://brenebrown.com",
+      "wikipedia": "https://en.wikipedia.org/wiki/Bren%C3%A9_Brown"
+    },
+    "brian-klaas": {
+      "name": "Brian Klaas",
+      "wikidata": "https://www.wikidata.org/wiki/Q48471330",
+      "matched": "American political scientist and journalist (born 1986)",
+      "website": "https://brianpklaas.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Brian_Klaas"
+    },
+    "cal-newport": {
+      "name": "Cal Newport",
+      "wikidata": "https://www.wikidata.org/wiki/Q16733303",
+      "matched": "American computer scientist, academic lecturer and writer",
+      "website": "https://www.calnewport.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Cal_Newport"
+    },
+    "christopher-leonard": {
+      "name": "Christopher Leonard",
+      "wikidata": "https://www.wikidata.org/wiki/Q97065564",
+      "matched": "American journalist",
+      "website": "https://www.christopherleonard.biz",
+      "wikipedia": "https://en.wikipedia.org/wiki/Christopher_Leonard_(author)"
+    },
+    "david-enrich": {
+      "name": "David Enrich",
+      "wikidata": "https://www.wikidata.org/wiki/Q5233399",
+      "matched": "American journalist",
+      "wikipedia": "https://en.wikipedia.org/wiki/David_Enrich"
+    },
+    "eric-foner": {
+      "name": "Eric Foner",
+      "wikidata": "https://www.wikidata.org/wiki/Q3056269",
+      "matched": "American historian (born 1943)",
+      "website": "https://www.ericfoner.com",
+      "wikipedia": "https://en.wikipedia.org/wiki/Eric_Foner"
+    },
+    "evan-osnos": {
+      "name": "Evan Osnos",
+      "wikidata": "https://www.wikidata.org/wiki/Q5415510",
+      "matched": "journalist",
+      "website": "https://evanosnos.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Evan_Osnos"
+    },
+    "gregory-zuckerman": {
+      "name": "Gregory Zuckerman",
+      "wikidata": "https://www.wikidata.org/wiki/Q17143451",
+      "matched": "American journalist",
+      "wikipedia": "https://en.wikipedia.org/wiki/Gregory_Zuckerman"
+    },
+    "james-b-stewart": {
+      "name": "James B. Stewart",
+      "wikidata": "https://www.wikidata.org/wiki/Q6129189",
+      "matched": "American lawyer, journalist, and author",
+      "website": "https://jamesbstewart.net/",
+      "wikipedia": "https://en.wikipedia.org/wiki/James_B._Stewart"
+    },
+    "jonathan-allen": {
+      "name": "Jonathan Allen",
+      "wikidata": "https://www.wikidata.org/wiki/Q114079994",
+      "matched": "American journalist",
+      "wikipedia": "https://en.wikipedia.org/wiki/Jonathan_Allen_(journalist)"
+    },
+    "jonathan-karl": {
+      "name": "Jonathan Karl",
+      "wikidata": "https://www.wikidata.org/wiki/Q6273531",
+      "matched": "American journalist (born 1968)",
+      "wikipedia": "https://en.wikipedia.org/wiki/Jonathan_Karl"
+    },
+    "kurt-andersen": {
+      "name": "Kurt Andersen",
+      "wikidata": "https://www.wikidata.org/wiki/Q6446589",
+      "matched": "American writer and radio host",
+      "website": "https://www.kurtandersen.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Kurt_Andersen"
+    },
+    "maggie-haberman": {
+      "name": "Maggie Haberman",
+      "wikidata": "https://www.wikidata.org/wiki/Q23883367",
+      "matched": "American journalist (born 1973)",
+      "wikipedia": "https://en.wikipedia.org/wiki/Maggie_Haberman"
+    },
+    "mary-l-trump": {
+      "name": "Mary L. Trump",
+      "wikidata": "https://www.wikidata.org/wiki/Q96475328",
+      "matched": "American psychologist and writer (born 1965)",
+      "wikipedia": "https://en.wikipedia.org/wiki/Mary_L._Trump"
+    },
+    "michael-pollan": {
+      "name": "Michael Pollan",
+      "wikidata": "https://www.wikidata.org/wiki/Q1138996",
+      "matched": "American author, journalist, activist, and professor of journalism (b. 1955)",
+      "website": "https://michaelpollan.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Michael_Pollan"
+    },
+    "michael-wolff": {
+      "name": "Michael Wolff",
+      "wikidata": "https://www.wikidata.org/wiki/Q6835425",
+      "matched": "American author, essayist, and journalist",
+      "wikipedia": "https://en.wikipedia.org/wiki/Michael_Wolff_(journalist)"
+    },
+    "rachel-maddow": {
+      "name": "Rachel Maddow",
+      "wikidata": "https://www.wikidata.org/wiki/Q555",
+      "matched": "American television news host and political commentator (born 1973)",
+      "website": "https://www.rachelmaddow.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Rachel_Maddow"
+    },
+    "robert-b-reich": {
+      "name": "Robert B. Reich",
+      "wikidata": "https://www.wikidata.org/wiki/Q718828",
+      "matched": "American political economist (born 1946)",
+      "website": "https://robertreich.org/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Robert_Reich"
+    },
+    "ryan-holiday": {
+      "name": "Ryan Holiday",
+      "wikidata": "https://www.wikidata.org/wiki/Q7384151",
+      "matched": "American writer and businessperson (born 1987)",
+      "website": "https://ryanholiday.net/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Ryan_Holiday"
+    },
+    "steven-brill": {
+      "name": "Steven Brill",
+      "wikidata": "https://www.wikidata.org/wiki/Q7614513",
+      "matched": "American writer, publisher and entrepreneur",
+      "wikipedia": "https://en.wikipedia.org/wiki/Steven_Brill_(journalist)"
+    },
+    "tim-alberta": {
+      "name": "Tim Alberta",
+      "wikidata": "https://www.wikidata.org/wiki/Q123685366",
+      "matched": "American journalist and writer",
+      "website": "https://www.bytimalberta.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Tim_Alberta"
+    },
+    "yuval-noah-harari": {
+      "name": "Yuval Noah Harari",
+      "wikidata": "https://www.wikidata.org/wiki/Q2484404",
+      "matched": "Israeli historian and author of popular science bestsellers",
+      "website": "https://www.ynharari.com",
+      "wikipedia": "https://en.wikipedia.org/wiki/Yuval_Noah_Harari"
     }
   }
 }

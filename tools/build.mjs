@@ -293,11 +293,33 @@ for (const b of orderedRead) for (const n of b.authorList) {
   authorBooks.get(n).push(b);
 }
 const authorsCfg = exists(path.join(SRC, 'data/authors.json')) ? readJson(path.join(SRC, 'data/authors.json')).authors || {} : {};
+// Headshots: drop a photo named {slug}.jpg / .jpeg / .png / .webp into src/assets/authors/
+// (any size, any shape) and the build crops it to a 400x400 JPEG with a content hash in
+// the name, so swapping a photo never serves a stale one from cache. authors.json is
+// optional per author: `photo` (a different file name), `crop` (attention | entropy |
+// north | center; default attention, which finds the face), credit/licence/source for
+// openly licensed photos, `website`, `wikipedia`, and `review: "rejected"` to hide one.
+const AUTHOR_PHOTO_EXT = ['jpg', 'jpeg', 'png', 'webp'];
+const authorPhotoJobs = [];
 function authorPhoto(slug) {
-  const e = authorsCfg[slug];
-  if (!e || !e.photo || e.review === 'rejected') return null;
-  if (!exists(path.join(SRC, 'assets/authors', e.photo))) { console.warn(`authors.json: ${slug} names ${e.photo}, which is not in src/assets/authors/ — using the silhouette`); return null; }
-  return { src: `/assets/authors/${e.photo}`, credit: e.credit || '', license: e.license || '', source: e.source || '' };
+  const e = authorsCfg[slug] || {};
+  if (e.review === 'rejected') return null;
+  const dir = path.join(SRC, 'assets/authors');
+  let file = e.photo && exists(path.join(dir, e.photo)) ? e.photo : null;
+  if (e.photo && !file) console.warn(`authors.json: ${slug} names ${e.photo}, which is not in src/assets/authors/ — looking for ${slug}.* instead`);
+  if (!file) file = AUTHOR_PHOTO_EXT.map((x) => `${slug}.${x}`).find((f) => exists(path.join(dir, f))) || null;
+  if (!file) return null;
+  const abs = path.join(dir, file);
+  const crop = e.crop || 'attention';
+  const v = crypto.createHash('sha256').update(fs.readFileSync(abs)).update(crop).digest('hex').slice(0, 10);
+  const out = `assets/authors/${slug}.${v}.jpg`;
+  authorPhotoJobs.push({ abs, out, crop });
+  return { src: `/${out}`, credit: e.credit || '', license: e.license || '', source: e.source || '' };
+}
+const httpsOnly = (u) => (/^https:\/\/[^\s"<>]+$/.test(String(u || '')) ? String(u) : null);
+function authorLinksOf(slug) {
+  const e = authorsCfg[slug] || {};
+  return { website: httpsOnly(e.website), wikipedia: httpsOnly(e.wikipedia) };
 }
 const authorHref = new Map();
 for (const [n, list] of authorBooks) if (list.length >= AUTHOR_MIN) authorHref.set(n, `/authors/${authorSlug(n)}`);
@@ -335,6 +357,7 @@ const authorIndex = [...authorHref].map(([name, href]) => {
     tiles: list.filter((b) => b.hasCover).slice(0, 5),
     fan: list.filter((b) => b.hasCover).slice(0, 7),
     photo: authorPhoto(href.split('/').pop()),
+    links: authorLinksOf(href.split('/').pop()),
     initials: name.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).filter((_, k, arr) => k === 0 || k === arr.length - 1).join(''),
     latestRead: list.map((b) => b.dateRead || '').sort().pop() || '',
     standouts: list.filter((b) => b.standout).length,
@@ -881,6 +904,16 @@ function copyDir(from, to) {
 }
 copyDir(path.join(SRC, 'styles'), path.join(DIST, 'styles'));
 copyDir(path.join(SRC, 'assets'), path.join(DIST, 'assets'));
+// Author headshots: cropped and re-encoded from whatever was dropped into src/assets/authors/.
+// The dropped-in originals are not served: only the cropped, hashed copies ship.
+for (const f of fs.readdirSync(path.join(DIST, 'assets/authors'), { withFileTypes: true })) {
+  if (f.isFile()) fs.unlinkSync(path.join(DIST, 'assets/authors', f.name));
+}
+for (const job of authorPhotoJobs) {
+  const position = job.crop === 'attention' ? sharp.strategy.attention : job.crop === 'entropy' ? sharp.strategy.entropy : job.crop;
+  await sharp(job.abs).rotate().resize(400, 400, { fit: 'cover', position })
+    .jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(DIST, job.out));
+}
 const coverCount = copyDir(path.join(SRC, 'covers'), path.join(DIST, 'covers'));
 // Covers render at 170px wide at most (340px on a 2x screen), but a few arrive from the
 // Worker as multi-megabyte print scans (up to 3.8 MB). Downscale anything wider than

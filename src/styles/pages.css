@@ -816,6 +816,11 @@ a:hover>.arr,button:hover>.arr{transform:translateX(3px)}
   .ah-cov{width:76px;left:calc(var(--i) * 24px)}
 }
 
+.ah-links{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.ah-links a{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink2);font-size:.8rem;font-weight:600;text-decoration:none;transition:border-color .15s,color .15s}
+.ah-links a:hover{color:var(--blue-d);border-color:var(--blue-lt)}
+
 /* theme mix */
 .theme-mix{margin:0 0 30px}
 .tm-bar{display:flex;gap:3px;height:10px;border-radius:5px;overflow:hidden}
