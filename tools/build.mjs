@@ -82,12 +82,37 @@ function frontMatter(raw) {
  * summary: several summaries are a single sentence, so "first sentence" alone would
  * republish them verbatim on the library, theme and year pages.
  */
+// A period after an initial or a title is not a sentence end. Cutting at the first bare
+// [.!?] turned nine teasers into "John T.", "Start with Gen." and "What blew apart
+// Reactor No." (fixed 19 Dec 2026). Every sentence split in this file goes through here.
+const ABBREV = new Set(['gen', 'lt', 'col', 'maj', 'capt', 'cpt', 'sgt', 'adm', 'cmdr', 'gov', 'sen', 'rep',
+  'pres', 'amb', 'sec', 'atty', 'dr', 'mr', 'mrs', 'ms', 'st', 'mt', 'ft', 'jr', 'sr', 'no', 'nos', 'vs', 'v',
+  'inc', 'co', 'corp', 'ltd', 'dept', 'univ', 'vol', 'ch', 'pp', 'approx', 'etc', 'e.g', 'i.e']);
+function sentenceEnds(s) {
+  const out = [];
+  for (const m of String(s).matchAll(/[.!?](?=\s|$)/g)) {
+    if (m[0] === '.') {
+      const word = /([A-Za-z.]+)$/.exec(s.slice(0, m.index));
+      const w = word ? word[1] : '';
+      // Single-letter initials ("John T.") and dotted acronyms ("U.S.", "D.C.").
+      if (/^[A-Z]$/.test(w) || /^(?:[A-Za-z]\.)+[A-Za-z]$/.test(w)) continue;
+      if (ABBREV.has(w.toLowerCase())) continue;
+    }
+    out.push(m.index + 1);
+  }
+  return out;
+}
 function teaserOf(book, max = 130) {
   const s = plain(book.summary || '').trim();
   if (!s) return '';
-  const stop = s.search(/[.!?](\s|$)/);
+  const stop = (sentenceEnds(s)[0] ?? 0) - 1;
   let t = stop > 0 ? s.slice(0, stop + 1) : s;
-  if (t.length > max) t = t.slice(0, max).replace(/\s+\S*$/, '') + '…';
+  if (t.length > max) {
+    t = t.slice(0, max).replace(/\s+\S*$/, '');
+    // Don't leave the ellipsis hanging off "Mrs." or "W." — drop a trailing title or initial.
+    while (/\s(?:[A-Z]|[A-Za-z]+)\.$/.test(t) && !sentenceEnds(t).includes(t.length)) t = t.replace(/\s+\S+$/, '');
+    t = t.replace(/[\s,;:–—-]+$/, '') + '…';
+  }
   return t;
 }
 /** Descriptions must be unique and 140–160 chars (§12). */
@@ -589,7 +614,7 @@ const OG = buildOgManifest({
     // hypothetical: it went live on 13 September 2026 when Den of Thieves (319 characters,
     // two sentences) became the newest read, and `npm run qa` caught it. So try two
     // sentences, then one, then a forced truncation — first one that actually shortens.
-    const ends = [...full.matchAll(/[.!?](\s|$)/g)].map((m) => m.index + 1);
+    const ends = sentenceEnds(full);
     let lead = '';
     for (const n of [2, 1]) {
       if (ends.length >= n && ends[n - 1] < full.length) { lead = full.slice(0, ends[n - 1]); break; }
