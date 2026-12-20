@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookshelf page wall</title>
+<meta name="claude:search" content="A review wall of every page type on a personal book library website, each shown as a live desktop render with its phone render directly below. Swatches along the top recolour every page at once, with a light and dark switch and a zoom control. Click a page to open it large for close review. Also known as a design review board or page gallery.">
+<link rel="icon" href="favicon.svg">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ecebe8,#0d0d0f);--bar:light-dark(#ffffff,#18181b);--ink:light-dark(#16161a,#f2f1ee);--muted:light-dark(#666870,#9a9a9f);--line:light-dark(#dddcd8,#2a2a2f);--card:light-dark(#ffffff,#18181b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Inter",system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--bar);border-bottom:1px solid var(--line);padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+h1{margin:0;font:800 19px/1.1 "Archivo","Inter",system-ui,sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+h1 svg{width:26px;height:26px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lab{font-size:12.5px;color:var(--muted)}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--bar);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;position:relative;display:grid;place-items:center}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.sw span{position:absolute;inset:3px;border-radius:50%;background:conic-gradient(var(--a) 0 50%,var(--b) 50% 75%,var(--c) 75%)}
+.sw:focus-visible,.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#custom{width:34px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:2px;cursor:pointer}
+.seg{display:flex;background:light-dark(#f0efec,#232327);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:0 13px;height:32px;cursor:pointer;color:var(--muted);font-weight:600;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+input[type=range]{width:130px;accent-color:var(--ink)}
+.btn{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:13px}
+#pickname{font-weight:700;font-size:13px}
+#hex{font:12px ui-monospace,monospace;color:var(--muted)}
+.nav{margin-left:auto;display:flex;gap:6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 18px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;font-weight:600}
+.chips button:hover{border-color:var(--ink)}
+.chips b{font-weight:500;color:var(--muted);margin-right:4px}
+main{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x proximity;padding:18px 18px 40px;align-items:flex-start;scroll-padding:0 18px}
+.col{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;gap:12px}
+.col h2{margin:0;font:700 15px/1.2 "Archivo","Inter",sans-serif;display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.col h2 small{font:500 12px "Inter",sans-serif;color:var(--muted)}
+.col h2 button{border:0;background:none;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);text-decoration:underline;padding:4px 0}
+.shot{position:relative;overflow:hidden;border-radius:8px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.08);cursor:zoom-in}
+.shot iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
+.shot .tag{position:absolute;left:8px;top:8px;z-index:2;font:600 10.5px "Inter",sans-serif;background:rgba(22,22,26,.78);color:#fff;border-radius:999px;padding:3px 8px}
+.shot.phone{border-radius:16px;align-self:center}
+.wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px}
+dialog{border:0;padding:0;width:100vw;height:100vh;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.dhead{position:sticky;top:0;display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--bar);border-bottom:1px solid var(--line);z-index:2}
+.dhead h3{margin:0;font:800 17px "Archivo","Inter",sans-serif}
+.dhead .nav{margin-left:auto}
+.dbody{display:flex;gap:22px;padding:18px;align-items:flex-start;height:calc(100vh - 59px);overflow:hidden}
+.dbody .pane{height:100%;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.dbody .pane .lab{flex:none}
+.dbody iframe{border:0;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);transform-origin:0 0}
+.dbody .frame{flex:1;overflow:hidden;position:relative}
+.note{padding:0 18px;font-size:12.5px;color:var(--muted)}
+@media(max-width:700px){header{gap:10px}.nav{margin-left:0}input[type=range]{width:100px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect id="lg1" x="8" y="9" width="9" height="23" rx="1.5"/><rect id="lg2" x="17.5" y="11" width="8" height="21" rx="1.5"/><rect id="lg3" x="25" y="8" width="8" height="24" rx="1.5" transform="rotate(7 29 20)"/></svg>Every page, desktop over phone</h1>
+  <div class="grp" role="group" aria-label="Accent colour"><span class="lab">Accent</span><span id="swatches" class="grp"></span>
+    <label class="lab" title="Pick any colour">Custom <input type="color" id="custom" value="#3a6ea5"></label>
+    <span id="pickname"></span><span id="hex"></span></div>
+  <div class="grp"><span class="lab">Mode</span><div class="seg" id="theme"><button type="button" data-v="light" aria-pressed="true">Light</button><button type="button" data-v="dark" aria-pressed="false">Dark</button></div></div>
+  <div class="grp"><label class="lab" for="zoom">Size</label><input type="range" id="zoom" min="260" max="900" step="10" value="420"></div>
+  <div class="nav"><button class="btn" id="copy" type="button">Copy colour values</button><button class="btn" id="prev" type="button" aria-label="Previous pages">&larr;</button><button class="btn" id="next" type="button" aria-label="Next pages">&rarr;</button></div>
+</header>
+<div class="chips" id="chips" aria-label="Jump to a page"></div>
+<main id="wall" tabindex="0" aria-label="Pages"></main>
+<p class="note">Live renders of the preview build (claude/site-v3), real data from the 20 Dec build. Links inside the pages are switched off; click any render to open it large and scroll it.</p>
+<dialog id="dlg"><div class="dhead"><h3 id="dtitle"></h3><div class="nav"><button class="btn" id="dprev" type="button">&larr; Previous</button><button class="btn" id="dnext" type="button">Next &rarr;</button><button class="btn" id="dclose" type="button">Close</button></div></div>
+  <div class="dbody"><div class="pane" id="dpaneD" style="flex:1"><span class="lab">Desktop · 1440px</span><div class="frame" id="dframeD"></div></div><div class="pane" id="dpaneM" style="flex:none;width:400px"><span class="lab">Phone · 390px</span><div class="frame" id="dframeM"></div></div></div></dialog>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DW = 1440, DH = 900, MW = 390, MH = 844;
+const CLASSIC = { label: 'Classic blue (live site)', accent: '#3a6ea5', deep: '#2c5680', bright: '#2e6fb5', soft: '#5b97d4', tint: '#e9f0f7', darkAccent: '#7fb0e6', darkDeep: '#9cc2ec', logo3: '#2f9e6b' };
+let PAGES = [], HUES = {}, state = { hue: 'persimmon', theme: 'light', W: 420, custom: null };
+try { const s = JSON.parse(localStorage.getItem('bsWall') || '{}'); Object.assign(state, s); } catch (e) {}
+const save = () => { try { localStorage.setItem('bsWall', JSON.stringify(state)); } catch (e) {} };
+
+/* colour maths for the custom swatch */
+const hx = (h) => { h = h.replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+const toHex = (a) => '#' + a.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+const mix = (a, b, t) => toHex(hx(a).map((v, i) => v + (hx(b)[i] - v) * t));
+const fromBright = (c) => ({ label: 'Custom', accent: mix(c, '#000000', 0.1), deep: mix(c, '#000000', 0.28), bright: c, soft: mix(c, '#ffffff', 0.55), tint: mix(c, '#ffffff', 0.92), darkAccent: mix(c, '#ffffff', 0.3), darkDeep: mix(c, '#ffffff', 0.55) });
+const hue = () => state.hue === 'custom' && state.custom ? fromBright(state.custom) : state.hue === 'classic' ? CLASSIC : (HUES[state.hue] || HUES.persimmon || CLASSIC);
+const vars = () => {
+  const h = hue(), dark = state.theme === 'dark';
+  return {
+    '--accent': dark ? h.darkAccent : h.accent, '--accent-deep': dark ? h.darkDeep : h.deep, '--accent-bright': h.bright,
+    '--accent-soft': h.soft, '--accent-tint': h.tint, '--accent-on': dark ? '#121214' : (h.onAccent || '#ffffff'),
+    '--logo-1': dark ? '#f2f1ee' : '#16161a', '--logo-2': h.bright, '--logo-3': h.logo3 || h.soft,
+  };
+};
+const frames = new Set();
+const paint = (f) => { try { f.contentWindow.postMessage({ type: 'bs-style', vars: vars(), theme: state.theme }, '*'); } catch (e) {} };
+const paintAll = () => {
+  frames.forEach(paint);
+  const v = vars(), h = hue();
+  $('#lg1').style.fill = v['--logo-1']; $('#lg2').style.fill = v['--logo-2']; $('#lg3').style.fill = v['--logo-3'];
+  document.documentElement.setAttribute('data-theme', state.theme);
+  $('#pickname').textContent = h.label || cap(state.hue);
+  $('#hex').textContent = (state.theme === 'dark' ? h.darkAccent : h.accent);
+  document.querySelectorAll('.sw').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === state.hue)));
+  document.querySelectorAll('#theme button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === state.theme)));
+};
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* frames report their height and readiness */
+addEventListener('message', (e) => {
+  const d = e.data || {};
+  const f = [...frames].find((x) => x.contentWindow === e.source);
+  if (!f) return;
+  if (d.type === 'bs-ready') paint(f);
+  if (d.type === 'bs-h' && f.dataset.fixed !== '1') {
+    const h = Math.min(9000, Math.max(+f.dataset.minh, Math.ceil(d.h)));
+    if (Math.abs(h - (+f.dataset.h || 0)) > 4) { f.dataset.h = h; f.style.height = h + 'px'; size(f); }
+  }
+});
+const size = (f) => {
+  const box = f.parentNode, s = +f.dataset.s;
+  box.style.height = Math.round((+f.dataset.h || +f.dataset.minh) * s) + 'px';
+};
+const mkFrame = (box, id, w, minh, s, fixed) => {
+  const f = document.createElement('iframe');
+  f.title = id; f.width = w; f.style.width = w + 'px'; f.style.height = minh + 'px';
+  f.dataset.minh = minh; f.dataset.s = s; f.dataset.fixed = fixed ? '1' : '';
+  f.style.transform = `scale(${s})`;
+  f.src = `pages/${id}.html?${id}-${w}`;
+  f.addEventListener('load', () => { paint(f); box.querySelector('.wait')?.remove(); });
+  frames.add(f); box.appendChild(f); size(f);
+  return f;
+};
+
+function render() {
+  const W = state.W, sD = W / DW, mW = Math.round(W * 0.62), sM = mW / MW;
+  frames.clear();
+  $('#wall').innerHTML = PAGES.map((p) => `<section class="col" id="c-${esc(p.id)}" style="width:${W}px">
+    <h2><span>${esc(p.label)} <small>${esc(p.group)}</small></span><button type="button" data-open="${esc(p.id)}">Open large</button></h2>
+    <div class="shot" data-open="${esc(p.id)}" style="width:${W}px"><span class="tag">Desktop</span><span class="wait">Loading…</span></div>
+    <div class="shot phone" data-open="${esc(p.id)}" style="width:${mW}px"><span class="tag">Phone</span><span class="wait">Loading…</span></div>
+  </section>`).join('');
+  const fixed = (id) => id === 'map';
+  const io = new IntersectionObserver((ents) => ents.forEach((en) => {
+    if (!en.isIntersecting) return;
+    io.unobserve(en.target);
+    const id = en.target.id.slice(2), [d, m] = en.target.querySelectorAll('.shot');
+    mkFrame(d, id, DW, DH, sD, fixed(id));
+    mkFrame(m, id, MW, MH, sM, fixed(id));
+  }), { root: $('#wall'), rootMargin: '0px 900px' });
+  document.querySelectorAll('.col').forEach((c) => io.observe(c));
+  $('#chips').innerHTML = PAGES.map((p) => `<button type="button" data-go="${esc(p.id)}"><b>${esc(p.group)}</b>${esc(p.label)}</button>`).join('');
+}
+
+/* large view */
+let cur = 0;
+function openLarge(id) {
+  cur = Math.max(0, PAGES.findIndex((p) => p.id === id));
+  const p = PAGES[cur], dlg = $('#dlg');
+  $('#dtitle').textContent = p.label;
+  if (!dlg.open) dlg.showModal();
+  const fd = $('#dframeD'), fm = $('#dframeM');
+  [fd, fm].forEach((x) => { x.querySelectorAll('iframe').forEach((f) => frames.delete(f)); x.innerHTML = ''; });
+  requestAnimationFrame(() => {
+    const s = Math.min(1, fd.clientWidth / DW), hD = fd.clientHeight / s;
+    const a = document.createElement('iframe'); a.src = `pages/${p.id}.html?L-${p.id}-d`; a.style.width = DW + 'px'; a.style.height = hD + 'px'; a.style.transform = `scale(${s})`;
+    const b = document.createElement('iframe'); b.src = `pages/${p.id}.html?L-${p.id}-m`; b.style.width = MW + 'px'; b.style.height = fm.clientHeight + 'px';
+    [a, b].forEach((f) => { f.dataset.fixed = '1'; f.dataset.minh = 0; f.addEventListener('load', () => paint(f)); frames.add(f); });
+    fd.appendChild(a); fm.appendChild(b);
+  });
+}
+const closeLarge = () => { const dlg = $('#dlg'); ['#dframeD', '#dframeM'].forEach((s) => { $(s).querySelectorAll('iframe').forEach((f) => frames.delete(f)); $(s).innerHTML = ''; }); dlg.close(); };
+
+/* controls */
+document.addEventListener('click', (e) => {
+  const o = e.target.closest('[data-open]'); if (o) return openLarge(o.dataset.open);
+  const g = e.target.closest('[data-go]'); if (g) return document.getElementById('c-' + g.dataset.go).scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+  const sw = e.target.closest('.sw'); if (sw) { state.hue = sw.dataset.k; save(); paintAll(); }
+  const t = e.target.closest('#theme button'); if (t) { state.theme = t.dataset.v; save(); paintAll(); }
+});
+$('#custom').addEventListener('input', (e) => { state.custom = e.target.value; state.hue = 'custom'; save(); paintAll(); });
+let zt; $('#zoom').addEventListener('input', (e) => { state.W = +e.target.value; clearTimeout(zt); zt = setTimeout(() => { save(); render(); paintAll(); }, 250); });
+const step = (dir) => { const w = $('#wall'); w.scrollBy({ left: dir * (state.W + 28), behavior: 'smooth' }); };
+$('#prev').addEventListener('click', () => step(-1));
+$('#next').addEventListener('click', () => step(1));
+$('#dprev').addEventListener('click', () => openLarge(PAGES[(cur - 1 + PAGES.length) % PAGES.length].id));
+$('#dnext').addEventListener('click', () => openLarge(PAGES[(cur + 1) % PAGES.length].id));
+$('#dclose').addEventListener('click', closeLarge);
+$('#dlg').addEventListener('cancel', (e) => { e.preventDefault(); closeLarge(); });
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input')) return;
+  const open = $('#dlg').open;
+  if (e.key === 'ArrowRight') open ? $('#dnext').click() : step(1);
+  if (e.key === 'ArrowLeft') open ? $('#dprev').click() : step(-1);
+});
+$('#copy').addEventListener('click', async () => {
+  const h = hue(), txt = `${h.label || cap(state.hue)} — accent ${h.accent}, deep ${h.deep}, bright ${h.bright}, soft ${h.soft}, tint ${h.tint}, dark accent ${h.darkAccent}, dark deep ${h.darkDeep}`;
+  try { await navigator.clipboard.writeText(txt); $('#copy').textContent = 'Copied'; } catch (err) { $('#copy').textContent = 'Copy blocked: ' + h.bright; }
+  setTimeout(() => { $('#copy').textContent = 'Copy colour values'; }, 2200);
+});
+
+fetch('pages.json').then((r) => r.json()).then((d) => {
+  PAGES = d.pages; HUES = d.hues;
+  const list = [['classic', CLASSIC], ...Object.entries(HUES)];
+  $('#swatches').innerHTML = list.map(([k, h]) => `<button type="button" class="sw" data-k="${esc(k)}" title="${esc(h.label || cap(k))}" aria-label="${esc(h.label || cap(k))}" aria-pressed="false" style="--a:${esc(h.bright)};--b:${esc(h.soft)};--c:${esc(h.logo3 || h.deep)}"><span></span></button>`).join('');
+  $('#zoom').value = state.W;
+  if (state.custom) $('#custom').value = state.custom;
+  render(); paintAll();
+});
+}
+</script>
+</body>
+</html>
