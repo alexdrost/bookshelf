@@ -7,6 +7,24 @@
     {# Still one complete index — no pagination — so this stays a strong internal-linking
        hub. The 12 most recent get full cards; the rest are the compact cover grid the
        library uses, which cut Politics & Power from ~11,000px to a fraction of that. #}
+    <div class="th-tools" id="thTools" hidden>
+      <div class="th-row">
+        <label class="th-search"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="thQ" placeholder="Search {{ books.length }} books in {{ theme.name }}" aria-label="Search this theme" autocomplete="off"></label>
+        <label class="th-sort"><span>Sort</span><select id="thSort" aria-label="Sort">
+          <option value="recent">Recently read</option><option value="oldest">First read</option><option value="title">Title A&ndash;Z</option><option value="author">Author A&ndash;Z</option><option value="long">Longest</option><option value="short">Shortest</option>
+        </select></label>
+      </div>
+      <div class="th-row th-chips" role="group" aria-label="Filter">
+        {% if coThemes.length %}<span class="th-lab">Also in</span>{% for c in coThemes %}<button type="button" class="th-chip" data-co="{{ c.name }}" aria-pressed="false">{{ c.name }} <span>{{ c.n }}</span></button>{% endfor %}{% endif %}
+        {% if readYears.length > 1 %}<span class="th-lab">Read in</span>{% for y in readYears %}<button type="button" class="th-chip" data-yr="{{ y }}" aria-pressed="false">{{ y }}</button>{% endfor %}{% endif %}
+      </div>
+    </div>
+    <div class="th-results" id="thResults" hidden>
+      <div class="section-head"><h2 id="thCount"></h2><button type="button" class="th-clear" id="thClear">Clear</button></div>
+      <div class="grid theme-rest" id="thGrid"></div>
+      <p class="emptynote" id="thNone" hidden>Nothing here matches. Try fewer filters.</p>
+    </div>
+    <div id="thDefault">
     <div class="section-head"><h2>{{ books.length }} books</h2><span class="sub">most recent read first</span></div>
     <div class="cardlist theme-feat">
       {% for book in featured %}{% include "_partials/book-card.njk" %}{% endfor %}
@@ -27,5 +45,8 @@
       {% endfor %}
     </div>
     {% endif %}
+    </div>
+    <script type="application/json" id="themePool">{{ themePool | safe }}</script>
     <p class="pagesec-intro" style="margin-top:26px"><a href="/themes">All {{ site.themeCount }} themes</a> &middot; <a href="/library">the full library</a></p>
 {% endblock %}
+{% block scripts %}<script src="{{ asset('/assets/js/theme.js') }}" defer></script>{% endblock %}

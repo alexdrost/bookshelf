@@ -144,5 +144,52 @@
   }
   const rails = () => $$('.rail[data-loop], .hm-themes');
   rails().forEach((r) => loopRail(r));
-  phone.addEventListener('change', () => { if (phone.matches) rails().forEach((r) => loopRail(r)); });
+  phone.addEventListener('change', () => { if (phone.matches) rails().forEach((r) => { loopRail(r); cueRail(r); }); });
+
+  /* ---- scroll cues on phone rails: a fade on the edge, a track line that shows where you
+     are in the loop, < > buttons that page by one screen, and a one-time nudge the first time
+     each rail comes into view so it's obvious it moves. */
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function cueRail(rail) {
+    if (!phone.matches || rail._cue) return;
+    const items = () => Array.from(rail.children).filter((c) => !c.hasAttribute('data-clone'));
+    if (items().length < 3) return;
+    const cue = document.createElement('div');
+    cue.className = 'rail-cue';
+    cue.innerHTML = '<button type="button" class="rail-btn" data-d="-1" aria-label="Scroll back"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+      + '<span class="rail-track" aria-hidden="true"><i></i></span>'
+      + '<button type="button" class="rail-btn" data-d="1" aria-label="Scroll forward"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    rail.after(cue);
+    rail._cue = cue;
+    rail.classList.add('has-cue');
+    const thumb = cue.querySelector('i');
+    const update = () => {
+      const its = items(), first = its[0], clone = rail.querySelector('[data-clone]');
+      const setW = clone && first ? Math.abs(first.offsetLeft - clone.offsetLeft) : rail.scrollWidth;
+      if (!setW) return;
+      const frac = Math.min(1, rail.clientWidth / setW);
+      const pos = (((rail.scrollLeft - (clone ? setW : 0)) % setW) + setW) % setW / setW;
+      thumb.style.width = (frac * 100) + '%';
+      thumb.style.transform = `translateX(${(pos / frac) * 100}%)`;
+    };
+    rail.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    setTimeout(update, 60);
+    cue.addEventListener('click', (e) => {
+      const b = e.target.closest('.rail-btn'); if (!b) return;
+      rail.scrollBy({ left: +b.dataset.d * rail.clientWidth * 0.8, behavior: still.matches ? 'auto' : 'smooth' });
+    });
+    if (!still.matches && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((ents) => {
+        if (!ents.some((x) => x.isIntersecting)) return;
+        io.disconnect();
+        setTimeout(() => {
+          rail.classList.add('nudge');
+          rail.scrollBy({ left: 70, behavior: 'smooth' });
+          setTimeout(() => { rail.scrollBy({ left: -70, behavior: 'smooth' }); rail.classList.remove('nudge'); }, 650);
+        }, 400);
+      }, { threshold: 0.6 });
+      io.observe(rail);
+    }
+  }
+  rails().forEach(cueRail);
 })();

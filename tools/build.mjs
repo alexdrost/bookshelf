@@ -725,6 +725,17 @@ for (const [route, tpl, file, schema, prio] of [
   emit(route, tpl, { page, copy, picks, standoutYears, currentlyReading, tbr }, { priority: prio });
 }
 
+// ---- /about-draft: the redesigned About page, built only for review (DRAFTS=1) --------
+if (process.env.DRAFTS === '1') {
+  const by = (slug) => orderedRead.find((b) => b.slug === slug) || null;
+  const page = { path: '/about-draft', noindex: true, crumb: 'About', title: 'About Alex Drost (draft)', description: 'Draft', h1Plain: 'About', person: PERSON_ABOUT };
+  emit('/about-draft', 'about-v2.njk', {
+    page, aboutConn: site.uniqueConnections.toLocaleString('en-US'),
+    aboutBooks: { darkMoney: by('dark-money'), powerWorshippers: by('the-power-worshippers'), chipWar: by('chip-war'),
+      appleInChina: by('apple-in-china'), empireOfPain: by('empire-of-pain'), badBlood: by('bad-blood') },
+  }, { indexable: false, priority: 0 });
+}
+
 // ---- /library + pagination ---------------------------------------------
 const libraryPages = Math.max(1, Math.ceil(orderedRead.length / PER_PAGE));
 for (let n = 1; n <= libraryPages; n++) {
@@ -774,8 +785,19 @@ for (const t of themeIndex) {
   page.extraJson = collectionSchema(page, t.books);
   // The 12 most recent as full cards, the rest as the compact cover grid the library
   // uses. Politics & Power alone was 130 cards — ~11,000px on desktop, ~29,000px on a phone.
+  // Rows for the search/sort/filter bar (theme.js): [title, author, href, id, hasCover,
+  // dateRead, pages, yearRead, other themes (display names)].
+  const others = new Map();
+  const themePool = t.books.map((b) => {
+    const o = (b.themes || []).filter((x) => x !== t.source).map((x) => THEME_DISPLAY.get(x) || x);
+    o.forEach((x) => others.set(x, (others.get(x) || 0) + 1));
+    return [b.shortTitle, b.author, b.href, b.id, b.hasCover ? 1 : 0, b.dateRead || '', b.pagesNum || 0, b.yearRead || '', o];
+  });
+  const coThemes = [...others].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([name, n]) => ({ name, n }));
+  const readYears = [...new Set(t.books.map((b) => b.yearRead).filter(Boolean))].sort().reverse();
   emit(route, 'theme.njk', {
     page, theme: t, books: t.books, featured: t.books.slice(0, THEME_CARDS), rest: t.books.slice(THEME_CARDS),
+    themePool: JSON.stringify(themePool).replace(/</g, '\\u003c'), coThemes, readYears,
   }, { priority: 0.7 });
 }
 

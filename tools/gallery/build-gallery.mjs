@@ -42,6 +42,7 @@ const PAGES = [
   { id: 'book-sparse', label: 'Book page · one connection', src: `book/${sparse}`, group: 'Core' },
   { id: 'up-next', label: 'Up Next', src: 'up-next.html', group: 'Core' },
   { id: 'about', label: 'About', src: 'about.html', group: 'Core' },
+  ...(exists('about-draft.html') ? [{ id: 'about-draft', label: 'About · NEW draft', src: 'about-draft.html', group: 'Core' }] : []),
   { id: 'themes', label: 'Themes hub', src: 'themes.html', group: 'Explore' },
   { id: 'theme', label: 'Theme page', src: themeFile, group: 'Explore' },
   { id: 'timeline', label: 'Timeline', src: 'timeline.html', group: 'Explore' },
