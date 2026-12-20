@@ -13,6 +13,7 @@ get delivered), this file wins. Everywhere else, that one wins.
 | Work | Read |
 | --- | --- |
 | Adding books ("add these") | `docs/project/ADD-BOOKS.md` (or `/add-books`) |
+| Writing or auditing any entry (summary, core ideas, themes, tags, connections) | `docs/project/ENTRY-STANDARD.md`; check with `node tools/audit-entries.mjs` |
 | Goodreads CSV import | `docs/project/GOODREADS-RECONCILE.md`, then append to `docs/project/RECONCILIATION-LOG.md` (or `/reconcile`) |
 | Pipeline, routes, build, palette, dark mode | `docs/project/SYSTEM-MAP.md` |
 | Worker deploy, `/all`, every error string | `docs/WORKER-DEPLOY.md` |
