@@ -736,6 +736,27 @@ if (process.env.DRAFTS === '1') {
   }, { indexable: false, priority: 0 });
 }
 
+// ---- /timeline-draft: the reimagined timeline (DRAFTS=1 only) ---------------------------
+if (process.env.DRAFTS === '1') {
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const tlYears = yearIndex.slice().reverse().map((y) => {
+    const months = MON.map((m) => ({ m, books: [] }));
+    for (const b of y.books) { const d = readDate(b.dateRead); if (d) months[d.getUTCMonth()].books.push(b); }
+    months.forEach((mo) => mo.books.sort((a, b) => (a.dateRead || '').localeCompare(b.dateRead || '')));
+    const mix = new Map();
+    for (const b of y.books) for (const t of b.themes || []) mix.set(t, (mix.get(t) || 0) + 1);
+    const total = [...mix.values()].reduce((a, n) => a + n, 0) || 1;
+    const themes = [...mix].sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ name: THEME_DISPLAY.get(t) || t, color: THEME_COLORS[t] || THEME_COLORS.Other, n, pct: +(100 * n / total).toFixed(1) }));
+    const pages = y.books.reduce((n, b) => n + (b.pagesNum || 0), 0);
+    const busiest = months.reduce((a, m) => (m.books.length > a.books.length ? m : a), months[0]);
+    return { year: y.year, n: y.books.length, pages, pagesFmt: pages.toLocaleString('en-US'), themes, months, busiest: busiest.books.length ? busiest.m : null, standouts: y.books.filter((b) => b.standout).length };
+  });
+  const maxN = Math.max(...tlYears.map((y) => y.n));
+  tlYears.forEach((y) => { y.w = +(100 * y.n / maxN).toFixed(1); });
+  const page = { path: '/timeline-draft', noindex: true, crumb: 'Timeline', title: 'Reading over time (draft)', description: 'Draft', h1Plain: 'Reading over time' };
+  emit('/timeline-draft', 'timeline-v2.njk', { page, tlYears, tlTotal: tlYears.reduce((a, y) => a + y.n, 0), streaks }, { indexable: false, priority: 0 });
+}
+
 // ---- /library + pagination ---------------------------------------------
 const libraryPages = Math.max(1, Math.ceil(orderedRead.length / PER_PAGE));
 for (let n = 1; n <= libraryPages; n++) {
@@ -950,6 +971,19 @@ for (const y of yearIndex) {
   };
   page.extraJson = articleSchema(page);
   emit('/analytics', 'analytics.njk', { page, lag, streaks, cumPages, yearFloor: YEAR_FLOOR }, { priority: 0.8 });
+}
+if (process.env.DRAFTS === '1') {
+  // Explorer rows: [title, author, href, id, hasCover, dateRead, pages, theme (display), colour, yearPub, themes (display)[]]
+  const rows = orderedRead.filter((b) => readDate(b.dateRead)).map((b) => {
+    const t0 = (b.themes || [])[0];
+    return [b.shortTitle, b.author, b.href, b.id, b.hasCover ? 1 : 0, b.dateRead, b.pagesNum || 0,
+      t0 ? THEME_DISPLAY.get(t0) || t0 : 'Other', THEME_COLORS[t0] || THEME_COLORS.Other, +b.yearPub || 0,
+      (b.themes || []).map((t) => THEME_DISPLAY.get(t) || t)];
+  });
+  const themeKey = themeIndex.map((t) => ({ name: t.name, color: THEME_COLORS[t.source] || THEME_COLORS.Other }));
+  const dpage = { path: '/analytics-draft', noindex: true, crumb: 'Analytics', title: 'Reading analytics (draft)', description: 'Draft', h1Plain: 'Reading analytics' };
+  emit('/analytics-draft', 'analytics-v2.njk', { page: dpage, lag, streaks, cumPages, yearFloor: YEAR_FLOOR,
+    axRows: JSON.stringify(rows).replace(/</g, '\\u003c'), axThemes: themeKey }, { indexable: false, priority: 0 });
 }
 
 // ---- book page helpers (Dec 2026) ----------------------------------------

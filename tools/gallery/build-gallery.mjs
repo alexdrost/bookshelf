@@ -46,6 +46,7 @@ const PAGES = [
   { id: 'themes', label: 'Themes hub', src: 'themes.html', group: 'Explore' },
   { id: 'theme', label: 'Theme page', src: themeFile, group: 'Explore' },
   { id: 'timeline', label: 'Timeline', src: 'timeline.html', group: 'Explore' },
+  ...(exists('timeline-draft.html') ? [{ id: 'timeline-draft', label: 'Timeline · NEW draft', src: 'timeline-draft.html', group: 'Explore' }] : []),
   { id: 'year', label: `Year page · ${yearFile.slice(0, 4)}`, src: yearFile, group: 'Explore' },
   { id: 'authors', label: 'Authors hub', src: 'authors.html', group: 'Explore' },
   { id: 'author', label: 'Author · with photo', src: `authors/${withPhoto}`, group: 'Explore' },
@@ -53,6 +54,7 @@ const PAGES = [
   { id: 'connections', label: 'Connections', src: 'connections.html', group: 'Explore' },
   { id: 'map', label: 'Shelf map', src: 'map.html', group: 'Explore' },
   { id: 'analytics', label: 'Analytics', src: 'analytics.html', group: 'Explore' },
+  ...(exists('analytics-draft.html') ? [{ id: 'analytics-draft', label: 'Analytics · NEW draft', src: 'analytics-draft.html', group: 'Explore' }] : []),
   { id: 'recommendations', label: 'Recommendations', src: 'recommendations.html', group: 'More' },
   { id: 'notfound', label: '404', src: '404.html', group: 'More' },
 ];

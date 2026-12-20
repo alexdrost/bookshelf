@@ -1,0 +1,111 @@
+{# Shared by analytics.njk and the analytics-v2 draft. #}
+    <div class="lensbar">
+      <span class="ll">Year</span>
+      <select id="lensYear"><option value="">All years</option></select>
+      <span class="lens-scope" id="lensScope"></span>
+      <button class="lreset" id="lensReset">Reset</button>
+    </div>
+
+    <div class="stat-grid" id="statCards"></div>
+    <div class="profile" id="profile"><h3>My reading profile</h3><div class="traits" id="traits"></div></div>
+
+    <div class="panel hide-sm" id="trend-by-month">
+      <div class="panel-head"><h3>Trend by month</h3>
+        <div class="seg-toggle" id="mtToggle"><button class="on" data-m="books">Books</button><button data-m="pages">Pages</button></div>
+      </div>
+      <p class="cap">Every month from {{ yearFloor }} on, gaps included &mdash; the real cadence, coloured by theme. <span class="hint">Hover a month for its books &mdash; click one to open that month on its year page.</span></p>
+      <div class="mt-wrap"><div class="mt-bars" id="mtBars"></div><div class="mt-axis" id="mtAxis"></div></div>
+      <div class="tlegend" id="mtLegend"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Reading calendar</h3>
+      <p class="cap" id="heatCap">Books finished over time &mdash; darker means more.</p>
+      <div class="heatgrid" id="heatGrid"></div>
+      <div class="heatscale" id="heatScale"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3>Reading rhythm by month</h3>
+        <p class="cap">Books finished by calendar month.<span id="monthBarsYr" class="lens-tag"></span></p>
+        <div class="minibars" id="monthBars"></div>
+      </div>
+      <div class="panel">
+        <h3>Which day I finish</h3>
+        <p class="cap">Day of week a book gets finished.<span id="weekHeatYr" class="lens-tag"></span></p>
+        <div class="weekbars" id="weekHeat"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3>Publication lag</h3>
+        <p class="cap">How old a book was when I read it. Median {{ lag.median }} years; {{ lag.withinTwo }} of {{ lag.total }} within two.</p>
+        <div class="minibars" id="lagBars"></div>
+      </div>
+      <div class="panel">
+        <h3>Streaks &amp; gaps</h3>
+        <p class="cap">Consecutive months with at least one book finished.</p>
+        <div class="records">
+          <div class="rec"><div class="rl">Longest streak</div><div class="rv">{{ streaks.longestStreak }} months</div><div class="rt">{{ streaks.streakFrom }} &rarr; {{ streaks.streakTo }}</div></div>
+          <div class="rec"><div class="rl">Longest drought</div><div class="rv">{{ streaks.longestGap }} months</div><div class="rt">{{ streaks.gapFrom }} &rarr; {{ streaks.gapTo }}</div></div>
+          <div class="rec"><div class="rl">Total pages</div><div class="rv">{{ site.totalPages | num }}</div><div class="rt">across {{ site.readCount }} books</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Cumulative pages</h3>
+      {# One page total site-wide (site.totalPages). This chart can only place DATED reads
+         on a timeline, so it says so and carries its own, smaller figure. #}
+      <p class="cap">Every page finished on a dated read, accumulating over time &mdash; {{ cumPages.total | num }} pages. Undated reads can&rsquo;t be placed on the line, which is why this is a little under the {{ site.totalPages | num }} total.</p>
+      <svg class="linechart" id="cumChart" viewBox="0 0 800 220" preserveAspectRatio="none"></svg>
+    </div>
+
+    <div class="panel">
+      <h3>What&rsquo;s rising &amp; falling</h3>
+      <p class="cap" id="dynCap">Each theme&rsquo;s share of my reading across the years.</p>
+      <div class="dyn" id="themeDyn"></div>
+      <p class="legend" id="diversityNote"></p>
+    </div>
+
+    <div class="panel hide-sm">
+      <h3>Compare two periods</h3>
+      <p class="cap">Pick any two years to see what changed. A year still in progress is labelled with its cut-off date, and gets a full-year-pace column so a partial year isn&rsquo;t read as a slump.</p>
+      <div class="cmp"><select id="cmpA"></select><span class="vs">vs</span><select id="cmpB"></select></div>
+      <table class="cmptable"><tbody id="cmpBody"></tbody></table>
+    </div>
+
+    <div class="panel">
+      <h3>Records &amp; superlatives</h3>
+      <p class="cap">The edges of the shelf.</p>
+      <div class="records" id="records"></div>
+    </div>
+
+    <div class="panel hide-sm">
+      <h3>Themes by length &amp; freshness</h3>
+      <p class="cap">Median page count and how new each kind of book is when I read it.</p>
+      <div class="cthead"><span>Theme</span><span>Median pages</span><span>Read within (yrs of pub)</span></div>
+      <div id="crosstab"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3>Book length distribution</h3>
+        <p class="cap">How long my books run.</p>
+        <div class="minibars" id="lenBars"></div>
+      </div>
+      <div class="panel">
+        <h3>When my books were published</h3>
+        <p class="cap">By publication decade.</p>
+        <div class="minibars" id="decadeBars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>How fresh are the books I read?</h3>
+      <p class="cap">Gap between publication and when I read it.</p>
+      <div class="freshbar" id="freshBar"></div>
+      <div class="fresh-legend" id="freshLegend"></div>
+    </div>
