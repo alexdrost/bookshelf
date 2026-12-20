@@ -3,6 +3,9 @@
    opens the same option. Nothing else on the page changes. */
 (function () {
   const OPTS = [
+    { n: 'A', id: 'tangerine', name: 'Tangerine', note: 'Current fonts and shapes; white, black buttons, faint grey band behind covers', sw: ['#ffffff', '#16161a', '#d9541e'] },
+    { n: 'B', id: 'tangerine-bold', name: 'Tangerine · Orange buttons', note: 'Same, but orange buttons and no band at all behind covers', sw: ['#ffffff', '#d9541e', '#16161a'] },
+    { n: 'C', id: 'tangerine-warm', name: 'Tangerine · Warm white', note: 'Warm off-white paper, softer orange, faint warm band', sw: ['#fcfaf6', '#16161a', '#d35a22'] },
     { n: '0', id: '', name: 'Current', note: 'Blue-led, cool cream, Archivo + Inter', sw: ['#f6f5f1', '#3a6ea5', '#2f9e6b'] },
     { n: '1', id: 'editorial', name: 'Editorial', note: 'Black ink, one vermilion accent, Newsreader throughout', sw: ['#fbfaf7', '#111111', '#c8362a'] },
     { n: '1a', id: 'editorial-oxblood', name: 'Editorial · Oxblood', note: 'Warmer paper, deep oxblood red', sw: ['#f8f5ef', '#16110f', '#8c1c24'] },
@@ -19,7 +22,7 @@
     { n: '7', id: 'midnight', name: 'Midnight Study', note: 'Dark-first navy with amber lamp light', sw: ['#0e1320', '#e8a93a', '#4fa8a2'] },
     { n: '8', id: 'sunbaked', name: 'Sunbaked', note: 'Terracotta and sage, Source Serif heads', sw: ['#f5ede1', '#b8502c', '#6f8f68'] },
   ];
-  const SHORT = 10; // the first ten are the shortlist; the rest sit behind "More".
+  const SHORT = 4; // finalists + current first; the rest sit behind "More".
   const d = document.documentElement;
   const cur = () => d.getAttribute('data-style') || '';
 
@@ -76,7 +79,7 @@
       return;
     }
     body.innerHTML = `<div class="sp-card"><div class="sp-h">Style preview<button class="sp-x" type="button" aria-label="Minimise">&minus;</button></div>
-${OPTS.map((o, i) => (i === SHORT ? `<div class="sp-sep">Earlier options</div>` : '') + `<button class="sp-o${o.id === c.id ? ' on' : ''}${i >= SHORT ? ' sp-old' : ''}" type="button" data-id="${o.id}"><span class="sp-sw">${o.sw.map(x => `<i style="background:${x}"></i>`).join('')}</span><span><span class="sp-n">${o.n}. ${o.name}</span>${o.id === c.id ? `<br><span class="sp-d">${o.note}</span>` : ''}</span></button>`).join('')}
+${OPTS.map((o, i) => (i === 0 ? `<div class="sp-sep" style="border:0;margin:0;padding-top:0">Finalists</div>` : i === SHORT ? `<div class="sp-sep">Earlier options</div>` : '') + `<button class="sp-o${o.id === c.id ? ' on' : ''}${i >= SHORT ? ' sp-old' : ''}" type="button" data-id="${o.id}"><span class="sp-sw">${o.sw.map(x => `<i style="background:${x}"></i>`).join('')}</span><span><span class="sp-n">${o.n}. ${o.name}</span>${o.id === c.id ? `<br><span class="sp-d">${o.note}</span>` : ''}</span></button>`).join('')}
 <div class="sp-f"><button type="button" data-a="dark">Light / dark</button><button type="button" data-a="next">Next &rarr;</button></div></div>`;
     body.querySelectorAll('.sp-o').forEach(b => b.onclick = () => setStyle(b.dataset.id));
     body.querySelector('.sp-x').onclick = () => { open = false; try { sessionStorage.setItem('stylepick-min', '1'); } catch (e) {} render(); };

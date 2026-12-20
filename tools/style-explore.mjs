@@ -243,6 +243,39 @@ for (const [k, v] of Object.entries(VARIANTS)) {
   const b = STYLES[v.base];
   STYLES[k] = { ...b, base: v.base, light: { ...b.light, ...v.light }, dark: { ...b.dark, ...v.dark } };
 }
+
+// Final round (20 Dec): Tangerine colours on the CURRENT type and shapes (Archivo + Inter,
+// rounded cards), with a much lighter band behind cover grids. keepType skips the serif swap.
+const CUR_FONTS = { disp: '"Archivo",system-ui,sans-serif', ui: '"Archivo",system-ui,sans-serif', body: '"Inter",system-ui,sans-serif' };
+const TANG_LIGHT = {
+  paper: '#ffffff', paper2: '#f3f2ef', card: '#ffffff', 'shelf-band': '#fafaf8',
+  ink: '#16161a', ink2: '#33343a', muted: '#666870', faint: '#a6a8ae', line: '#e7e6e2',
+  'blue-d': '#b23e0c', blue: '#d9541e', 'blue-br': '#f08250', 'blue-lt': '#f8cdb5', 'blue-tint': '#fdf2eb',
+  'green-d': '#16161a', green: '#d9541e', 'green-br': '#f08250', 'green-lt': '#e7e6e2',
+  amber: '#d9541e', 'amber-lt': '#f08250',
+  btn: '#16161a', 'btn-hover': '#b23e0c', 'tip-bg': '#16161a', 'line-g': 'rgba(217,84,30,.16)',
+  shadow: '0 1px 2px rgba(22,22,26,.04),0 8px 24px rgba(22,22,26,.06)', 'shadow-g': '0 8px 24px rgba(217,84,30,.18)',
+};
+const TANG_DARK = {
+  paper: '#121214', paper2: '#1d1d21', card: '#18181b', 'shelf-band': '#151517',
+  ink: '#f2f1ee', ink2: '#cfcec9', muted: '#9a9a9f', faint: '#69696e', line: '#2a2a2f',
+  'blue-d': '#ffb08a', blue: '#ff8a52', 'blue-br': '#e0662d', 'blue-lt': '#5a2a14', 'blue-tint': '#2a170d',
+  'green-d': '#f2f1ee', green: '#ff8a52', 'green-br': '#e0662d', 'green-lt': '#2a2a2f',
+  amber: '#ff8a52', 'amber-lt': '#ffb08a',
+  btn: '#d9541e', 'btn-hover': '#ea6630', 'tip-bg': '#26262b', 'line-g': 'rgba(255,138,82,.18)',
+  shadow: '0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35)',
+};
+Object.assign(STYLES, {
+  'tangerine': { fonts: CUR_FONTS, keepType: true, glow: ['0,0,0,0', '0,0,0,0'], light: TANG_LIGHT, dark: TANG_DARK },
+  'tangerine-bold': { fonts: CUR_FONTS, keepType: true, glow: ['0,0,0,0', '0,0,0,0'],
+    light: { ...TANG_LIGHT, 'shelf-band': '#ffffff', btn: '#d9541e', 'btn-hover': '#b23e0c' },
+    dark: { ...TANG_DARK, 'shelf-band': '#121214' } },
+  'tangerine-warm': { fonts: CUR_FONTS, keepType: true, glow: ['217,84,30,.05', '0,0,0,0'],
+    light: { ...TANG_LIGHT, paper: '#fcfaf6', paper2: '#f2eee6', card: '#ffffff', 'shelf-band': '#f7f4ee', line: '#e9e4da',
+      ink: '#1c1916', ink2: '#3a352f', muted: '#6e675e', 'blue-d': '#a8400f', blue: '#d35a22', 'blue-tint': '#fbefe6' },
+    dark: { ...TANG_DARK, paper: '#141210', paper2: '#211e1a', card: '#1a1815', 'shelf-band': '#171512', line: '#2e2a25' } },
+});
+
 const of = (base) => Object.keys(STYLES).filter(k => k === base || STYLES[k].base === base).map(k => `:root[data-style="${k}"]`);
 const each = (base, rule) => of(base).map(r => rule(r)).join('\n');
 
@@ -277,7 +310,7 @@ for (const [s, st] of Object.entries(STYLES)) {
   css += `:root[data-style="${s}"] body{background:${bodyBg(st.glow)};${st.bodySize ? `font-size:${st.bodySize};` : ''}}\n`;
   const dg = st.darkGlow || st.glow;
   css += `${darkSel(s, ' body')}{background:${bodyBg(dg)}}\n@media (prefers-color-scheme: dark){${darkMedia(s, ' body')}{background:${bodyBg(dg)}}}\n`;
-  css += `:root[data-style="${s}"] :is(${DISPLAY}){font-family:var(--f-disp);font-weight:${st.dispWeight};letter-spacing:${st.fonts.disp.includes('Grotesk') ? '-.03em' : '-.01em'}}\n`;
+  if (!st.keepType) css += `:root[data-style="${s}"] :is(${DISPLAY}){font-family:var(--f-disp);font-weight:${st.dispWeight};letter-spacing:${st.fonts.disp.includes('Grotesk') ? '-.03em' : '-.01em'}}\n`;
   if (st.darkInk) {
     css += `${darkSel(s, ` :is(${ON_ACCENT})`)}{color:${st.darkInk}}\n@media (prefers-color-scheme: dark){${darkMedia(s, ` :is(${ON_ACCENT})`)}{color:${st.darkInk}}}\n`;
   }
