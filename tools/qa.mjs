@@ -104,8 +104,8 @@ check(!pages.some((p) => p.html.includes('/#v=')), 'no SPA hash routes remain in
   const authorLinks = new Set(pages.flatMap((p) => [...p.html.matchAll(/href="(\/authors(?:\/[a-z0-9-]+)?)"/g)].map((m) => m[1])));
   const dead = [...authorLinks].filter((r) => !routes.has(r));
   check(dead.length === 0, 'every /authors link resolves to a built page', dead.slice(0, 5).join(', '));
-  const thin = pages.filter((p) => /^\/authors\/[a-z0-9-]+$/.test(p.route) && (p.html.match(/class="pickcard"/g) || []).length < 3).map((p) => p.route);
-  check(thin.length === 0, 'no author page with fewer than 3 books', thin.slice(0, 5).join(', '));
+  const thin = pages.filter((p) => /^\/authors\/[a-z0-9-]+$/.test(p.route) && (p.html.match(/class="abook"/g) || []).length < 2).map((p) => p.route);
+  check(thin.length === 0, 'no author page with fewer than 2 books', thin.slice(0, 5).join(', '));
 }
 
 // ---------------------------------------------------------------- CONTENT

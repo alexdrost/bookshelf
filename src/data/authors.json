@@ -1,0 +1,4 @@
+{
+  "_comment": "Hand-maintained author headshots, keyed by author slug (the /authors/{slug} URL). `photo` is a file in src/assets/authors/ (square-ish JPEG, ~400px). Only openly licensed images (Wikimedia Commons: public domain, CC0, CC BY, CC BY-SA) and always with `credit`, `license` and `source` filled in, because the page prints the credit. No entry, or a missing file, shows the silhouette.",
+  "authors": {}
+}

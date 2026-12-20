@@ -2,38 +2,42 @@
 {% block content %}
     <div class="page-head wide">
       <h1>The authors I keep coming back to</h1>
-      <p class="standfirst">Most writers on the shelf appear once. These {{ authorIndex.length }} have {{ authorMin }} or more books each, so they get a page of their own.</p>
+      <p class="standfirst">Most writers on the shelf appear once. These {{ authorIndex.length }} have {{ authorMin }} or more books each.</p>
     </div>
-    {# Compact cards: a small fanned stack of covers beside the name, so fourteen authors fit
-       on a phone without 600px per card. Ordered by number of books. #}
-    <div class="pagesec">
-      <div class="authgrid">
-        {% for a in authorIndex %}
-        <a class="authcard" href="{{ a.href }}" style="--accent:{{ a.color }}">
-          <span class="ac-fan" aria-hidden="true">
-            {% for b in a.fan | take(4) %}<span class="ac-cov" style="--i:{{ loop.index0 }}"><img src="/covers/{{ b.id }}.jpg" width="70" height="105" alt="" loading="lazy"></span>{% endfor %}
-          </span>
-          <span class="ac-body">
-            <span class="ac-name">{{ a.name }}</span>
-            <span class="ac-meta">{{ a.books.length }} books{% if a.firstRead %} &middot; read {% if a.firstRead == a.lastRead %}{{ a.firstRead }}{% else %}{{ a.firstRead }}&ndash;{{ a.lastRead }}{% endif %}{% endif %}</span>
-            <span class="ac-mix">{% for t in a.themes %}<i style="flex:{{ t.n }};background:{{ t.color }}"></i>{% endfor %}</span>
-            <span class="ac-themes">{% for t in a.themes | take(2) %}{{ t.name }}{% if not loop.last %} &middot; {% endif %}{% endfor %}</span>
-          </span>
-        </a>
-        {% endfor %}
+
+    {# Sort and filter run in author.js over the cards already in the HTML, so the full
+       list is crawlable and works with no JavaScript. #}
+    <div class="ah-tools" id="authorTools" hidden>
+      <div class="seg-toggle" id="authorSort" role="group" aria-label="Sort authors">
+        <button class="on" data-s="count">Most read</button><button data-s="recent">Recently read</button><button data-s="name">A&ndash;Z</button>
+      </div>
+      <div class="ah-chips" id="authorThemes" role="group" aria-label="Filter by theme">
+        <button class="chip on" data-t="">All</button>
+        {% for t in authorThemes %}<button class="chip" data-t="{{ t.slug }}" style="--dot:{{ t.color }}">{{ t.name }}</button>{% endfor %}
       </div>
     </div>
 
-    {% if authorPairs.length %}
-    <div class="section-head"><h2>Read twice</h2><span class="sub">{{ authorPairs.length }} more writers with two books each</span></div>
-    <ul class="author-pairs">
-      {% for p in authorPairs %}
-      <li>
-        <span class="ap-covs" aria-hidden="true">{% for b in p.books %}{% if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" width="34" height="51" alt="" loading="lazy">{% endif %}{% endfor %}</span>
-        <span><span class="ap-name">{{ p.name }}</span><span class="ap-books">{% for b in p.books %}<a href="{{ b.href }}">{{ b.shortTitle }}</a>{% if not loop.last %} &middot; {% endif %}{% endfor %}</span></span>
-      </li>
+    <div class="authgrid" id="authorGrid">
+      {% for a in authorIndex %}
+      <a class="authcard" href="{{ a.href }}" style="--accent:{{ a.color }}"
+         data-count="{{ a.books.length }}" data-recent="{{ a.latestRead }}" data-name="{{ a.name.split(' ') | last }} {{ a.name }}"
+         data-themes="{% for t in a.themes %}{{ t.slug }} {% endfor %}">
+        <span class="ac-top">
+          {% set av = a %}{% set avSize = 64 %}{% include "_partials/author-avatar.njk" %}
+          <span class="ac-id">
+            <span class="ac-name">{{ a.name }}</span>
+            <span class="ac-meta"><b>{{ a.books.length }}</b> books{% if a.firstRead %} &middot; read {% if a.firstRead == a.lastRead %}{{ a.firstRead }}{% else %}{{ a.firstRead }}&ndash;{{ a.lastRead }}{% endif %}{% endif %}</span>
+          </span>
+        </span>
+        <span class="ac-shelf" aria-hidden="true">
+          {% for b in a.fan | take(5) %}<span class="ac-cov"><img src="/covers/{{ b.id }}.jpg" width="56" height="84" alt="" loading="lazy"></span>{% endfor %}
+        </span>
+        <span class="ac-mix" title="{% for t in a.themes %}{{ t.name }} {{ t.n }}{% if not loop.last %}, {% endif %}{% endfor %}">{% for t in a.themes %}<i style="flex:{{ t.n }};background:{{ t.color }}"></i>{% endfor %}</span>
+        <span class="ac-themes">{% for t in a.themes | take(2) %}{{ t.name }}{% if not loop.last %} &middot; {% endif %}{% endfor %}</span>
+      </a>
       {% endfor %}
-    </ul>
-    {% endif %}
+    </div>
+    <p class="ah-empty" id="authorEmpty" hidden>No author with {{ authorMin }}+ books in that theme.</p>
     <p class="pagesec-intro" style="margin-top:26px"><a href="/library">The full library</a> sorts by author too.</p>
 {% endblock %}
+{% block scripts %}<script src="{{ asset('/assets/js/author.js') }}" defer></script>{% endblock %}

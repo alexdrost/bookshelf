@@ -1,0 +1,9 @@
+{# Author headshot, or a silhouette on the author's lead-theme colour when there is no
+   openly licensed photo. Expects `av` (an authorIndex entry) and `avSize` in px. #}
+<span class="avatar{% if not av.photo %} is-sil{% endif %}" style="--accent:{{ av.color }};--av:{{ avSize }}px">
+  {%- if av.photo -%}
+  <img src="{{ av.photo.src }}" width="{{ avSize }}" height="{{ avSize }}" alt="{{ av.name }}" loading="lazy">
+  {%- else -%}
+  <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12"/><path d="M8 60c1.5-13 11.5-21 24-21s22.5 8 24 21z"/></svg>
+  {%- endif -%}
+</span>

@@ -274,14 +274,15 @@ const preFloor = readBooks.filter((b) => b.yearRead && +b.yearRead < YEAR_FLOOR)
 const undated = readBooks.filter((b) => !b.dateRead).length;
 
 // ---------------------------------------------------------------- authors
-// Author pages exist only for writers with AUTHOR_MIN or more READ books. 290 of the ~320
-// authors on the shelf have exactly one book, and a page per one-book author is a thin
-// duplicate of the book page. At 3 the cut gives ~14 real hubs; the two-book authors are
-// listed on /authors instead of getting pages of their own.
+// Author pages exist for every writer with AUTHOR_MIN or more READ books. 290 of the ~320
+// authors on the shelf have exactly one book, and a page per one-book author would be a
+// thin duplicate of the book page. Lowered from 3 to 2 on 20 Dec 2026 (Alex): 37 pages.
 // Co-authors arrive comma-separated in one Notion field ("Bethany McLean, Peter Elkind"),
-// and Goodreads sometimes pads names with double spaces ("Michael  Wolff"), so names are
-// split and whitespace-normalised before counting. Display of `book.author` is unchanged.
-const AUTHOR_MIN = 3;
+// so names are split before counting. Display of `book.author` is unchanged.
+// Headshots: src/data/authors.json (hand-maintained, keyed by author slug) names a file in
+// src/assets/authors/ plus its credit and licence. No entry, or a missing file, means the
+// silhouette. Only openly licensed photos (Wikimedia Commons) go in, always with credit.
+const AUTHOR_MIN = 2;
 const authorName = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const authorSlug = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -290,6 +291,13 @@ const authorBooks = new Map();
 for (const b of orderedRead) for (const n of b.authorList) {
   if (!authorBooks.has(n)) authorBooks.set(n, []);
   authorBooks.get(n).push(b);
+}
+const authorsCfg = exists(path.join(SRC, 'data/authors.json')) ? readJson(path.join(SRC, 'data/authors.json')).authors || {} : {};
+function authorPhoto(slug) {
+  const e = authorsCfg[slug];
+  if (!e || !e.photo) return null;
+  if (!exists(path.join(SRC, 'assets/authors', e.photo))) { console.warn(`authors.json: ${slug} names ${e.photo}, which is not in src/assets/authors/ — using the silhouette`); return null; }
+  return { src: `/assets/authors/${e.photo}`, credit: e.credit || '', license: e.license || '', source: e.source || '' };
 }
 const authorHref = new Map();
 for (const [n, list] of authorBooks) if (list.length >= AUTHOR_MIN) authorHref.set(n, `/authors/${authorSlug(n)}`);
@@ -326,9 +334,22 @@ const authorIndex = [...authorHref].map(([name, href]) => {
     pubFrom: pubYears.length ? Math.min(...pubYears) : null, pubTo: pubYears.length ? Math.max(...pubYears) : null,
     tiles: list.filter((b) => b.hasCover).slice(0, 5),
     fan: list.filter((b) => b.hasCover).slice(0, 7),
+    photo: authorPhoto(href.split('/').pop()),
+    initials: name.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).filter((_, k, arr) => k === 0 || k === arr.length - 1).join(''),
+    latestRead: list.map((b) => b.dateRead || '').sort().pop() || '',
+    standouts: list.filter((b) => b.standout).length,
     color: themes[0] ? themes[0].color : '#8a8f98',
   };
 }).sort((a, b) => b.books.length - a.books.length || a.name.localeCompare(b.name, 'en'));
+const authorByName = new Map(authorIndex.map((a) => [a.name, a]));
+for (const a of authorIndex) for (const c of a.connected) c.author = authorByName.get(c.name) || null;
+// Per-book extras the author page cards show: theme dots and the publish-to-read gap.
+for (const b of orderedRead) {
+  b.themeDots = (b.themes || []).map((t) => themeIndex.find((x) => x.source === t)).filter(Boolean)
+    .map((t) => ({ name: t.name, slug: t.slug, color: t.color }));
+  const lag = b.yearRead && b.yearPub ? +b.yearRead - +b.yearPub : null;
+  b.readLag = lag === null || isNaN(lag) || lag < 0 ? null : lag;
+}
 // Two-book authors: listed on /authors, no page of their own.
 const authorPairs = [...authorBooks].filter(([, l]) => l.length === AUTHOR_MIN - 1)
   .map(([name, list]) => ({ name, books: list }))
@@ -341,6 +362,7 @@ const site = {
   readCount: readBooks.length,
   uniqueConnections: pairs.size,
   themeCount: themeIndex.length,
+  authorCount: authorIndex.length,
   // EVERY read book with a page count — the one page total the site quotes. The
   // cumulative chart can only plot dated reads, so it carries its own, smaller
   // figure (cumPages.total) and says so in its caption.
@@ -478,10 +500,12 @@ env.addGlobal('asset', assetUrl);
 // About, Up Next and the 404 instead.
 const NAV = [
   { label: 'Library', path: '/library' },
-  { label: 'Themes', path: '/themes' },
-  { label: 'Timeline', path: '/timeline' },
   { label: 'Up Next', path: '/up-next' },
+  // Themes and Timeline moved into Explore on 20 Dec 2026 (Alex): the bar is now the
+  // four places people go first, and Explore holds the ways of slicing the shelf.
   { label: 'Explore', explore: true, items: [
+    { label: 'Themes', path: '/themes' },
+    { label: 'Timeline', path: '/timeline' },
     { label: 'Connections', path: '/connections' },
     { label: 'Authors', path: '/authors' },
     { label: 'Shelf map', path: '/map' },
@@ -663,11 +687,12 @@ for (const t of themeIndex) {
 {
   const page = {
     path: '/authors', crumb: 'Authors', title: 'Authors — Alex Drost’s Bookshelf',
-    description: describe(`The ${authorIndex.length} writers with ${AUTHOR_MIN} or more books on the shelf, what they write about, and who they connect to — plus everyone read twice.`),
+    description: describe(`The ${authorIndex.length} writers with ${AUTHOR_MIN} or more books on the shelf: what they write about, when I read them, and who they connect to.`),
     h1Plain: 'The authors I keep coming back to',
     trail: [{ name: 'Bookshelf', path: '/' }, { name: 'Authors', path: '/authors' }],
   };
-  emit('/authors', 'authors-hub.njk', { page, authorIndex, authorPairs, authorMin: AUTHOR_MIN }, { priority: 0.7 });
+  const authorThemes = themeIndex.filter((t) => authorIndex.some((a) => a.themes.some((x) => x.slug === t.slug)));
+  emit('/authors', 'authors-hub.njk', { page, authorIndex, authorThemes, authorMin: AUTHOR_MIN }, { priority: 0.7 });
 }
 for (const a of authorIndex) {
   const span = a.firstRead && a.lastRead ? (a.firstRead === a.lastRead ? ` in ${a.firstRead}` : ` between ${a.firstRead} and ${a.lastRead}`) : '';

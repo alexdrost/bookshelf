@@ -10,7 +10,7 @@
   </span>
   <span class="pc-body">
     <span class="pc-t">{{ book.title }}</span>
-    <span class="pc-a">{% if not hideAuthor %}{{ book.author }}{% if book.yearPub %} &middot; {% endif %}{% endif %}{% if book.yearPub %}{% if hideAuthor %}Published {% endif %}{{ book.yearPub }}{% endif %}{% if book.dateRead %} &middot; read {{ book.dateRead | date }}{% endif %}</span>
+    <span class="pc-a">{{ book.author }}{% if book.yearPub %} &middot; {{ book.yearPub }}{% endif %}{% if book.dateRead %} &middot; read {{ book.dateRead | date }}{% endif %}</span>
     {%- set line = teaser if teaser else book.teaser -%}
     {%- if line %}<span class="pc-note">{{ line }}</span>{% endif -%}
   </span>

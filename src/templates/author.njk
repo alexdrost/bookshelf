@@ -1,17 +1,20 @@
 {% extends "_layout.njk" %}
 {% block content %}
-    {# Hero: the author's covers fanned like a stack pulled off the shelf, on a band tinted
-       with the author's lead theme colour. Decorative only (alt=""), the list below has the
-       real links. #}
     <div class="author-hero" style="--accent:{{ author.color }}">
-      <div class="ah-text">
-        <h1>{{ author.name }}</h1>
-        <p class="ah-stats">
-          <span><b>{{ author.books.length }}</b> books read</span>
-          {% if author.pages %}<span><b>{{ author.pages | num }}</b> pages</span>{% endif %}
-          {% if author.firstRead and author.lastRead %}<span><b>{% if author.firstRead == author.lastRead %}{{ author.firstRead }}{% else %}{{ author.firstRead }}&ndash;{{ author.lastRead }}{% endif %}</b> read</span>{% endif %}
-          {% if author.pubFrom and author.pubTo and author.pubFrom != author.pubTo %}<span><b>{{ author.pubFrom }}&ndash;{{ author.pubTo }}</b> published</span>{% endif %}
-        </p>
+      <div class="ah-who">
+        <figure class="ah-photo">
+          {% set av = author %}{% set avSize = 132 %}{% include "_partials/author-avatar.njk" %}
+          {% if author.photo and author.photo.credit %}<figcaption class="ah-credit">Photo: {% if author.photo.source %}<a href="{{ author.photo.source }}" rel="noopener noreferrer" target="_blank">{{ author.photo.credit }}</a>{% else %}{{ author.photo.credit }}{% endif %}{% if author.photo.license %}, {{ author.photo.license }}{% endif %}</figcaption>{% endif %}
+        </figure>
+        <div class="ah-text">
+          <h1>{{ author.name }}</h1>
+          <p class="ah-stats">
+            <span><b>{{ author.books.length }}</b> books read</span>
+            {% if author.pages %}<span><b>{{ author.pages | num }}</b> pages</span>{% endif %}
+            {% if author.firstRead and author.lastRead %}<span><b>{% if author.firstRead == author.lastRead %}{{ author.firstRead }}{% else %}{{ author.firstRead }}&ndash;{{ author.lastRead }}{% endif %}</b> read</span>{% endif %}
+            {% if author.pubFrom and author.pubTo %}<span><b>{% if author.pubFrom == author.pubTo %}{{ author.pubFrom }}{% else %}{{ author.pubFrom }}&ndash;{{ author.pubTo }}{% endif %}</b> published</span>{% endif %}
+          </p>
+        </div>
       </div>
       {% if author.fan.length %}
       <div class="ah-fan" style="--n:{{ author.fan.length }}" aria-hidden="true">
@@ -27,33 +30,53 @@
     </div>
     {% endif %}
 
-    <div class="section-head"><h2>The books</h2><span class="sub">most recent read first</span></div>
-    {# GUARDRAIL 5 holds: the hub card is cover, title, year and one teaser line. The
-       author's name is dropped from each card here; the page heading already says it. #}
-    {% set hideAuthor = true %}
-    <div class="cardlist author-cards">
-      {% for book in author.books %}{% include "_partials/book-card.njk" %}{% endfor %}
+    <div class="section-head ab-head"><h2>The books</h2>
+      {# Sorting and the view switch are author.js over the cards below; with no
+         JavaScript the list is simply most recent read first. #}
+      <div class="ab-tools" id="bookTools" hidden>
+        <div class="seg-toggle" id="bookSort" role="group" aria-label="Sort books">
+          <button class="on" data-s="read">Recently read</button><button data-s="pub">Published</button><button data-s="title">Title</button><button data-s="pages">Longest</button>
+        </div>
+        <div class="seg-toggle" id="bookView" role="group" aria-label="View">
+          <button class="on" data-v="cards">Cards</button><button data-v="covers">Covers</button>
+        </div>
+      </div>
     </div>
-
-    {% if author.byPub.length > 1 %}
-    <div class="section-head"><h2>In publication order</h2><span class="sub">{{ author.pubFrom }} to {{ author.pubTo }}</span></div>
-    <ol class="pub-strip">
-      {% for b in author.byPub %}
-      <li><a href="{{ b.href }}">
-        <span class="ps-cov">{% if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" width="80" height="120" alt="" loading="lazy">{% endif %}</span>
-        <span class="ps-y">{{ b.yearPub or '—' }}</span>
-        <span class="ps-t">{{ b.shortTitle }}</span>
-      </a></li>
+    {# GUARDRAIL 5 holds: cover, title, dates, themes and ONE teaser line. The full summary
+       and core ideas stay on the book page. #}
+    <div class="abooks" id="authorBooks" data-view="cards">
+      {% for b in author.books %}
+      <a class="abook" href="{{ b.href }}" style="--accent:{{ b.themeDots[0].color if b.themeDots.length else author.color }}"
+         data-read="{{ b.dateRead or '' }}" data-pub="{{ b.yearPub or '' }}" data-title="{{ b.shortTitle | lower }}" data-pages="{{ b.pagesNum or 0 }}">
+        <span class="ab-cov">
+          {%- if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" width="120" height="180" alt="{{ b.title }} by {{ b.author }}" loading="lazy">
+          {%- else %}<span class="ab-ph">{{ b.shortTitle }}</span>{% endif -%}
+          {% if b.standout %}<span class="ab-star" title="Standout read"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.06 6.6.78-4.9 4.5 1.3 6.56L12 17.9 6.1 20.9l1.3-6.56-4.9-4.5 6.6-.78z"/></svg></span>{% endif %}
+        </span>
+        <span class="ab-body">
+          <span class="ab-t">{{ b.shortTitle }}</span>
+          <span class="ab-facts">
+            {% if b.yearPub %}<span><i>Published</i>{{ b.yearPub }}</span>{% endif %}
+            {% if b.dateRead %}<span><i>Read</i>{{ b.dateRead | date }}</span>{% endif %}
+            {% if b.pagesNum %}<span><i>Pages</i>{{ b.pagesNum | num }}</span>{% endif %}
+          </span>
+          {% if b.teaser %}<span class="ab-note">{{ b.teaser }}</span>{% endif %}
+          <span class="ab-foot">
+            {% for t in b.themeDots %}<span class="ab-theme"><span class="tm-dot" style="background:{{ t.color }}"></span>{{ t.name }}</span>{% endfor %}
+            {% if b.connections.length %}<span class="ab-conn">{{ b.connections.length }} connection{% if b.connections.length != 1 %}s{% endif %}</span>{% endif %}
+          </span>
+        </span>
+      </a>
       {% endfor %}
-    </ol>
-    {% endif %}
+    </div>
 
     {% if author.connected.length %}
     <div class="section-head"><h2>Connected writers</h2><span class="sub">linked on the connection map</span></div>
     <ul class="conn-writers">
       {% for c in author.connected %}
       <li class="cw{% if c.href %} has-page{% endif %}">
-        <span class="cw-covs" aria-hidden="true">{% for b in c.books %}{% if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" width="44" height="66" alt="" loading="lazy">{% endif %}{% endfor %}</span>
+        {% if c.author %}{% set av = c.author %}{% set avSize = 52 %}{% include "_partials/author-avatar.njk" %}
+        {% else %}<span class="cw-covs" aria-hidden="true">{% for b in c.books | take(2) %}{% if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" width="44" height="66" alt="" loading="lazy">{% endif %}{% endfor %}</span>{% endif %}
         <span class="cw-body">
           {% if c.href %}<a class="cw-name" href="{{ c.href }}">{{ c.name }} &rarr;</a>{% else %}<span class="cw-name">{{ c.name }}</span>{% endif %}
           <span class="cw-via">{{ c.n }} link{% if c.n != 1 %}s{% endif %} via {% for b in c.books %}<a href="{{ b.href }}">{{ b.shortTitle }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>
@@ -63,5 +86,6 @@
     </ul>
     {% endif %}
 
-    <p class="pagesec-intro" style="margin-top:26px"><a href="/authors">All authors</a> &middot; <a href="/library">the full library</a></p>
+    <p class="pagesec-intro" style="margin-top:26px"><a href="/authors">All {{ site.authorCount }} authors</a> &middot; <a href="/library">the full library</a></p>
 {% endblock %}
+{% block scripts %}<script src="{{ asset('/assets/js/author.js') }}" defer></script>{% endblock %}
