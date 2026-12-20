@@ -276,6 +276,29 @@ Object.assign(STYLES, {
     dark: { ...TANG_DARK, paper: '#141210', paper2: '#211e1a', card: '#1a1815', 'shelf-band': '#171512', line: '#2e2a25' } },
 });
 
+
+// Round 4 (20 Dec): look locked = Tangerine A (current type/shapes, black buttons) with NO band
+// behind cover grids. Only the accent hue varies. accent = text-safe on white, bright = logo
+// and fills, soft = third logo book. The logo becomes ink + bright + soft.
+const HUES = {
+  'tan-tangerine': { accent: '#d9541e', deep: '#b23e0c', bright: '#ec6a2c', soft: '#f7b896', tint: '#fdf2eb', darkAccent: '#ff8a52', darkDeep: '#ffb08a' },
+  'tan-saffron':   { accent: '#c46a00', deep: '#9c5300', bright: '#f28c0f', soft: '#ffcf8f', tint: '#fff4e6', darkAccent: '#ffa63d', darkDeep: '#ffc47a' },
+  'tan-marigold':  { accent: '#946a00', deep: '#7a5600', bright: '#f2b705', soft: '#ffe17d', tint: '#fff8de', darkAccent: '#f5c638', darkDeep: '#ffdb73', onAccent: '#16161a' },
+  'tan-persimmon': { accent: '#cc3b22', deep: '#a82c16', bright: '#ec4b2e', soft: '#f6ab9b', tint: '#fdeeea', darkAccent: '#ff7a5e', darkDeep: '#ffa590' },
+};
+for (const [k, h] of Object.entries(HUES)) {
+  STYLES[k] = { fonts: CUR_FONTS, keepType: true, glow: ['0,0,0,0', '0,0,0,0'], logo: true, onAccentLight: h.onAccent,
+    light: { ...TANG_LIGHT, 'shelf-band': '#ffffff',
+      'blue-d': h.deep, blue: h.accent, 'blue-br': h.bright, 'blue-lt': h.soft, 'blue-tint': h.tint,
+      green: h.bright, 'green-br': h.soft, amber: h.bright, 'amber-lt': h.soft, 'btn-hover': h.deep,
+      'logo-1': '#16161a', 'logo-2': h.bright, 'logo-3': h.soft,
+      'line-g': 'rgba(0,0,0,.1)', 'shadow-g': '0 8px 24px rgba(22,22,26,.12)' },
+    dark: { ...TANG_DARK, 'shelf-band': '#121214',
+      'blue-d': h.darkDeep, blue: h.darkAccent, 'blue-br': h.bright, green: h.bright, amber: h.bright,
+      btn: '#f2f1ee', 'btn-hover': h.darkDeep, 'logo-1': '#f2f1ee', 'logo-2': h.bright, 'logo-3': h.soft },
+    darkInk: '#121214' };
+}
+
 const of = (base) => Object.keys(STYLES).filter(k => k === base || STYLES[k].base === base).map(k => `:root[data-style="${k}"]`);
 const each = (base, rule) => of(base).map(r => rule(r)).join('\n');
 
@@ -283,6 +306,7 @@ const CARDS = '.stat,.feat-card,.pickcard,.bookshelf-unit,.yir-card,.yir-hero,.s
 const DISPLAY = 'h1,h2,h3,.disp,.ft-title,.pc-t,.yir-yr,.yir-hero-n,.stat .big,.rc-year,.now-t,.sheet h2,.apop-title h2';
 const ON_ACCENT = '.chip.on,.fpill .fx,.section-head .more,.rec-submit,.lensbar .lreset:hover,.showmore:hover,.tab.recapbtn:hover,.tab.copylink:hover,.rb-dl,footer.ft .ft-li:hover,.ft-tag,.latest-cue,.tagchip:hover,.browse-all,a.browse-all,.ctabtn,.navrec';
 
+const ON_BLUE = '.chip.on,.fpill .fx,.rec-submit,.lensbar .lreset:hover,.showmore:hover,.tab.recapbtn:hover,.tab.copylink:hover,.rb-dl,footer.ft .ft-li:hover,.ft-tag,.latest-cue,.tagchip:hover';
 const decl = (o) => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(';');
 const bodyBg = (g) => `radial-gradient(140% 90% at 92% -10%, rgba(${g[0]}) 0%, transparent 52%),radial-gradient(120% 80% at -10% 0%, rgba(${g[1]}) 0%, transparent 45%),var(--paper)`;
 const darkSel = (s, rest = '') => [`:root[data-style="${s}"][data-theme="dark"]${rest}`];
@@ -311,6 +335,8 @@ for (const [s, st] of Object.entries(STYLES)) {
   const dg = st.darkGlow || st.glow;
   css += `${darkSel(s, ' body')}{background:${bodyBg(dg)}}\n@media (prefers-color-scheme: dark){${darkMedia(s, ' body')}{background:${bodyBg(dg)}}}\n`;
   if (!st.keepType) css += `:root[data-style="${s}"] :is(${DISPLAY}){font-family:var(--f-disp);font-weight:${st.dispWeight};letter-spacing:${st.fonts.disp.includes('Grotesk') ? '-.03em' : '-.01em'}}\n`;
+  if (st.logo) css += `:root[data-style="${s}"] .brand .logo rect:nth-of-type(1){fill:var(--logo-1)}:root[data-style="${s}"] .brand .logo rect:nth-of-type(2){fill:var(--logo-2)}:root[data-style="${s}"] .brand .logo rect:nth-of-type(3){fill:var(--logo-3)}\n`;
+  if (st.onAccentLight) css += `:root[data-style="${s}"] :is(${ON_BLUE}){color:${st.onAccentLight}}\n`;
   if (st.darkInk) {
     css += `${darkSel(s, ` :is(${ON_ACCENT})`)}{color:${st.darkInk}}\n@media (prefers-color-scheme: dark){${darkMedia(s, ` :is(${ON_ACCENT})`)}{color:${st.darkInk}}}\n`;
   }

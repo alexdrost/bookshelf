@@ -3,6 +3,10 @@
    opens the same option. Nothing else on the page changes. */
 (function () {
   const OPTS = [
+    { n: '1', id: 'tan-tangerine', name: 'Tangerine', note: 'Burnt orange. Locked look: current fonts, black buttons, no band behind covers', sw: ['#16161a', '#ec6a2c', '#f7b896'] },
+    { n: '2', id: 'tan-saffron', name: 'Saffron', note: 'Amber-orange, between tangerine and yellow', sw: ['#16161a', '#f28c0f', '#ffcf8f'] },
+    { n: '3', id: 'tan-marigold', name: 'Marigold', note: 'Golden yellow; links in a darker gold so they stay readable', sw: ['#16161a', '#f2b705', '#ffe17d'] },
+    { n: '4', id: 'tan-persimmon', name: 'Persimmon', note: 'Redder orange, closer to vermilion', sw: ['#16161a', '#ec4b2e', '#f6ab9b'] },
     { n: 'A', id: 'tangerine', name: 'Tangerine', note: 'Current fonts and shapes; white, black buttons, faint grey band behind covers', sw: ['#ffffff', '#16161a', '#d9541e'] },
     { n: 'B', id: 'tangerine-bold', name: 'Tangerine · Orange buttons', note: 'Same, but orange buttons and no band at all behind covers', sw: ['#ffffff', '#d9541e', '#16161a'] },
     { n: 'C', id: 'tangerine-warm', name: 'Tangerine · Warm white', note: 'Warm off-white paper, softer orange, faint warm band', sw: ['#fcfaf6', '#16161a', '#d35a22'] },
@@ -22,7 +26,7 @@
     { n: '7', id: 'midnight', name: 'Midnight Study', note: 'Dark-first navy with amber lamp light', sw: ['#0e1320', '#e8a93a', '#4fa8a2'] },
     { n: '8', id: 'sunbaked', name: 'Sunbaked', note: 'Terracotta and sage, Source Serif heads', sw: ['#f5ede1', '#b8502c', '#6f8f68'] },
   ];
-  const SHORT = 4; // finalists + current first; the rest sit behind "More".
+  const SHORT = 4; // the four colour options first; the rest sit behind "More".
   const d = document.documentElement;
   const cur = () => d.getAttribute('data-style') || '';
 
@@ -67,7 +71,8 @@
 #stylepick .sp-pill{border:1px solid rgba(0,0,0,.15);background:#fff;border-radius:999px;padding:9px 14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;gap:8px;align-items:center}
 @media(max-width:640px){#stylepick{left:10px;right:10px;bottom:10px}#stylepick .sp-card{width:auto}}
 </style><div class="sp-body"></div>`;
-  let open = true;
+  let open = true, showOld = false;
+  const cyc = () => showOld ? OPTS : OPTS.slice(0, SHORT); // Next / [ ] stay within the visible list
   try { open = sessionStorage.getItem('stylepick-min') !== '1'; } catch (e) {}
 
   function render() {
@@ -79,20 +84,33 @@
       return;
     }
     body.innerHTML = `<div class="sp-card"><div class="sp-h">Style preview<button class="sp-x" type="button" aria-label="Minimise">&minus;</button></div>
-${OPTS.map((o, i) => (i === 0 ? `<div class="sp-sep" style="border:0;margin:0;padding-top:0">Finalists</div>` : i === SHORT ? `<div class="sp-sep">Earlier options</div>` : '') + `<button class="sp-o${o.id === c.id ? ' on' : ''}${i >= SHORT ? ' sp-old' : ''}" type="button" data-id="${o.id}"><span class="sp-sw">${o.sw.map(x => `<i style="background:${x}"></i>`).join('')}</span><span><span class="sp-n">${o.n}. ${o.name}</span>${o.id === c.id ? `<br><span class="sp-d">${o.note}</span>` : ''}</span></button>`).join('')}
+${OPTS.map((o, i) => (i >= SHORT && !showOld && o.id !== c.id) ? (i === SHORT ? `<button type="button" class="sp-sep sp-more" style="display:block;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0">+ Show earlier options (${OPTS.length - SHORT})</button>` : '') : (i === 0 ? `<div class="sp-sep" style="border:0;margin:0;padding-top:0">Colour options</div>` : i === SHORT ? `<button type="button" class="sp-sep sp-more" style="display:block;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0">${showOld ? '&minus; Hide' : '+ Show'} earlier options (${OPTS.length - SHORT})</button>` : '') + (i >= SHORT && !showOld && o.id !== c.id ? '' : '') + `<button class="sp-o${o.id === c.id ? ' on' : ''}${i >= SHORT ? ' sp-old' : ''}" type="button" data-id="${o.id}"><span class="sp-sw">${o.sw.map(x => `<i style="background:${x}"></i>`).join('')}</span><span><span class="sp-n">${o.n}. ${o.name}</span>${o.id === c.id ? `<br><span class="sp-d">${o.note}</span>` : ''}</span></button>`).join('')}
 <div class="sp-f"><button type="button" data-a="dark">Light / dark</button><button type="button" data-a="next">Next &rarr;</button></div></div>`;
+    body.querySelectorAll('.sp-more').forEach(b => b.onclick = () => { showOld = !showOld; render(); });
     body.querySelectorAll('.sp-o').forEach(b => b.onclick = () => setStyle(b.dataset.id));
     body.querySelector('.sp-x').onclick = () => { open = false; try { sessionStorage.setItem('stylepick-min', '1'); } catch (e) {} render(); };
     body.querySelector('[data-a="dark"]').onclick = () => { if (typeof toggleTheme === 'function') toggleTheme(); };
-    body.querySelector('[data-a="next"]').onclick = () => { const i = OPTS.findIndex(o => o.id === cur()); setStyle(OPTS[(i + 1) % OPTS.length].id); };
+    body.querySelector('[data-a="next"]').onclick = () => { const L = cyc(), i = L.findIndex(o => o.id === cur()); setStyle(L[(i + 1) % L.length].id); };
   }
   // Keyboard: [ and ] cycle styles, unless typing in a field.
   document.addEventListener('keydown', e => {
     if (e.target.closest('input,textarea,select,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key !== '[' && e.key !== ']') return;
-    const i = OPTS.findIndex(o => o.id === cur());
-    setStyle(OPTS[(i + (e.key === ']' ? 1 : OPTS.length - 1)) % OPTS.length].id);
+    const L = cyc(), i = L.findIndex(o => o.id === cur());
+    setStyle(L[(i + (e.key === ']' ? 1 : L.length - 1)) % L.length].id);
   });
+  // Favicon follows the logo: same three books, coloured from the active style's tokens.
+  const ORIG_ICON = (document.querySelector('link[rel="icon"]') || {}).href;
+  function syncIcon() {
+    const link = document.querySelector('link[rel="icon"]'); if (!link) return;
+    const rects = document.querySelectorAll('.brand .logo rect');
+    if (!cur() || rects.length < 3) { if (ORIG_ICON) link.href = ORIG_ICON; return; }
+    const f = [...rects].map(r => getComputedStyle(r).fill);
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect x='8' y='9' width='9' height='23' rx='1.5' fill='${f[0]}'/><rect x='17.5' y='11' width='8' height='21' rx='1.5' fill='${f[1]}'/><rect x='25' y='8' width='8' height='24' rx='1.5' transform='rotate(7 29 20)' fill='${f[2]}'/></svg>`;
+    link.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+  window.addEventListener('themechange', syncIcon);
   render();
   document.body.appendChild(box);
+  syncIcon();
 })();
