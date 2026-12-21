@@ -1137,6 +1137,12 @@ let coversResized = 0;
 fs.mkdirSync(path.join(DIST, 'data'), { recursive: true });
 // id -> slug, so client-side modules can link to book pages without duplicating books.json
 fs.writeFileSync(path.join(DIST, 'data/slugs.json'), JSON.stringify(Object.fromEntries(readBooks.map((b) => [b.id, b.slug]))));
+// Draft pages for the review wall (tools/drafts-ideas.mjs). Never in a production build.
+if (process.env.DRAFTS === '1') {
+  const { default: emitIdeaDrafts } = await import('./drafts-ideas.mjs');
+  await emitIdeaDrafts({ emit, orderedRead, themeIndex, tbr, currentlyReading, THEME_COLORS, THEME_DISPLAY, tagList, readDate, coversDir, yearsPresent });
+}
+
 // _headers is read by Cloudflare Pages from the deploy root — caching and security headers.
 // share.png is NOT copied any more: the OG layer renders it from live data, to the same
 // path and the same PNG format, so links shared before this change keep resolving.

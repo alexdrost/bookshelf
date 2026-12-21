@@ -1,0 +1,50 @@
+{% extends "_layout.njk" %}
+{# DRAFT new page: Pick my next read. Three quick choices, then a reel of covers spins and
+   lands on a pick, with two runners-up. Scoring favours standouts and well-connected books,
+   with a little randomness so "Spin again" gives new answers. Only the one-line teaser shows
+   (guardrail 5); the full summary stays on the book page. #}
+{% block content %}
+<link rel="stylesheet" href="{{ asset('/styles/drafts.css') }}">
+    <section class="ix-hero pk-hero">
+      <span class="hm-k">New &middot; Pick my next read</span>
+      <h1>Not sure what to read next?</h1>
+      <p class="ix-lede">Three taps and the shelf picks one for you.</p>
+    </section>
+
+    <div class="pk-q" id="pkQ">
+      <div class="pk-step">
+        <h2><span>1</span> What are you in the mood for?</h2>
+        <div class="pk-opts" data-k="theme">
+          <button type="button" class="on" data-v="">Surprise me</button>
+          {% for t in pickThemes %}<button type="button" data-v="{{ t.name }}" style="--c:{{ t.color }}"><i></i>{{ t.name }}</button>{% endfor %}
+        </div>
+      </div>
+      <div class="pk-step">
+        <h2><span>2</span> How much time have you got?</h2>
+        <div class="pk-opts" data-k="len">
+          <button type="button" class="on" data-v="">Any length</button>
+          <button type="button" data-v="short">A quick one <small>under 250 pages</small></button>
+          <button type="button" data-v="mid">A good stretch <small>250&ndash;400</small></button>
+          <button type="button" data-v="long">Something to sink into <small>400+</small></button>
+        </div>
+      </div>
+      <div class="pk-step">
+        <h2><span>3</span> New or seasoned?</h2>
+        <div class="pk-opts" data-k="age">
+          <button type="button" class="on" data-v="">Either</button>
+          <button type="button" data-v="new">Recent <small>2020 on</small></button>
+          <button type="button" data-v="mid">Modern <small>2000&ndash;2019</small></button>
+          <button type="button" data-v="old">Older <small>before 2000</small></button>
+        </div>
+      </div>
+      <button type="button" class="pk-go" id="pkGo">Spin the shelf</button>
+    </div>
+
+    <section class="pk-out" id="pkOut" hidden>
+      <div class="pk-reel" id="pkReel" aria-hidden="true"><div class="pk-strip" id="pkStrip"></div></div>
+      <div class="pk-result" id="pkResult" aria-live="polite"></div>
+      <div class="pk-again"><button type="button" class="pk-go ghost" id="pkAgain">Spin again</button><button type="button" class="pk-reset" id="pkReset">Change my answers</button></div>
+    </section>
+    <script type="application/json" id="pickRows">{{ pickRows | safe }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('/assets/js/ideas.js') }}" defer></script>{% endblock %}

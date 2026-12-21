@@ -1,0 +1,39 @@
+{% extends "_layout.njk" %}
+{# DRAFT new page: Reading paths. Trails are found, not written: for each subject tag with 6+
+   books, the longest chain on that tag that moves forward in publication date, where every
+   book links to the next. The step labels are the same derived reasons the book pages use. #}
+{% block content %}
+<link rel="stylesheet" href="{{ asset('/styles/drafts.css') }}">
+    <section class="ix-hero">
+      <span class="hm-k">New &middot; Reading paths</span>
+      <h1>Follow a thread through the shelf</h1>
+      <p class="ix-lede">Each path runs from the oldest book to the newest, and every book on it links to the next. Read one in order and you watch the story move forward.</p>
+      <div class="pt-jump">{% for t in trails %}<a href="#p-{{ loop.index }}" style="--c:{{ t.color }}"><i></i>{{ t.name }} <span>{{ t.n }}</span></a>{% endfor %}</div>
+    </section>
+
+    {% for t in trails %}
+    <section class="pt-trail" id="p-{{ loop.index }}" style="--c:{{ t.color }}">
+      <header class="pt-head">
+        <span class="pt-no">{{ loop.index }}</span>
+        <div>
+          <h2>{{ t.name }}</h2>
+          <p>{{ t.n }} books &middot; {{ t.pages }} pages{% if t.span %} &middot; published {{ t.span }}{% endif %}</p>
+        </div>
+      </header>
+      <ol class="pt-track">
+        {% for s in t.steps %}
+        <li class="pt-step" style="--i:{{ loop.index0 }}">
+          <a class="pt-book" href="{{ s.book.href }}">
+            <span class="pt-cov">{% if s.book.hasCover %}<img src="/covers/{{ s.book.id }}.jpg" width="110" height="165" alt="" loading="lazy">{% else %}<span class="hm-ph"><b>{{ s.book.shortTitle }}</b></span>{% endif %}<em>{{ loop.index }}</em></span>
+            <span class="pt-t">{{ s.book.shortTitle }}</span>
+            <span class="pt-a">{{ s.book.author }}{% if s.book.yearPub %} &middot; {{ s.book.yearPub }}{% endif %}</span>
+            {% if s.book.teaser %}<span class="pt-tz">{{ s.book.teaser }}</span>{% endif %}
+          </a>
+          {% if s.why %}<span class="pt-why"><span>{{ s.why }}</span></span>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+{% endblock %}
+{% block scripts %}<script src="{{ asset('/assets/js/ideas.js') }}" defer></script>{% endblock %}

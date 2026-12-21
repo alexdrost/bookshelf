@@ -41,9 +41,11 @@ const PAGES = [
   { id: 'book', label: 'Book page · many connections', src: `book/${rich}`, group: 'Core' },
   { id: 'book-sparse', label: 'Book page · one connection', src: `book/${sparse}`, group: 'Core' },
   { id: 'up-next', label: 'Up Next', src: 'up-next.html', group: 'Core' },
+  ...(exists('up-next-draft.html') ? [{ id: 'up-next-draft', label: 'Up Next · OVERHAUL draft', src: 'up-next-draft.html', group: 'Core' }] : []),
   { id: 'about', label: 'About', src: 'about.html', group: 'Core' },
   ...(exists('about-draft.html') ? [{ id: 'about-draft', label: 'About · NEW draft', src: 'about-draft.html', group: 'Core' }] : []),
   { id: 'themes', label: 'Themes hub', src: 'themes.html', group: 'Explore' },
+  ...(exists('themes-draft.html') ? [{ id: 'themes-draft', label: 'Themes hub · OVERHAUL draft', src: 'themes-draft.html', group: 'Explore' }] : []),
   { id: 'theme', label: 'Theme page', src: themeFile, group: 'Explore' },
   { id: 'timeline', label: 'Timeline', src: 'timeline.html', group: 'Explore' },
   ...(exists('timeline-draft.html') ? [{ id: 'timeline-draft', label: 'Timeline · NEW draft', src: 'timeline-draft.html', group: 'Explore' }] : []),
@@ -57,6 +59,9 @@ const PAGES = [
   ...(exists('analytics-draft.html') ? [{ id: 'analytics-draft', label: 'Analytics · NEW draft', src: 'analytics-draft.html', group: 'Explore' }] : []),
   { id: 'recommendations', label: 'Recommendations', src: 'recommendations.html', group: 'More' },
   { id: 'notfound', label: '404', src: '404.html', group: 'More' },
+  // Brand-new page ideas (Dec 21), far right of the wall
+  ...[['paths-draft', 'Reading paths · NEW page'], ['shelf-draft', 'The shelf · NEW page'], ['pick-draft', 'Pick my next read · NEW page'], ['topics-draft', 'Topics · NEW page']]
+    .filter(([f]) => exists(`${f}.html`)).map(([f, label]) => ({ id: f, label, src: `${f}.html`, group: 'New' })),
 ];
 
 // Root-absolute URLs -> relative to a file one folder deep (pages/, styles/, assets/js/ all

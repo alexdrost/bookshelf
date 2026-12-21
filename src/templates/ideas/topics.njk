@@ -1,0 +1,19 @@
+{% extends "_layout.njk" %}
+{# DRAFT new page: Topics. Every tag on the shelf as a bubble, sized by how many books carry
+   it and coloured by the theme it leans to. Pick one to see its books and the topics that
+   travel with it. A finer grain than the ten themes. #}
+{% block content %}
+<link rel="stylesheet" href="{{ asset('/styles/drafts.css') }}">
+    <section class="ix-hero">
+      <span class="hm-k">New &middot; Topics</span>
+      <h1>{{ topicCount }} topics, one map</h1>
+      <p class="ix-lede">Themes are the ten big shelves. Topics are the labels on the books themselves. Bigger bubbles carry more books; the colour is the theme each topic leans to.</p>
+      <label class="sp-find"><input type="search" id="tpFind" placeholder="Find a topic" autocomplete="off" aria-label="Find a topic"></label>
+    </section>
+    <div class="tp-layout">
+      <div class="tp-map" id="tpMap" aria-label="Topic map"></div>
+      <aside class="tp-panel" id="tpPanel" aria-live="polite"><p class="tp-hint">Pick a bubble to see its books.</p></aside>
+    </div>
+    <script type="application/json" id="topicRows">{{ topicRows | safe }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('/assets/js/ideas.js') }}" defer></script>{% endblock %}

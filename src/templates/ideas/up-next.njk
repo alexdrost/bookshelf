@@ -1,0 +1,57 @@
+{% extends "_layout.njk" %}
+{# DRAFT overhaul of /up-next. The live page is a shuffled grid of 53 queued covers with no
+   way in. This one keeps the desk at the top, then makes the queue browsable (filter by
+   theme, sort by length or year, search) and gives each queued book a "pairs with" line:
+   read books that share the most topics with it. Those pairings are DERIVED from tags and
+   themes, not hand-made links, and the page says so. #}
+{% block content %}
+<link rel="stylesheet" href="{{ asset('/styles/drafts.css') }}">
+    <section class="ix-hero">
+      <span class="hm-k">Overhaul &middot; Up next</span>
+      <h1>On the desk, and in the queue</h1>
+      <p class="ix-lede">{{ nowReading.length }} open right now, {{ queue.length }} waiting &mdash; about {{ pagesQueued }} pages of runway.</p>
+    </section>
+
+    <section class="un-desk">
+      {% for r in nowReading %}{% set book = r.book %}
+      <article class="un-now">
+        <span class="un-cov">{% if book.hasCover %}<img src="/covers/{{ book.id }}.jpg" width="150" height="225" alt="{{ book.title }} by {{ book.author }}">{% else %}<span class="hm-ph"><b>{{ book.shortTitle }}</b></span>{% endif %}</span>
+        <div class="un-nb">
+          <span class="un-live"><i></i>Reading now</span>
+          <h2>{{ book.shortTitle }}</h2>
+          <p class="un-a">{{ book.author }}{% if book.pagesNum %} &middot; {{ book.pagesNum | num }} pages{% endif %}</p>
+          {% if book.teaser %}<p class="un-tz">{{ book.teaser }}</p>{% endif %}
+          {% if r.pairs.length %}<p class="un-pairs"><span>Pairs with</span>{% for p in r.pairs | take(2) %}<a href="{{ p.r.href }}">{{ p.r.shortTitle }}</a>{% endfor %}</p>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+
+    <section class="un-queue">
+      <div class="un-qhead">
+        <h2>The queue <span>{{ queue.length }}</span></h2>
+        <div class="un-tools">
+          <label class="sp-find"><input type="search" id="unFind" placeholder="Search the queue" autocomplete="off" aria-label="Search the queue"></label>
+          <select id="unSort" aria-label="Sort"><option value="">Shuffled</option><option value="short">Shortest first</option><option value="long">Longest first</option><option value="new">Newest published</option><option value="old">Oldest published</option><option value="title">Title A&ndash;Z</option></select>
+        </div>
+      </div>
+      <div class="un-chips" id="unChips"><button type="button" class="on" data-v="">All</button>{% for t in qThemes %}<button type="button" data-v="{{ t }}">{{ t }}</button>{% endfor %}</div>
+      <p class="un-note">&ldquo;Pairs with&rdquo; is worked out from shared topics on books I&rsquo;ve already read. It isn&rsquo;t a hand-picked link.</p>
+      <div class="un-grid" id="unGrid">
+        {% for q in queue %}{% set book = q.book %}
+        <article class="un-card" data-t="{{ (book.title + ' ' + book.author) | lower }}" data-th="{% for t in q.themes %}{{ t.name }}|{% endfor %}" data-p="{{ book.pagesNum or 0 }}" data-y="{{ book.yearPub or 0 }}" data-s="{{ book.shortTitle | lower }}">
+          <span class="un-cov">{% if book.hasCover %}<img src="/covers/{{ book.id }}.jpg" width="120" height="180" alt="{{ book.title }} by {{ book.author }}" loading="lazy">{% else %}<span class="hm-ph"><b>{{ book.shortTitle }}</b></span>{% endif %}</span>
+          <div class="un-cb">
+            <h3>{{ book.shortTitle }}</h3>
+            <p class="un-a">{{ book.author }}</p>
+            <p class="un-m">{% if book.yearPub %}{{ book.yearPub }}{% endif %}{% if book.pagesNum %} &middot; {{ book.pagesNum | num }} pp{% endif %}</p>
+            <p class="un-th">{% for t in q.themes | take(2) %}<span style="--c:{{ t.color }}"><i></i>{{ t.name }}</span>{% endfor %}</p>
+            {% if q.pairs.length %}<p class="un-pairs"><span>Pairs with</span>{% for p in q.pairs | take(2) %}<a href="{{ p.r.href }}" title="Shares: {{ p.tags | join(', ') }}">{{ p.r.shortTitle }}</a>{% endfor %}</p>{% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      <p class="un-empty" id="unEmpty" hidden>Nothing in the queue matches that.</p>
+    </section>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('/assets/js/ideas.js') }}" defer></script>{% endblock %}
