@@ -1,12 +1,14 @@
 /* ===================================================================== Look — Dec 2026
    Locked 20 Dec 2026: current type and shapes (Archivo + Inter, rounded cards), white page,
-   near-black ink, black primary buttons, NO band behind cover grids, one accent colour.
+   near-black ink, black primary buttons, one accent colour. 21 Dec 2026: Alex picked a light
+   stone band (shading level 1 of 5) behind cover grids AND the home/book sections; the
+   sections part is switched on by data-bands="sections" on <html> (_layout.njk).
    Loaded last, so it re-points the tokens every earlier layer uses. The accent itself lives
    in src/data/accent.json -> src/styles/accent.css (--accent-*); nothing here names a hue.
    Token slots keep their historical names: --blue-* = the accent, --green/--amber = accent
    fills. Theme colours (per-theme chips and charts) are separate and unchanged. */
 :root{
-  --paper:#ffffff; --paper2:#f3f2ef; --card:#ffffff; --shelf-band:#ffffff;
+  --paper:#ffffff; --paper2:#f3f2ef; --card:#ffffff; --shelf-band:#f9f8f7;
   --ink:#16161a; --ink2:#33343a; --muted:#666870; --faint:#a6a8ae; --line:#e7e6e2;
   --blue-d:var(--accent-deep); --blue:var(--accent); --blue-br:var(--accent-bright);
   --blue-lt:var(--accent-soft); --blue-tint:var(--accent-tint);
@@ -20,7 +22,7 @@
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --paper:#121214; --paper2:#1d1d21; --card:#18181b; --shelf-band:#121214;
+  --paper:#121214; --paper2:#1d1d21; --card:#18181b; --shelf-band:#17171a;
   --ink:#f2f1ee; --ink2:#cfcec9; --muted:#9a9a9f; --faint:#69696e; --line:#2a2a2f;
   --blue-d:var(--accent-deep); --blue:var(--accent); --blue-br:var(--accent-bright);
   --blue-lt:color-mix(in srgb,var(--accent-bright) 32%,#121214); --blue-tint:color-mix(in srgb,var(--accent-bright) 13%,#121214);
@@ -35,7 +37,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme:dark;
-    --paper:#121214; --paper2:#1d1d21; --card:#18181b; --shelf-band:#121214;
+    --paper:#121214; --paper2:#1d1d21; --card:#18181b; --shelf-band:#17171a;
     --ink:#f2f1ee; --ink2:#cfcec9; --muted:#9a9a9f; --faint:#69696e; --line:#2a2a2f;
     --blue-d:var(--accent-deep); --blue:var(--accent); --blue-br:var(--accent-bright);
     --blue-lt:color-mix(in srgb,var(--accent-bright) 32%,#121214); --blue-tint:color-mix(in srgb,var(--accent-bright) 13%,#121214);
