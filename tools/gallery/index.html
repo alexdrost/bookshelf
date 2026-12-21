@@ -84,7 +84,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DW = 1440, DH = 900, MW = 390, MH = 844;
 const CLASSIC = { label: 'Classic blue (live site)', accent: '#3a6ea5', deep: '#2c5680', bright: '#2e6fb5', soft: '#5b97d4', tint: '#e9f0f7', darkAccent: '#7fb0e6', darkDeep: '#9cc2ec', logo3: '#2f9e6b' };
-let PAGES = [], HUES = {}, state = { hue: 'persimmon', theme: 'light', W: 420, custom: null, level: 0, shade: 'warm', scope: 'grids' };
+let PAGES = [], HUES = {}, state = { hue: 'persimmon', theme: 'light', W: 420, custom: null, level: 1, shade: 'stone', scope: 'sections' };
 try { const s = JSON.parse(localStorage.getItem('bsWall') || '{}'); Object.assign(state, s); } catch (e) {}
 const save = () => { try { localStorage.setItem('bsWall', JSON.stringify(state)); } catch (e) {} };
 

@@ -58,6 +58,7 @@ const PAGES = [
   { id: 'analytics', label: 'Analytics', src: 'analytics.html', group: 'Explore' },
   ...(exists('analytics-draft.html') ? [{ id: 'analytics-draft', label: 'Analytics · NEW draft', src: 'analytics-draft.html', group: 'Explore' }] : []),
   { id: 'recommendations', label: 'Recommendations', src: 'recommendations.html', group: 'More' },
+  ...(exists('recommendations-draft.html') ? [{ id: 'recommendations-draft', label: 'Recommendations · OVERHAUL draft', src: 'recommendations-draft.html', group: 'More' }] : []),
   { id: 'notfound', label: '404', src: '404.html', group: 'More' },
   // Brand-new page ideas (Dec 21), far right of the wall
   ...[['paths-draft', 'Reading paths · NEW page'], ['shelf-draft', 'The shelf · NEW page'], ['pick-draft', 'Pick my next read · NEW page'], ['topics-draft', 'Topics · NEW page']]

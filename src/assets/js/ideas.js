@@ -261,6 +261,65 @@
     pick(topics[0].t, true);
   }
 
+  /* ---------------------------------------------------------------- Recommendations overhaul */
+  var rcList = $('#rcList');
+  if (rcList) {
+    var rcCards = $$('.rx-card', rcList), flat = $('#rcFlat'), st = { t: '', l: '', view: 'year', sort: '' };
+    rcCards.forEach(function (c) { c._home = c.parentNode; });
+    var rcKey = {
+      links: function (a, b) { return +b.dataset.l - +a.dataset.l; },
+      short: function (a, b) { return (+a.dataset.p || 1e9) - (+b.dataset.p || 1e9); },
+      title: function (a, b) { return a.dataset.s < b.dataset.s ? -1 : 1; },
+      '': function (a, b) { return a.dataset.d < b.dataset.d ? 1 : -1; }
+    };
+    var rcRun = function (anim) {
+      var shown = 0;
+      var list = rcCards.slice().sort(rcKey[st.sort]);
+      list.forEach(function (c, i) {
+        var p = +c.dataset.p;
+        var ok = (!st.t || c.dataset.th.indexOf(st.t + '|') > -1) &&
+          (!st.l || (st.l === 'short' ? p && p < 300 : st.l === 'mid' ? p >= 300 && p <= 450 : p > 450));
+        c.hidden = !ok; if (ok) shown++;
+        (st.view === 'all' ? flat : c._home).appendChild(c);
+        if (anim && ok && !calm) { c.classList.remove('rin'); void c.offsetWidth; c.style.setProperty('--d', Math.min(i * 35, 500) + 'ms'); c.classList.add('rin'); }
+      });
+      flat.hidden = st.view !== 'all';
+      $$('.rx-year', rcList).forEach(function (y) {
+        y.hidden = st.view === 'all' || !$$('.rx-card', y).some(function (c) { return !c.hidden; });
+      });
+      $('#rcEmpty').hidden = shown > 0;
+    };
+    $$('#rcChips, #rcLen').forEach(function (g) {
+      g.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        $$('button', g).forEach(function (x) { x.classList.toggle('on', x === b); });
+        st[b.dataset.k] = b.dataset.v; rcRun(true);
+      });
+    });
+    $$('#rcView button').forEach(function (b) {
+      b.addEventListener('click', function () { $$('#rcView button').forEach(function (x) { x.classList.toggle('on', x === b); }); st.view = b.dataset.v; rcRun(true); });
+    });
+    $('#rcSort').addEventListener('change', function () { st.sort = this.value; rcRun(true); });
+    var clearAll = function () {
+      st.t = ''; st.l = '';
+      $$('#rcChips button, #rcLen button').forEach(function (x) { x.classList.toggle('on', x.dataset.v === ''); });
+      rcRun(false);
+    };
+    $('#rcClear').addEventListener('click', clearAll);
+    $$('.rx-wc, .rx-hub').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var id = (a.getAttribute('href') || '').replace(/^#/, '');
+        var card = a.classList.contains('rx-wc') && document.getElementById(id);
+        if (!card) return;
+        e.preventDefault();
+        if (card.hidden) clearAll();
+        card.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+        card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+      });
+    });
+    rcRun(false);
+  }
+
   /* ---------------------------------------------------------------- Up next overhaul */
   var grid = $('#unGrid');
   if (grid) {

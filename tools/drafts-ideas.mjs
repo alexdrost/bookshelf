@@ -7,13 +7,14 @@
 //   /topics-draft      Topics: every tag as a bubble, sized by books
 //   /themes-draft      Themes hub overhaul
 //   /up-next-draft     Up Next overhaul
+//   /recommendations-draft  Recommendations overhaul
 // Nothing here writes to src/; it only reads the data build.mjs has already prepared.
 import path from 'node:path';
 import fs from 'node:fs';
 import sharp from 'sharp';
 
 export default async function emitIdeaDrafts(ctx) {
-  const { emit, orderedRead, themeIndex, tbr, currentlyReading, THEME_COLORS, THEME_DISPLAY, tagList, readDate, coversDir, yearsPresent } = ctx;
+  const { emit, orderedRead, themeIndex, tbr, currentlyReading, THEME_COLORS, THEME_DISPLAY, tagList, readDate, coversDir, yearsPresent, standoutYears, site } = ctx;
   const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
   const themeName = (t) => THEME_DISPLAY.get(t) || t;
   const themeColor = (t) => THEME_COLORS[t] || THEME_COLORS.Other;
@@ -151,6 +152,31 @@ export default async function emitIdeaDrafts(ctx) {
         standouts: t.books.filter((b) => b.standout).length };
     });
     emit('/themes-draft', 'ideas/themes.njk', { page: draftPage('/themes-draft', 'Themes', 'What the library is about'), tcards: cards }, { indexable: false, priority: 0 });
+  }
+
+  // ------------------------------------------------------------------ Recommendations overhaul
+  {
+    // Same source as the live page: the Notion Standout checkbox, nothing algorithmic.
+    // "Linked on the shelf" uses Alex's own connections, preferring other standouts.
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const years = standoutYears.filter((y) => y.year).map((y) => ({ year: y.year, books: y.books }));
+    const all = years.flatMap((y) => y.books);
+    const recs = all.map((b) => {
+      const d = readDate(b.dateRead);
+      const linked = b.connections.map((c) => c.book).filter((o) => o.href)
+        .sort((x, y) => (y.standout - x.standout) || (y.connections.length - x.connections.length)).slice(0, 2);
+      return { book: b, read: d ? `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : '', year: b.yearRead, links: b.connections.length,
+        themes: (b.themes || []).map((t) => ({ name: themeName(t), color: themeColor(t) })), linked };
+    });
+    const tCount = new Map();
+    recs.forEach((r) => r.themes.forEach((t) => tCount.set(t.name, { ...t, n: ((tCount.get(t.name) || {}).n || 0) + 1 })));
+    const recThemes = [...tCount.values()].sort((a, b) => b.n - a.n);
+    const hubs = recs.slice().sort((a, b) => b.links - a.links).slice(0, 3);
+    emit('/recommendations-draft', 'ideas/recommendations.njk', {
+      page: draftPage('/recommendations-draft', 'Recommendations', 'Books I’d actually recommend'),
+      recs, recYears: years.map((y) => ({ year: y.year, recs: recs.filter((r) => r.year === y.year) })), recThemes, hubs,
+      oneIn: Math.round(site.readCount / Math.max(all.length, 1)),
+    }, { indexable: false, priority: 0 });
   }
 
   // ------------------------------------------------------------------ Up Next overhaul

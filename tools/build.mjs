@@ -1140,7 +1140,7 @@ fs.writeFileSync(path.join(DIST, 'data/slugs.json'), JSON.stringify(Object.fromE
 // Draft pages for the review wall (tools/drafts-ideas.mjs). Never in a production build.
 if (process.env.DRAFTS === '1') {
   const { default: emitIdeaDrafts } = await import('./drafts-ideas.mjs');
-  await emitIdeaDrafts({ emit, orderedRead, themeIndex, tbr, currentlyReading, THEME_COLORS, THEME_DISPLAY, tagList, readDate, coversDir, yearsPresent });
+  await emitIdeaDrafts({ emit, orderedRead, themeIndex, tbr, currentlyReading, THEME_COLORS, THEME_DISPLAY, tagList, readDate, coversDir, yearsPresent, standoutYears, site });
 }
 
 // _headers is read by Cloudflare Pages from the deploy root — caching and security headers.
