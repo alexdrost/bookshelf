@@ -12,7 +12,7 @@ export default async function run(d, out) {
     fs.mkdirSync(path.join(out, 'today'), { recursive: true });
     fs.writeFileSync(path.join(out, 'today', j.file.replace(/\//g, '_')), await j.render());
   }
-  for (const tone of (process.env.TONES || 'solid,soft').split(',')) {
+  for (const tone of (process.env.TONES || 'stone,blue').split(',')) {
     const dir = path.join(out, tone); fs.mkdirSync(dir, { recursive: true });
     const jobs = [...sectionsNext(d, tone).filter(([n]) => !only || only.test(n)), ...books.map((b) => [`book-${b.slug}`, b.shortTitle, () => bookNext(b, tone)])];
     let i = 0;

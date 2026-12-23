@@ -2,8 +2,9 @@
 //
 // Nothing in the production build imports this. tools/og/next-run.mjs renders it with the
 // same data the real cards get. One idea for every card: words on white, and one panel of
-// colour that carries whole covers (never cropped). Panel colour = the page's theme colour,
-// or the site accent. `tone` is the one open choice: 'solid' (full colour) or 'soft' (tint).
+// background that carries whole covers (never cropped). Theme colours are never used behind
+// covers (Alex, 22 Dec 2026); they appear only as a small mark on theme cards. `tone` is the
+// open choice: 'stone' (the site's shelf shade) or 'blue' (the site accent).
 import path from 'node:path';
 import fs from 'node:fs';
 import sharp from 'sharp';
@@ -13,14 +14,14 @@ import { ACCENT, LOGO } from '../accent.mjs';
 const PAD = 60;
 const LOCK = 44;                 // lockup height
 export const curl = (s) => String(s || '').replace(/[\u2015\u2012]/g, '—').replace(/\u2011/g, '-').replace(/[\u200b-\u200f\u2028\u2029]/g, '').replace(/(\w)'(\w)/g, '$1’$2').replace(/(\w)'/g, '$1’').replace(/'/g, '‘').replace(/"([^"]*)"/g, '“$1”');
-const mix = (hex, p) => shade(hex, p);          // p% toward white
 const themeColor = (b) => THEME_COLORS[(b.themes || [])[0]] || THEME_COLORS.Other;
 
+const STONE = '#eeece7';
 /** Colours for a panel in the chosen tone. */
-function panelColours(color, tone) {
-  return tone === 'solid'
-    ? { bg: color, fg: '#ffffff', line: 'rgba(255,255,255,.55)', chip: '#ffffff' }
-    : { bg: mix(color, 86), fg: C.ink, line: color, chip: '#ffffff' };
+function panelColours(tone) {
+  return tone === 'blue'
+    ? { bg: ACCENT.accent, fg: '#ffffff', line: 'rgba(255,255,255,.6)', mark: '#ffffff', onMark: ACCENT.deep }
+    : { bg: STONE, fg: C.ink, line: ACCENT.accent, mark: ACCENT.accent, onMark: '#ffffff' };
 }
 
 const lockup = () => h('div', { style: { display: 'flex', alignItems: 'center' } },
@@ -31,14 +32,14 @@ const lockup = () => h('div', { style: { display: 'flex', alignItems: 'center' }
   h('div', { style: { display: 'flex', marginLeft: 12, fontFamily: 'Archivo', fontWeight: 800, fontSize: 30, letterSpacing: '-0.02em', color: C.ink } }, 'Alex’s Bookshelf'));
 
 /** The shared frame: words left on white, art on a full-height panel at the right. */
-function frame({ panelW, color, tone, words, art, panelBg }) {
-  const p = panelColours(color, tone);
+function frame({ panelW, tone, words, art }) {
+  const p = panelColours(tone);
   return h('div', { style: { display: 'flex', width: W, height: H, backgroundColor: '#ffffff', fontFamily: 'Inter' } },
     h('div', { style: { display: 'flex', flexDirection: 'column', width: W - panelW, height: H, paddingTop: 48, paddingBottom: 44, paddingLeft: PAD, paddingRight: 40 } },
       lockup(),
       h('div', { style: { display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center' } }, ...words),
       h('div', { style: { display: 'flex', fontFamily: 'Archivo', fontWeight: 600, fontSize: 24, color: C.muted } }, 'bookshelf.drost.us')),
-    h('div', { style: { position: 'relative', display: 'flex', width: panelW, height: H, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: panelBg || p.bg } }, art));
+    h('div', { style: { position: 'relative', display: 'flex', width: panelW, height: H, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: p.bg } }, art));
 }
 
 const txt = (s, st) => h('div', { style: { display: 'block', ...st } }, s);
@@ -82,16 +83,14 @@ async function grid(books, boxW, boxH, gap, under) {
 // ------------------------------------------------------------------ book
 export async function bookNext(b, tone) {
   const panelW = 450, colW = W - panelW - PAD - 40;
-  const color = themeColor(b);
   const { main, sub } = splitTitle(b.title);
   const n = main.length;
   const base = n <= 14 ? 88 : n <= 26 ? 76 : n <= 40 ? 64 : n <= 70 ? 52 : 44;
   const size = Math.min(fitSize(main, colW, base), sub.length > 110 ? 60 : 88);
   const subSize = sub.length > 130 ? 27 : sub.length > 80 ? 30 : 34;
   const cover = b.hasCover === false ? null : await loadCover(b.id, 366, 534);
-  const when = readLine(b.dateRead), links = (b.connections || b.conn || []).length;
-  const meta = [when, links > 1 ? `linked to ${links} other books` : ''].filter(Boolean).join(' · ');
-  return frame({ panelW, color, tone,
+  const meta = readLine(b.dateRead);
+  return frame({ panelW, tone,
     words: [
       txt(curl(main), { fontFamily: 'Archivo', fontWeight: 800, fontSize: size, lineHeight: 1.03, letterSpacing: '-0.028em', color: C.ink, lineClamp: 4 }),
       sub ? txt(curl(sub), { fontFamily: 'Archivo', fontWeight: 600, fontSize: subSize, lineHeight: 1.22, letterSpacing: '-0.01em', color: C.ink2, marginTop: 14, lineClamp: 4 }) : null,
@@ -109,8 +108,8 @@ const words = (title, sub, lead) => {
     txt(title, { fontFamily: 'Archivo', fontWeight: 800, fontSize: size, lineHeight: 1.03, letterSpacing: '-0.03em', color: C.ink, marginTop: lead ? 24 : 0 }),
     sub ? txt(sub, { fontSize: 29, lineHeight: 1.35, color: C.ink2, marginTop: 18 }) : null];
 };
-const section = async ({ title, sub, lead, color = ACCENT.bright, art, tone, panelBg }) =>
-  frame({ panelW: PW, color, tone, words: words(title, sub, lead), art: await art(panelColours(color, tone)), panelBg });
+const section = async ({ title, sub, lead, art, tone }) =>
+  frame({ panelW: PW, tone, words: words(title, sub, lead), art: await art(panelColours(tone)) });
 
 const covers = (books, gap = 22) => () => grid(books, BOX[0], BOX[1], gap);
 const abs = (x, y, w, hh, child) => h('div', { style: { position: 'absolute', left: x - w / 2, top: y - hh / 2, width: w, height: hh, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, child);
@@ -143,12 +142,13 @@ export function sectionsNext(d, tone) {
   add('themes', 'Themes', { title: 'Ten themes', sub: `${fmt(site.readCount)} books, sorted by what they’re about`, art: async () => {
     const used = new Set();
     const tiles = await Promise.all(themeIndex.map((t) => { const b = t.books.find((x) => x.hasCover && !used.has(x.id)); used.add(b.id); return [t, b]; })
-      .map(async ([t, b]) => h('div', { style: { display: 'flex', width: PW / 5, height: H / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: panelColours(THEME_COLORS[t.source], tone).bg } },
-        coverImg(b, await loadCover(b.id, 106, 159), 106, 159))));
-    return h('div', { style: { display: 'flex', flexWrap: 'wrap', width: PW, height: H } }, ...tiles);
+      .map(async ([t, b]) => h('div', { style: { display: 'flex', flexDirection: 'column', width: 122, height: 270, alignItems: 'center', justifyContent: 'center' } },
+        h('div', { style: { display: 'flex', width: 106, height: 159, alignItems: 'flex-end', justifyContent: 'center' } }, coverImg(b, await loadCover(b.id, 106, 159), 106, 159)),
+        h('div', { style: { display: 'flex', width: 106, height: 12, marginTop: 20, borderRadius: 6, backgroundColor: THEME_COLORS[t.source], border: tone === 'blue' ? '2px solid #ffffff' : 'none' } }))));
+    return h('div', { style: { display: 'flex', flexWrap: 'wrap', width: 5 * 122 } }, ...tiles);
   } });
 
-  for (const t of themeIndex) add(`theme-${t.slug}`, t.name, { title: t.name, sub: plural(t.books.length, 'book'), color: THEME_COLORS[t.source], art: covers(t.books.filter(has).slice(0, 6)) });
+  for (const t of themeIndex) add(`theme-${t.slug}`, t.name, { title: t.name, sub: plural(t.books.length, 'book'), lead: h('div', { style: { display: 'flex', width: 72, height: 12, borderRadius: 6, backgroundColor: THEME_COLORS[t.source] } }), art: covers(t.books.filter(has).slice(0, 6)) });
 
   const faces = authorIndex.filter((a) => fs.existsSync(path.join(SRC, 'assets/authors', `${a.slug}.jpg`))).slice().sort((a, b) => b.books.length - a.books.length);
   add('authors', 'Authors', { title: 'The authors I keep coming back to', sub: `${authorIndex.length} writers with two or more books here`, art: async () => {
@@ -156,7 +156,7 @@ export function sectionsNext(d, tone) {
     return h('div', { style: { display: 'flex', flexWrap: 'wrap', width: 4 * 158, justifyContent: 'center' } }, ...imgs.map((i) => h('div', { style: { display: 'flex', margin: 11 } }, i)));
   } });
   for (const a of authorIndex) {
-    out.push([`author-${a.slug}`, a.name, async () => section({ tone, title: a.name, sub: plural(a.books.length, 'book') + ' read', color: THEME_COLORS[(a.themes[0] || {}).source] || THEME_COLORS.Other,
+    out.push([`author-${a.slug}`, a.name, async () => section({ tone, title: a.name, sub: plural(a.books.length, 'book') + ' read',
       lead: await face(a.slug, a.name.split(' ').length > 2 ? 124 : 148, '1px solid #e7e6e2'), art: covers(a.books.filter(has).slice(0, 6)) })]);
   }
 
@@ -173,7 +173,7 @@ export function sectionsNext(d, tone) {
 
   add('analytics', 'Analytics', { title: 'Reading analytics', sub: `${fmt(site.readCount)} books and ${fmt(site.totalPages)} pages`, art: (p) => {
     const ys = yearIndex.filter((y) => +y.year >= 2022), max = Math.max(...ys.map((y) => y.books.length));
-    const col = tone === 'solid' ? '#ffffff' : ACCENT.bright;
+    const col = p.mark;
     return h('div', { style: { display: 'flex', alignItems: 'flex-end', height: 530 } }, ...ys.map((y, i) => h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', marginLeft: i ? 22 : 0 } },
       h('div', { style: { display: 'flex', fontFamily: 'Archivo', fontWeight: 800, fontSize: 38, color: p.fg } }, String(y.books.length)),
       h('div', { style: { display: 'flex', width: 100, height: Math.round(400 * y.books.length / max), marginTop: 8, borderRadius: 8, backgroundColor: col } }),
@@ -196,7 +196,7 @@ export function sectionsNext(d, tone) {
 
   if (drafts['/topics']) {
     const topics = JSON.parse(drafts['/topics'].topicRows);
-    add('topics', 'Topics', { title: 'Topics', sub: `${topics.length} subjects, sized by how much I’ve read`, art: () => {
+    add('topics', 'Topics', { title: 'Topics', sub: `${topics.length} subjects, sized by how much I’ve read`, art: (p) => {
       const T = topics.filter((t) => t.t.length < 26).slice(0, 13), k = 100 / Math.sqrt(T[0].n), placed = [];
       for (const t of T) {                       // greedy spiral packing, deterministic
         const r = Math.max(50, k * Math.sqrt(t.n));
@@ -206,7 +206,7 @@ export function sectionsNext(d, tone) {
           if (placed.every((o) => Math.hypot(o.x - x, o.y - y) > o.r + r + 8)) { placed.push({ ...t, x, y, r }); break; }
         }
       }
-      return layer(...placed.map((t) => abs(t.x, t.y, t.r * 2, t.r * 2, h('div', { style: { display: 'flex', width: t.r * 2, height: t.r * 2, borderRadius: t.r, alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: t.r * 0.12, backgroundColor: '#ffffff', color: tone === 'solid' ? ACCENT.deep : t.c, fontFamily: 'Archivo', fontWeight: 700, lineHeight: 1.1,
+      return layer(...placed.map((t) => abs(t.x, t.y, t.r * 2, t.r * 2, h('div', { style: { display: 'flex', width: t.r * 2, height: t.r * 2, borderRadius: t.r, alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: t.r * 0.12, backgroundColor: p.mark, color: p.onMark, fontFamily: 'Archivo', fontWeight: 700, lineHeight: 1.1,
         fontSize: Math.min(34, (t.r * 1.72) / (Math.max(...t.t.split(' ').map((w) => w.length)) * 0.6)) } }, t.t))));
     } });
   }
@@ -227,7 +227,7 @@ export function sectionsNext(d, tone) {
       for (let s = 0; s < 3; s++) {
         const sp = []; let w = 0;
         while (i < rows.length) { const pg = rows[i][5] || 280, sw = Math.round(Math.max(13, Math.min(34, pg / 17))); if (w + sw + 2 > BOX[0]) break; sp.push(h('div', { style: { display: 'flex', width: sw, height: 118 + ((i * 37) % 38), marginRight: 2, borderRadius: 2, backgroundColor: rows[i][6] } })); w += sw + 2; i++; }
-        shelves.push(h('div', { style: { display: 'flex', flexDirection: 'column', width: BOX[0], marginTop: s ? 26 : 0 } }, h('div', { style: { display: 'flex', alignItems: 'flex-end', justifyContent: 'center' } }, ...sp), h('div', { style: { display: 'flex', height: 8, width: BOX[0], borderRadius: 3, backgroundColor: tone === 'solid' ? '#ffffff' : C.ink } })));
+        shelves.push(h('div', { style: { display: 'flex', flexDirection: 'column', width: BOX[0], marginTop: s ? 26 : 0 } }, h('div', { style: { display: 'flex', alignItems: 'flex-end', justifyContent: 'center' } }, ...sp), h('div', { style: { display: 'flex', height: 8, width: BOX[0], borderRadius: 3, backgroundColor: p.fg } })));
       }
       return h('div', { style: { display: 'flex', flexDirection: 'column' } }, ...shelves);
     } });
