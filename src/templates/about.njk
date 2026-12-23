@@ -1,32 +1,81 @@
 {% extends "_layout.njk" %}
+{# /about, redesigned Dec 2026 (picked by Alex 22 Dec; copy still to be locked). The copy
+   is the old about.md cut to about a quarter, keeping Alex's own wording; nothing new is
+   claimed. Title and description still come from src/content/about.md. #}
+{% macro cov(b, w, h) %}<a class="abt-cov" href="{{ b.href }}" title="{{ b.shortTitle }}">{% if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" alt="{{ b.shortTitle }}" width="{{ w }}" height="{{ h }}" loading="lazy">{% else %}<span class="hm-ph"><b>{{ b.shortTitle }}</b></span>{% endif %}</a>{% endmacro %}
 {% block content %}
-    {# The one page that stays a narrow column: it is a person and an essay, and prose
-       reads better at ~70 characters than spread across the full width. #}
-    <div class="page-head">
-      <h1>{{ copy.h1 | safe }}</h1>
-      <p class="standfirst">{{ copy.standfirst | safe }}</p>
-    </div>
-    {# The short bio sits beside the headshot (Phase 4, Nov 2026). It is `bio:` in
-       src/pages/about.md; the long-form page continues below. #}
-    <div class="about-intro">
-      {% if copy.portrait %}
-      <figure class="portrait">
-        <img src="{{ copy.portrait }}" width="280" height="280" alt="Alex Drost" loading="eager" fetchpriority="high">
-      </figure>
-      {% endif %}
-      {% if copy.bio %}<p class="about-bio">{{ copy.bio | safe }}</p>{% endif %}
-    </div>
-    <div class="prose">
-{{ copy.html | safe }}
-    </div>
+    <section class="abt-hero">
+      <img class="abt-photo" src="/assets/img/alex-drost.jpg" width="320" height="320" alt="Alex Drost" loading="eager" fetchpriority="high">
+      <div class="abt-hero-b">
+        <span class="hm-k">About</span>
+        <h1>I&rsquo;m Alex. I read to find the rhymes.</h1>
+        <p class="abt-lede">I&rsquo;m a CPA and the VP of Finance &amp; Growth at Hall CPA, after fifteen-plus years in middle-market M&amp;A. I&rsquo;m a big believer that deal work and reading are the same habit: noticing that the thing in front of you rhymes with something you&rsquo;ve seen before. This shelf is where I keep track of the rhymes.</p>
+        <div class="abt-links">
+          <a href="https://alexdrost.com" target="_blank" rel="noopener noreferrer">alexdrost.com</a>
+          <a href="https://www.linkedin.com/in/adrost/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="https://www.goodreads.com/alex-drost" target="_blank" rel="noopener noreferrer">Goodreads</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="abt-stats" aria-label="The shelf in numbers">
+      <div><b>{{ site.readCount }}</b><span>books read and summarised</span></div>
+      <div><b>{{ aboutConn }}</b><span>links, every one made by hand</span></div>
+      <div><b>{{ site.themeCount }}</b><span>themes, mostly power, money and history</span></div>
+      <div><b>0</b><span>star ratings, ever</span></div>
+    </section>
+
+    <section class="abt-sec abt-why">
+      <div class="abt-why-b">
+        <h2>Why the links, not the list</h2>
+        <p>A reading list records the two least important facts about any pair of books: when I read them, and in what order. <em>Dark Money</em> and <em>The Power Worshippers</em> are the same story told from opposite ends. One follows the money into the institutions, the other follows the belief into the same institutions and finds the money already there. My list kept them apart. So I started keeping the connections instead.</p>
+      </div>
+      <div class="abt-pair">
+        {% if aboutBooks.darkMoney %}{{ cov(aboutBooks.darkMoney, 120, 180) }}{% endif %}
+        <span class="abt-link" aria-hidden="true"></span>
+        {% if aboutBooks.powerWorshippers %}{{ cov(aboutBooks.powerWorshippers, 120, 180) }}{% endif %}
+      </div>
+    </section>
+
+    <section class="abt-sec">
+      <h2>What a link means</h2>
+      <p class="abt-sub">Not &ldquo;these are both about finance&rdquo;. That&rsquo;s what a tag is for. A link is closer to an argument.</p>
+      <div class="abt-kinds">
+        <div class="abt-kind"><div class="abt-kind-c">{% if aboutBooks.chipWar %}{{ cov(aboutBooks.chipWar, 56, 84) }}{% endif %}<i>&rarr;</i>{% if aboutBooks.appleInChina %}{{ cov(aboutBooks.appleInChina, 56, 84) }}{% endif %}</div><h3>This is the prequel</h3><p>One explains the supply chain the other shows a company getting captured by.</p></div>
+        <div class="abt-kind"><div class="abt-kind-c">{% if aboutBooks.empireOfPain %}{{ cov(aboutBooks.empireOfPain, 56, 84) }}{% endif %}<i>=</i>{% if aboutBooks.badBlood %}{{ cov(aboutBooks.badBlood, 56, 84) }}{% endif %}</div><h3>Same mechanism</h3><p>Different industries, same failure of institutional nerve.</p></div>
+        <div class="abt-kind abt-kind-txt"><span class="abt-glyph" aria-hidden="true">&ne;</span><h3>This one refutes that one</h3><p>Both well-argued, mutually exclusive. The disagreement is the content.</p></div>
+        <div class="abt-kind abt-kind-txt"><span class="abt-glyph" aria-hidden="true">&#8634;</span><h3>What happened next</h3><p>A later book that turns out to be a report card on an earlier one.</p></div>
+      </div>
+    </section>
+
+    <section class="abt-sec">
+      <h2>House rules</h2>
+      <ul class="abt-rules">
+        <li><b>No ratings.</b> The question isn&rsquo;t how good a book was, it&rsquo;s what it changed.</li>
+        <li><b>One sentence or no link.</b> If I can&rsquo;t say why two books connect, they don&rsquo;t.</li>
+        <li><b>About six links a book.</b> More than that and everything connects to everything. Some books are still over; pruning them is unfinished work.</li>
+        <li><b>One-way is fine.</b> A later book can answer an earlier one that has nothing to say back.</li>
+      </ul>
+    </section>
+
+    <section class="abt-sec abt-start">
+      <h2>Where to start</h2>
+      <div class="abt-start-g">
+        <a class="abt-door" href="/recommendations"><b>The standout reads</b><span>The short version</span><i aria-hidden="true">&rarr;</i></a>
+        <a class="abt-door" href="/connections"><b>The connection map</b><span>The whole thing at once</span><i aria-hidden="true">&rarr;</i></a>
+        <a class="abt-door" href="/library"><b>The full library</b><span>All {{ site.readCount }}, newest first</span><i aria-hidden="true">&rarr;</i></a>
+      </div>
+    </section>
 
     <section class="pagesec">
       <div class="ctabox">
         <div class="ctabox-body">
           <h2>Get in touch</h2>
-          <p>A book worth adding, a correction, or a question about how any of this works &mdash; all welcome.</p>
+          <p>A book worth adding, a correction, or a question about how any of this works. All welcome.</p>
         </div>
         <button class="ctabtn" type="button" onclick="openRec('contact')">Send a message</button>
       </div>
     </section>
+
+    <p class="abt-cred">CPA (Michigan) &middot; BBA, Northwood University &middot; M.S.F., Walsh College &middot; Board, Association for Accounting Marketing &middot; MICPA Emerging Leader &middot; Host of the Branch Out Podcast (100+ episodes, archived)</p>
 {% endblock %}

@@ -77,12 +77,18 @@
           {% for n in web.nodes %}
           <a class="bk-node" href="{{ n.book.href }}" data-i="{{ loop.index0 }}" style="left:{{ n.lx }}%;top:{{ n.ly }}%;width:{{ web.cw }}%" aria-label="{{ n.book.shortTitle }} by {{ n.book.author }}">{% if n.book.hasCover %}<img src="/covers/{{ n.book.id }}.jpg" alt="" width="56" height="84" loading="lazy">{% else %}<span class="hm-ph"><b>{{ n.book.shortTitle }}</b></span>{% endif %}</a>
           {% endfor %}
+          {% for n in web.nodes %}{% if n.also.length %}
+          <div class="bk-also" data-for="{{ loop.index0 }}" hidden>
+            <span class="bk-also-k">Also links to</span>
+            {% for o in n.also %}<a href="{{ o.href }}">{% if o.hasCover %}<img src="/covers/{{ o.id }}.jpg" alt="" width="30" height="45" loading="lazy">{% else %}<span class="hm-ph"></span>{% endif %}<b>{{ o.shortTitle }}</b></a>{% endfor %}
+          </div>
+          {% endif %}{% endfor %}
         </div>
         <div class="bk-why" id="bkWhy" aria-live="polite">
           {% set n0 = web.nodes[0] %}
           <span class="bk-why-t"><b>{{ n0.book.shortTitle }}</b> &middot; {{ n0.book.author }}</span>
           <span class="bk-why-c">{% for w in n0.why %}<span class="why">{{ w }}</span>{% else %}<span class="why none">Linked by hand</span>{% endfor %}</span>
-          <span class="bk-why-hint">Hover or tap a cover to see why it&rsquo;s connected. Drag one to play.</span>
+          <span class="bk-why-hint">Hover or tap a cover to see why it&rsquo;s connected and what it links to next.</span>
         </div>
       </div>
       <div class="bk-conns">

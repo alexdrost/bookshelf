@@ -1,11 +1,11 @@
 {% extends "_layout.njk" %}
-{# DRAFT new page: Topics. Every tag on the shelf as a bubble, sized by how many books carry
+{# /topics, added Dec 2026 (picked by Alex 22 Dec, still being polished; noindex). Every tag on the shelf as a bubble, sized by how many books carry
    it and coloured by the theme it leans to. Pick one to see its books and the topics that
    travel with it. A finer grain than the ten themes. #}
 {% block content %}
-<link rel="stylesheet" href="{{ asset('/styles/drafts.css') }}">
+<link rel="stylesheet" href="{{ asset('/styles/explore.css') }}">
     <section class="ix-hero">
-      <span class="hm-k">New &middot; Topics</span>
+      <span class="hm-k">Topics</span>
       <h1>{{ topicCount }} topics, one map</h1>
       <p class="ix-lede">Themes are the ten big shelves. Topics are the labels on the books themselves. Bigger bubbles carry more books; the colour is the theme each topic leans to.</p>
       <label class="sp-find"><input type="search" id="tpFind" placeholder="Find a topic" autocomplete="off" aria-label="Find a topic"></label>

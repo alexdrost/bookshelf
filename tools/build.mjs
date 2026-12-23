@@ -14,6 +14,7 @@ import {
   publicationLag, streaksAndGaps, cumulativePages,
 } from './derive.mjs';
 import { storeLinks } from './store-links.mjs';
+import { emitExplorePages, themeHubData, recommendationsData } from './explore-pages.mjs';
 import { buildOgManifest, renderOgImages } from './og/og.mjs';
 import { ACCENT, LOGO, logoSvg, faviconHref, writeAccentCss } from './accent.mjs';
 
@@ -571,6 +572,10 @@ const NAV = [
     { label: 'Authors', path: '/authors' },
     { label: 'Shelf map', path: '/map' },
     { label: 'Analytics', path: '/analytics' },
+    // Added 22 Dec 2026 from the page wall (Alex: "worth adding ... polish them up").
+    { label: 'Topics', path: '/topics' },
+    { label: 'Reading paths', path: '/paths' },
+    { label: 'The shelf', path: '/shelf' },
     { label: 'Recommendations', path: '/recommendations', mobileOnly: true },
   ] },
   { label: 'About', path: '/about' },
@@ -722,39 +727,21 @@ for (const [route, tpl, file, schema, prio] of [
     person: route === '/about' ? PERSON_ABOUT : PERSON,
   };
   if (schema === 'article') page.extraJson = articleSchema(page);
-  emit(route, tpl, { page, copy, picks, standoutYears, currentlyReading, tbr }, { priority: prio });
+  // /about and /recommendations are the Dec 2026 redesigns Alex picked on 22 Dec; their
+  // meta still comes from about.md / recommendations.md, the body copy is in the template.
+  const extra = route === '/about' ? aboutData() : route === '/recommendations'
+    ? recommendationsData({ standoutYears, readDate, site, THEME_DISPLAY, THEME_COLORS }) : {};
+  emit(route, tpl, { page, copy, picks, standoutYears, currentlyReading, tbr, ...extra }, { priority: prio });
 }
 
-// ---- /about-draft: the redesigned About page, built only for review (DRAFTS=1) --------
-if (process.env.DRAFTS === '1') {
+/** The books and counts the About page names in its copy. */
+function aboutData() {
   const by = (slug) => orderedRead.find((b) => b.slug === slug) || null;
-  const page = { path: '/about-draft', noindex: true, crumb: 'About', title: 'About Alex Drost (draft)', description: 'Draft', h1Plain: 'About', person: PERSON_ABOUT };
-  emit('/about-draft', 'about-v2.njk', {
-    page, aboutConn: site.uniqueConnections.toLocaleString('en-US'),
+  return {
+    aboutConn: site.uniqueConnections.toLocaleString('en-US'),
     aboutBooks: { darkMoney: by('dark-money'), powerWorshippers: by('the-power-worshippers'), chipWar: by('chip-war'),
       appleInChina: by('apple-in-china'), empireOfPain: by('empire-of-pain'), badBlood: by('bad-blood') },
-  }, { indexable: false, priority: 0 });
-}
-
-// ---- /timeline-draft: the reimagined timeline (DRAFTS=1 only) ---------------------------
-if (process.env.DRAFTS === '1') {
-  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const tlYears = yearIndex.slice().reverse().map((y) => {
-    const months = MON.map((m) => ({ m, books: [] }));
-    for (const b of y.books) { const d = readDate(b.dateRead); if (d) months[d.getUTCMonth()].books.push(b); }
-    months.forEach((mo) => mo.books.sort((a, b) => (a.dateRead || '').localeCompare(b.dateRead || '')));
-    const mix = new Map();
-    for (const b of y.books) for (const t of b.themes || []) mix.set(t, (mix.get(t) || 0) + 1);
-    const total = [...mix.values()].reduce((a, n) => a + n, 0) || 1;
-    const themes = [...mix].sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ name: THEME_DISPLAY.get(t) || t, color: THEME_COLORS[t] || THEME_COLORS.Other, n, pct: +(100 * n / total).toFixed(1) }));
-    const pages = y.books.reduce((n, b) => n + (b.pagesNum || 0), 0);
-    const busiest = months.reduce((a, m) => (m.books.length > a.books.length ? m : a), months[0]);
-    return { year: y.year, n: y.books.length, pages, pagesFmt: pages.toLocaleString('en-US'), themes, months, busiest: busiest.books.length ? busiest.m : null, standouts: y.books.filter((b) => b.standout).length };
-  });
-  const maxN = Math.max(...tlYears.map((y) => y.n));
-  tlYears.forEach((y) => { y.w = +(100 * y.n / maxN).toFixed(1); });
-  const page = { path: '/timeline-draft', noindex: true, crumb: 'Timeline', title: 'Reading over time (draft)', description: 'Draft', h1Plain: 'Reading over time' };
-  emit('/timeline-draft', 'timeline-v2.njk', { page, tlYears, tlTotal: tlYears.reduce((a, y) => a + y.n, 0), streaks }, { indexable: false, priority: 0 });
+  };
 }
 
 // ---- /library + pagination ---------------------------------------------
@@ -790,7 +777,7 @@ for (let n = 1; n <= libraryPages; n++) {
     h1Plain: 'What the library is about',
     trail: [{ name: 'Bookshelf', path: '/' }, { name: 'Themes', path: '/themes' }],
   };
-  emit('/themes', 'themes-hub.njk', { page, themeIndex }, { priority: 0.8 });
+  emit('/themes', 'themes-hub.njk', { page, themeIndex, ...themeHubData({ themeIndex, yearsPresent }) }, { priority: 0.8 });
 }
 const THEME_CARDS = 12;
 for (const t of themeIndex) {
@@ -855,7 +842,23 @@ for (const a of authorIndex) {
     h1Plain: 'Reading over time',
     trail: [{ name: 'Bookshelf', path: '/' }, { name: 'Timeline', path: '/timeline' }],
   };
-  emit('/timeline', 'timeline.njk', { page, yearIndex, preFloor, undated, streaks, cumPages }, { priority: 0.8 });
+  // Redesign picked 22 Dec 2026: newest year first, and inside a year newest month and
+  // newest finish first, so the page reads from now backwards.
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const tlYears = yearIndex.slice().reverse().map((y) => {
+    const months = MON.map((m) => ({ m, books: [] }));
+    for (const b of y.books) { const d = readDate(b.dateRead); if (d) months[d.getUTCMonth()].books.push(b); }
+    months.forEach((mo) => mo.books.sort((a, b) => (b.dateRead || '').localeCompare(a.dateRead || '')));
+    const mix = new Map();
+    for (const b of y.books) for (const t of b.themes || []) mix.set(t, (mix.get(t) || 0) + 1);
+    const total = [...mix.values()].reduce((a, n) => a + n, 0) || 1;
+    const themes = [...mix].sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ name: THEME_DISPLAY.get(t) || t, color: THEME_COLORS[t] || THEME_COLORS.Other, n, pct: +(100 * n / total).toFixed(1) }));
+    const pages = y.books.reduce((n, b) => n + (b.pagesNum || 0), 0);
+    const busiest = months.reduce((a, m) => (m.books.length > a.books.length ? m : a), months[0]);
+    return { year: y.year, n: y.books.length, pages, pagesFmt: pages.toLocaleString('en-US'), themes, months: months.slice().reverse(),
+      busiest: busiest.books.length ? busiest.m : null, standouts: y.books.filter((b) => b.standout).length };
+  });
+  emit('/timeline', 'timeline.njk', { page, tlYears, tlTotal: tlYears.reduce((a, y) => a + y.n, 0), undated, streaks }, { priority: 0.8 });
 }
 for (const y of yearIndex) {
   const route = `/${y.year}`;
@@ -970,9 +973,6 @@ for (const y of yearIndex) {
     trail: [{ name: 'Bookshelf', path: '/' }, { name: 'Analytics', path: '/analytics' }],
   };
   page.extraJson = articleSchema(page);
-  emit('/analytics', 'analytics.njk', { page, lag, streaks, cumPages, yearFloor: YEAR_FLOOR }, { priority: 0.8 });
-}
-if (process.env.DRAFTS === '1') {
   // Explorer rows: [title, author, href, id, hasCover, dateRead, pages, theme (display), colour, yearPub, themes (display)[]]
   const rows = orderedRead.filter((b) => readDate(b.dateRead)).map((b) => {
     const t0 = (b.themes || [])[0];
@@ -981,9 +981,8 @@ if (process.env.DRAFTS === '1') {
       (b.themes || []).map((t) => THEME_DISPLAY.get(t) || t)];
   });
   const themeKey = themeIndex.map((t) => ({ name: t.name, color: THEME_COLORS[t.source] || THEME_COLORS.Other }));
-  const dpage = { path: '/analytics-draft', noindex: true, crumb: 'Analytics', title: 'Reading analytics (draft)', description: 'Draft', h1Plain: 'Reading analytics' };
-  emit('/analytics-draft', 'analytics-v2.njk', { page: dpage, lag, streaks, cumPages, yearFloor: YEAR_FLOOR,
-    axRows: JSON.stringify(rows).replace(/</g, '\\u003c'), axThemes: themeKey }, { indexable: false, priority: 0 });
+  emit('/analytics', 'analytics.njk', { page, lag, streaks, cumPages, yearFloor: YEAR_FLOOR,
+    axRows: JSON.stringify(rows).replace(/</g, '\\u003c'), axThemes: themeKey }, { priority: 0.8 });
 }
 
 // ---- book page helpers (Dec 2026) ----------------------------------------
@@ -1006,6 +1005,13 @@ function connectionWeb(b) {
     const sharedTags = tagList(c.book).filter((t) => myTags.includes(t));
     const why = [...c.shared.map((t) => `Both ${THEME_DISPLAY.get(t) || t}`), ...sharedTags.map((t) => `Both tagged ${t}`)];
     return { book: c.book, x: Math.round(x), y: Math.round(y), lx: +(100 * (x - 28) / W).toFixed(2), ly: +(100 * (y - 42) / H).toFixed(2), why };
+  });
+  // Hovering a cover shows a few of THAT book's own links: books one step further out.
+  // Ones already in this web are skipped; standouts and well-linked books come first.
+  const inWeb = new Set([b, ...nodes.map((n) => n.book)]);
+  nodes.forEach((n) => {
+    n.also = n.book.connections.map((c) => c.book).filter((o) => !inWeb.has(o) && o.href)
+      .sort((x, y) => (y.standout - x.standout) || (y.connections.length - x.connections.length)).slice(0, 3);
   });
   return { W, H, CX, CY, RX, RY, nodes, cw: +(100 * 56 / W).toFixed(2), mw: +(100 * 88 / W).toFixed(2), ml: +(100 * (CX - 44) / W).toFixed(2) };
 }
@@ -1137,11 +1143,8 @@ let coversResized = 0;
 fs.mkdirSync(path.join(DIST, 'data'), { recursive: true });
 // id -> slug, so client-side modules can link to book pages without duplicating books.json
 fs.writeFileSync(path.join(DIST, 'data/slugs.json'), JSON.stringify(Object.fromEntries(readBooks.map((b) => [b.id, b.slug]))));
-// Draft pages for the review wall (tools/drafts-ideas.mjs). Never in a production build.
-if (process.env.DRAFTS === '1') {
-  const { default: emitIdeaDrafts } = await import('./drafts-ideas.mjs');
-  await emitIdeaDrafts({ emit, orderedRead, themeIndex, tbr, currentlyReading, THEME_COLORS, THEME_DISPLAY, tagList, readDate, coversDir, yearsPresent, standoutYears, site });
-}
+// /paths, /shelf, /topics (tools/explore-pages.mjs). The parked /pick-draft builds only with DRAFTS=1.
+await emitExplorePages({ emit, orderedRead, themeIndex, THEME_COLORS, THEME_DISPLAY, tagList, readDate, coversDir });
 
 // _headers is read by Cloudflare Pages from the deploy root — caching and security headers.
 // share.png is NOT copied any more: the OG layer renders it from live data, to the same
