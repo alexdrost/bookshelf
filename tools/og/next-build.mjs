@@ -1,7 +1,8 @@
 // Review renderer for the prototype cards in next.mjs. Not part of the production build.
 //   OG_NEXT=/abs/out BOOKS=chip-war,dark-money node tools/og/next-build.mjs
 // TODAY=<regex> also writes the CURRENT cards whose file matches, for comparison.
-// BOOKS=all renders every book card; ONLY=<regex> filters the other cards; TONES=stone,blue.
+// CHECK=1 lays every card out and writes the problems it finds to check.json instead.
+// BOOKS=all renders every book card; ONLY=<regex> filters the other cards.
 // It runs a throwaway copy of build.mjs (output in /tmp/dist-next) so the prototypes get
 // exactly the data the real cards get. Afterwards: git checkout src/data/slugs.json
 import fs from 'node:fs';

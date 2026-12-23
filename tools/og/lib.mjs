@@ -84,6 +84,14 @@ const FONT_FILES = [
   // upstream the site's WOFF2 files come from, and converted the same lossless way. The
   // home card's standfirst is italic and Satori will not synthesise an oblique.
   ['inter-latin-400-italic.ttf', 'Inter', 400, 'italic'],
+  // Latin Extended letters (ğ, ł, ř …) that the Latin files leave out: without these an
+  // author like Daron Acemoğlu prints an empty box. Separate family names, so satori only
+  // reaches for them when the main face has no glyph. From @fontsource, latin-ext subset.
+  ['inter-latin-ext-400-normal.ttf', 'Inter Ext', 400],
+  ['inter-latin-ext-600-normal.ttf', 'Inter Ext', 600],
+  ['archivo-latin-ext-600-normal.ttf', 'Archivo Ext', 600],
+  ['archivo-latin-ext-700-normal.ttf', 'Archivo Ext', 700],
+  ['archivo-latin-ext-800-normal.ttf', 'Archivo Ext', 800],
 ];
 let _fonts = null;
 export function fonts() {
