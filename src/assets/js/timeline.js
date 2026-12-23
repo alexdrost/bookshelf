@@ -1,4 +1,4 @@
-/* Timeline draft behaviour (Dec 2026). Loaded on /timeline-draft only.
+/* Timeline behaviour (Dec 2026). Loaded on /timeline only.
    - Each year's covers deal in, staggered, the first time the year scrolls into view; the
      theme-mix bar grows at the same moment.
    - The year rail (desktop, left; phone, a sticky strip) highlights the year on screen.

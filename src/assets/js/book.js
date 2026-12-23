@@ -1,7 +1,9 @@
 /* Book page behaviour (Dec 2026 redesign). Loaded on /book/* only.
    - Connection web: hovering or focusing a cover (or a card in the list below) shows why
-     that book is connected in the bar under the web and highlights its line. Covers can be
-     dragged and spring home; they fly out from the middle on first view.
+     that book is connected in the bar under the web, highlights its line, and lists a few
+     of that book's own links ("Also links to") in the same bar. On a phone, the first tap
+     on a cover does this and the second opens the book.
+     Covers can be dragged and spring home. No entrance animation (Alex, 22 Dec: too much).
    - 3 or fewer connections render as a plain list (book.njk), so none of this runs there.
    - Reading strip: on a narrow screen, scroll so the current book sits in the middle. */
 (function () {
@@ -23,6 +25,22 @@
         : '<span class="why none">Linked by hand</span>';
       $$('.on', sec).forEach((x) => x.classList.remove('on'));
       $$(`[data-i="${i}"]`, sec).forEach((x) => x.classList.add('on'));
+      showAlso(i);
+    };
+    // "Also links to" sits in the bar under the web and swaps with the reason. A floating
+    // card over the web (tried 22 Dec) covered the middle book on desktop and half the
+    // covers on a phone. It stays until another cover is hovered, like the reason does.
+    let open = null;
+    const showAlso = (i) => {
+      const card = $(`.bk-also[data-for="${i}"]`, sec);
+      if (card === open) return;
+      if (open) { open.hidden = true; open.classList.remove('in'); }
+      open = card || null;
+      if (!card) return;
+      card.classList.add('inline');
+      why.appendChild(card);
+      card.hidden = false;
+      requestAnimationFrame(() => card.classList.add('in'));
     };
     $$('.bk-node, .bk-conn', sec).forEach((el) => {
       const i = +el.dataset.i;
@@ -31,9 +49,12 @@
     });
     // Touch: the first tap on a cover in the web explains the link, the second opens the book.
     $$('.bk-node', sec).forEach((el) => el.addEventListener('click', (e) => {
-      if (!window.matchMedia('(hover: none)').matches || el.classList.contains('on')) return;
+      if (!window.matchMedia('(hover: none)').matches || el.dataset.tapped) return;
       e.preventDefault();
+      $$('.bk-node', sec).forEach((x) => delete x.dataset.tapped);
+      el.dataset.tapped = '1';
       show(+el.dataset.i);
+      el.dispatchEvent(new Event('focus'));
     }));
     show(0);
     web.addEventListener('mouseenter', () => web.classList.add('hov'));
@@ -43,8 +64,7 @@
 
   /* ---- drag the covers around. Each cover (and this book in the middle) can be picked up;
      its line follows, and on release it springs back home with a little overshoot. A press
-     that moves under 5px is still a click, so covers open their book as before. Covers fly
-     out from the middle the first time the web scrolls into view. */
+     that moves under 5px is still a click, so covers open their book as before. */
   function dragWeb(web, show) {
     const svg = $('svg', web), vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,20 +133,6 @@
       it.el.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
       it.el.addEventListener('dragstart', (e) => e.preventDefault());
     });
-    // fly-out entrance
-    if (!still && 'IntersectionObserver' in window) {
-      items.forEach((it) => { it.x = cx; it.y = cy; place(it); });
-      lines();
-      web.classList.add('pre');
-      const io = new IntersectionObserver((ents) => {
-        if (!ents.some((x) => x.isIntersecting)) return;
-        io.disconnect();
-        web.classList.remove('pre');
-        items.forEach((it, i) => { it.vx = it.vy = 0; it.x = cx + (it.hx - cx) * 0.05 * (i % 3); it.y = cy; });
-        kick();
-      }, { threshold: 0.35 });
-      io.observe(web);
-    }
   }
   const strip = $('#bkStrip');
   if (strip && strip.scrollWidth > strip.clientWidth) {

@@ -306,7 +306,7 @@ html[data-bands~="sections"] :is(.hm-sec:not(.hm-phone-only),.bk-sec){
   .bk-conns-few .bk-conn-tz{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 }
 
-/* Connection web: draggable covers that spring home, hover spotlight, fly-out entrance (book.js). */
+/* Connection web: draggable covers that spring home, hover spotlight, "also links to" card on hover (book.js). */
 .bk-node,.bk-web-me{touch-action:none;cursor:grab}
 .bk-web.dragging,.bk-web.dragging *{cursor:grabbing}
 .bk-web.dragging .bk-node,.bk-web.dragging .bk-web-me{transition:none}
@@ -317,7 +317,22 @@ html[data-bands~="sections"] :is(.hm-sec:not(.hm-phone-only),.bk-sec){
 .bk-web .bk-edge.on{stroke-width:2.5}
 .bk-web .bk-node.held{z-index:6;transform:scale(1.14)}
 .bk-web .bk-node.held img{box-shadow:0 14px 28px rgba(0,0,0,.28)}
-.bk-web.pre .bk-node{opacity:0}
+.bk-also{position:absolute;z-index:8;width:210px;padding:10px 10px 6px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 12px 28px rgba(0,0,0,.16);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+.bk-also.in{opacity:1;transform:none}
+.bk-also[hidden]{display:none !important}
+.bk-also-k{display:block;font:700 .64rem "Inter",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-also a{display:flex;align-items:center;gap:9px;padding:4px;border-radius:8px;text-decoration:none;color:var(--ink)}
+.bk-also a:hover{background:var(--paper2)}
+.bk-also img,.bk-also .hm-ph{flex:none;width:26px;aspect-ratio:2/3;height:auto;object-fit:contain;border-radius:2px;display:block}
+.bk-also b{font:600 .8rem/1.25 "Inter",system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bk-also.inline{position:static;width:100%;padding:8px 0 0;margin-top:2px;border:0;border-top:1px dashed var(--line);border-radius:0;background:none;box-shadow:none;transform:none;
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.bk-also.inline .bk-also-k{width:100%;margin:0 0 2px}
+.bk-also.inline a{padding:3px 8px 3px 3px;background:var(--card)}
+.bk-also.inline b{font-size:.76rem;-webkit-line-clamp:1}
+.bk-also.inline img,.bk-also.inline .hm-ph{width:20px}
+@media(prefers-reduced-motion:reduce){.bk-also{transition:none;transform:none}}
 .bk-web-hint{display:block;text-align:center;font-size:.74rem;color:var(--muted);margin:-4px 0 8px}
 
 /* Theme page tools (theme.js). */
@@ -431,12 +446,6 @@ html[data-bands~="sections"] :is(.hm-sec:not(.hm-phone-only),.bk-sec){
 .tl-hero h1{font:800 clamp(2.2rem,5vw,3.4rem)/1.02 "Archivo",system-ui,sans-serif;letter-spacing:-.025em;margin:6px 0 12px}
 .tl-lede{font-size:1.06rem;color:var(--ink2);max-width:62ch;margin:0 0 26px}
 .tl-count{color:var(--accent);font:800 1.3em "Archivo",system-ui,sans-serif}
-.tl-spark{display:flex;align-items:flex-end;gap:10px;height:120px;max-width:620px}
-.tl-spark-bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;text-decoration:none;color:var(--muted);font-size:.74rem}
-.tl-spark-bar i{display:block;width:100%;height:var(--h);min-height:6px;border-radius:6px 6px 2px 2px;background:var(--accent-soft);transition:background .15s,height .9s cubic-bezier(.2,.8,.2,1)}
-.tl-spark-bar b{order:-1;font:700 .78rem "Archivo";color:var(--ink)}
-.tl-spark-bar:hover i{background:var(--accent)}
-.tl-anim .tl-spark-bar i{animation:tlgrow .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes tlgrow{from{height:0}}
 .tl-body{display:grid;grid-template-columns:110px 1fr;gap:36px;align-items:start}
 .tl-rail{position:sticky;top:84px;display:flex;flex-direction:column;gap:4px;border-left:2px solid var(--line);padding-left:0}
@@ -445,9 +454,15 @@ html[data-bands~="sections"] :is(.hm-sec:not(.hm-phone-only),.bk-sec){
 .tl-rail a span{font-size:.74rem}
 .tl-rail a.on,.tl-rail a:hover{color:var(--ink);border-left-color:var(--accent)}
 .tl-rail a.on b{color:var(--accent)}
-.tl-year{padding:0 0 54px;scroll-margin-top:80px}
-.tl-yhead{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap;margin-bottom:12px}
-.tl-yhead h2{font:800 clamp(2.6rem,6vw,4.2rem)/.9 "Archivo",system-ui,sans-serif;letter-spacing:-.04em;margin:0}
+.tl-year{padding:0 0 46px;scroll-margin-top:64px}
+/* Year dividers (Alex, 22 Dec: "divide the years a bit better"): every year opens with a
+   heavy rule, and its header sticks under the nav while you scroll through its months. */
+.tl-year+.tl-year{border-top:3px solid var(--ink);padding-top:6px}
+.tl-yhead{position:sticky;top:60px;z-index:4;display:flex;align-items:baseline;gap:8px 22px;flex-wrap:wrap;margin:0 0 14px;padding:12px 0 10px;
+  background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tl-yhead h2{font:800 clamp(2.4rem,5vw,3.6rem)/.9 "Archivo",system-ui,sans-serif;letter-spacing:-.04em;margin:0}
+.tl-ylink{margin-left:auto;font:700 .8rem "Inter",system-ui,sans-serif;color:var(--accent);text-decoration:none;white-space:nowrap}
+.tl-ylink:hover{text-decoration:underline}
 .tl-yhead h2 a{color:var(--ink);text-decoration:none}
 .tl-yhead h2 a:hover{color:var(--accent)}
 .tl-ystats{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
@@ -480,9 +495,10 @@ html[data-bands~="sections"] :is(.hm-sec:not(.hm-phone-only),.bk-sec){
   .tl-rail::-webkit-scrollbar{display:none}
   .tl-rail a{flex:none;border-left:0;border-bottom:2px solid transparent;margin:0;padding:6px 10px;gap:6px}
   .tl-rail a.on,.tl-rail a:hover{border-left:0;border-bottom-color:var(--accent)}
+  /* the sticky year strip already says which year you are in */
+  .tl-yhead{position:static;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 @media (max-width:640px){
-  .tl-spark{height:90px;gap:6px}
   .tl-month{grid-template-columns:1fr;gap:6px}
   .tl-mlab{flex-direction:row;gap:8px;align-items:baseline;padding:0}
   .tl-covers{gap:8px}
@@ -541,3 +557,46 @@ html[data-bands~="sections"] :is(.hm-sec:not(.hm-phone-only),.bk-sec){
 
 /* Floating tips must honour [hidden] (their display:flex otherwise wins). */
 .ax-tip[hidden],.tl-tip[hidden]{display:none}
+
+/* ---- /up-next: the books open right now stand out from the queue (Alex, 22 Dec) ---- */
+html .nowcard{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--accent) 30%,var(--line));
+  box-shadow:0 2px 4px rgba(0,0,0,.05),0 18px 40px color-mix(in srgb,var(--accent) 14%,rgba(0,0,0,.08));transition:transform .2s ease,box-shadow .2s ease}
+html .nowcard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent)}
+html .nowcard:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.06),0 24px 50px color-mix(in srgb,var(--accent) 20%,rgba(0,0,0,.1))}
+html .nowcard .now-cov img{transition:transform .25s ease}
+html .nowcard:hover .now-cov img{transform:rotate(-1.5deg) scale(1.03)}
+.now-k{display:inline-flex;align-items:center;gap:7px;margin:0 0 8px;font:800 .68rem "Archivo",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.now-k i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent);animation:nowpulse 2.2s ease-out infinite}
+@keyframes nowpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
+@media (prefers-reduced-motion:reduce){.now-k i{animation:none}html .nowcard,html .nowcard .now-cov img{transition:none}}
+
+/* ===== Follow-along prompts (_partials/follow.njk, assets/js/follow.js) ===== */
+.follow-card{position:fixed;right:20px;bottom:20px;z-index:55;width:min(350px,calc(100vw - 40px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px 20px 14px;box-shadow:0 1px 2px rgba(22,22,26,.06),0 18px 48px rgba(22,22,26,.18);opacity:0;transform:translateY(18px);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.follow-card.in{opacity:1;transform:none}
+.follow-card[hidden]{display:none}
+.follow-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:none;color:var(--muted);font-size:1.5rem;line-height:1;border-radius:50%;cursor:pointer}
+.follow-x:hover{background:var(--paper2);color:var(--ink)}
+.follow-h{font-family:"Archivo";font-weight:800;font-size:1.2rem;line-height:1.15;color:var(--ink);margin:0 36px 6px 0}
+.follow-sub{color:var(--ink2);font-size:.9rem;line-height:1.45;margin:0 0 14px}
+.follow-form{display:flex;flex-wrap:wrap;gap:8px}
+.follow-form input[type=email]{flex:1 1 170px;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:0 12px;outline:none}
+.follow-form input[type=email]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--blue-tint)}
+.follow-form button{min-height:44px;font-family:"Archivo";font-weight:700;font-size:.92rem;color:var(--on-btn);background:var(--btn);border:0;border-radius:10px;padding:0 18px;cursor:pointer}
+.follow-form button:hover{background:var(--btn-hover)}
+.follow-form button:disabled{opacity:.6;cursor:default}
+.follow-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.follow-status{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.follow-status:empty{display:none}
+.follow-status.err{color:#c0492f}
+.follow-status.ok{color:var(--accent-deep);font-weight:600;font-size:.95rem}
+.follow-fine{margin:10px 0 0;font-size:.8rem;color:var(--muted)}
+.follow-fine button{border:0;background:none;padding:6px 0;font:inherit;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.follow-fine button:hover{color:var(--ink)}
+.follow-sheet{max-width:460px;padding:34px 32px 24px;text-align:center}
+.follow-sheet .follow-h{font-size:1.5rem;margin:0 32px 8px}
+.follow-sheet .follow-form{justify-content:center}
+@media(max-width:560px){
+  .follow-card{left:10px;right:10px;bottom:10px;width:auto;padding:18px 16px 10px}
+  .follow-sheet{padding:30px 20px 20px}
+}
+@media(prefers-reduced-motion:reduce){.follow-card{transform:none;transition:opacity .2s}}

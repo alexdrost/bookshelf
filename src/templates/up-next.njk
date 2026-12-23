@@ -20,6 +20,7 @@
           <div class="nowcard">
             <div class="now-cov">{% if book.hasCover %}<img src="/covers/{{ book.id }}.jpg" width="200" height="300" alt="{{ book.title }} by {{ book.author }}" loading="eager">{% else %}<span class="now-ph">{{ book.shortTitle }}</span>{% endif %}</div>
             <div class="now-body">
+              <span class="now-k"><i aria-hidden="true"></i>Reading now</span>
               <h3 class="now-t">{{ book.shortTitle }}</h3>
               <div class="now-a">{{ book.author }}</div>
               {% if book.themes.length %}<div class="now-themes">{% for t in book.themes | take(2) %}<span>{{ t | themeName }}</span>{% endfor %}</div>{% endif %}

@@ -192,6 +192,8 @@
 .tv-card{position:relative;display:grid;grid-template-columns:200px 1fr;gap:20px;padding:20px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;overflow:hidden}
 .tv-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
 .tv-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.1)}
+.tv-card{scroll-margin-top:84px}
+.tv-card:target{box-shadow:0 0 0 3px var(--c),var(--shadow)}
 .tv-link{position:absolute;inset:0;z-index:1}
 .tv-facts a{position:relative;z-index:2}
 .tv-covers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;align-content:start}
@@ -207,6 +209,10 @@
 .tv-spark span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
 .tv-spark i{display:block;width:100%;max-width:26px;border-radius:3px 3px 0 0;background:var(--c);opacity:.85}
 .tv-spark em{font:500 .62rem "Inter",system-ui,sans-serif;font-style:normal;color:var(--muted)}
+/* A year with no books in a theme (Alex, 22 Dec: "what to do where they go to zero"): a
+   hollow tick on the baseline, so the year axis stays shared and a gap reads as a gap. */
+.tv-spark span.zero i{height:5px !important;background:none;border:1.5px solid var(--c);border-radius:3px;opacity:.45}
+.tv-spark span.zero em{opacity:.6}
 .tv-facts{margin:0;display:flex;flex-direction:column;gap:5px;font-size:.8rem}
 .tv-facts div{display:flex;gap:8px}
 .tv-facts dt{color:var(--muted);flex:none;width:118px}

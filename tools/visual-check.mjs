@@ -33,19 +33,20 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-// One representative route per template.
-const firstBook = fs.readdirSync(path.join(DIST, 'book'))[0];
-const firstTheme = fs.readdirSync(path.join(DIST, 'themes')).find((d) => fs.statSync(path.join(DIST, 'themes', d)).isDirectory());
+// One representative route per template. Since Dec 2026 the build emits flat x.html files
+// (served at the slashless /x, like Cloudflare Pages), not x/index.html directories, so the
+// routes here have no trailing slash and the samples are read from the .html file names.
+const firstHtml = (dir) => fs.readdirSync(path.join(DIST, dir)).filter((f) => f.endsWith('.html')).sort()[0].replace(/\.html$/, '');
+const firstBook = firstHtml('book');
+const firstTheme = firstHtml('themes');
 const ROUTES = [
-  ['/', 'home'], ['/library/', 'library'], ['/library/2/', 'library-2'],
-  ['/themes/', 'themes-hub'], [`/themes/${firstTheme}/`, 'theme'],
-  ['/timeline/', 'timeline'], ['/2025/', 'year'],
-  ['/connections/', 'connections'], ['/analytics/', 'analytics'],
-  [`/book/${firstBook}/`, 'book'],
-  // /reading and /picks were renamed to /up-next and /recommendations in SESSION 3.
-  // This list still asked for the old routes, so two of every run's "console error"
-  // lines were the harness requesting pages that have not existed since.
-  ['/about/', 'about'], ['/recommendations/', 'recommendations'], ['/up-next/', 'up-next'], ['/404.html', '404'],
+  ['/', 'home'], ['/library', 'library'], ['/library/2', 'library-2'],
+  ['/themes', 'themes-hub'], [`/themes/${firstTheme}`, 'theme'],
+  ['/timeline', 'timeline'], ['/2025', 'year'],
+  ['/connections', 'connections'], ['/analytics', 'analytics'],
+  [`/book/${firstBook}`, 'book'],
+  ['/authors', 'authors'], ['/map', 'map'], ['/topics', 'topics'], ['/paths', 'paths'], ['/shelf', 'shelf'],
+  ['/about', 'about'], ['/recommendations', 'recommendations'], ['/up-next', 'up-next'], ['/404.html', '404'],
 ];
 
 const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
@@ -109,22 +110,24 @@ console.log('\ninteractive smoke tests');
   // The year page's own review card (Phase 1) and the timeline's full set.
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
-  await page.goto(base + '/2025/', { waitUntil: 'networkidle' });
+  await page.goto(base + '/2025', { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
   const yr = await page.evaluate(() => ({ cards: document.querySelectorAll('#yearReview .yir-card').length, standouts: document.querySelectorAll('#yearReview .yir-bk').length }));
   console.log('  /2025 review card:', JSON.stringify(yr));
   if (yr.cards !== 1) { ok = false; console.log('  \x1b[1m✗ the year page did not render exactly one review card\x1b[0m'); }
-  await page.goto(base + '/timeline/', { waitUntil: 'networkidle' });
+  // The Dec 2026 timeline is server-rendered covers, newest year first (no client charts).
+  await page.goto(base + '/timeline', { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
-  const tl = await page.evaluate(() => ({ cards: document.querySelectorAll('#yearReview .yir-card').length, stack: document.querySelectorAll('#themeStack .stackcol').length }));
-  console.log('  /timeline:', JSON.stringify(tl));
-  if (!tl.cards || !tl.stack) { ok = false; console.log('  \x1b[1m✗ /timeline rendered an empty panel\x1b[0m'); }
+  const tl = await page.evaluate(() => ({ years: [...document.querySelectorAll('.tl-year')].map((y) => +y.dataset.y), covers: document.querySelectorAll('.tl-b').length }));
+  console.log('  /timeline:', JSON.stringify({ years: tl.years.length, covers: tl.covers }));
+  const newestFirst = tl.years.every((y, i) => i === 0 || y < tl.years[i - 1]);
+  if (!tl.years.length || !tl.covers || !newestFirst) { ok = false; console.log('  \x1b[1m✗ /timeline is empty or not newest first\x1b[0m'); }
   await ctx.close();
 }
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
-  await page.goto(base + '/analytics/', { waitUntil: 'networkidle' });
+  await page.goto(base + '/analytics', { waitUntil: 'networkidle' });
   await page.waitForTimeout(2200);
   const filled = await page.evaluate(() => ({
     stats: document.querySelectorAll('#statCards .stat').length,
@@ -142,7 +145,7 @@ console.log('\ninteractive smoke tests');
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
-  await page.goto(base + '/connections/', { waitUntil: 'networkidle' });
+  await page.goto(base + '/connections', { waitUntil: 'networkidle' });
   await page.waitForTimeout(2500);
   const g = await page.evaluate(() => {
     const c = document.querySelector('#graphCanvas');
@@ -165,7 +168,7 @@ console.log('\ninteractive smoke tests');
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
-  await page.goto(base + '/connections/', { waitUntil: 'networkidle' });
+  await page.goto(base + '/connections', { waitUntil: 'networkidle' });
   await page.waitForTimeout(2200);
   const ego = await page.evaluate(() => ({ open: !!document.querySelector('#egoPanel.open'), items: document.querySelectorAll('#egoPanel .ego-item').length }));
   console.log(`  /connections on 390px: ego view ${ego.open ? 'open' : 'CLOSED'} with ${ego.items} neighbours`);
@@ -175,7 +178,7 @@ console.log('\ninteractive smoke tests');
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
   const page = await ctx.newPage();
-  await page.goto(base + '/connections/', { waitUntil: 'domcontentloaded' });
+  await page.goto(base + '/connections', { waitUntil: 'domcontentloaded' });
   const noJs = await page.evaluate(() => ({ words: document.body.innerText.trim().split(/\s+/).length, matrix: document.querySelectorAll('.matrix td').length, bridges: document.querySelectorAll('.pickcard').length }));
   console.log(`  /connections with JS disabled: ${noJs.words} words, ${noJs.matrix} matrix cells, ${noJs.bridges} bridge cards`);
   if (noJs.words < 300 || !noJs.matrix) { ok = false; console.log('  \x1b[1m✗ /connections is not meaningful without JavaScript\x1b[0m'); }
@@ -184,7 +187,7 @@ console.log('\ninteractive smoke tests');
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
   const page = await ctx.newPage();
-  await page.goto(base + '/library/', { waitUntil: 'domcontentloaded' });
+  await page.goto(base + '/library', { waitUntil: 'domcontentloaded' });
   const p = await page.evaluate(() => ({ cards: document.querySelectorAll('.book').length, next: !!document.querySelector('a[rel="next"]'), more: !!document.querySelector('#loadMore') }));
   console.log(`  /library with JS disabled: ${p.cards} cards, next anchor ${p.next}, load-more ${p.more}`);
   if (p.cards !== 24 || !p.next || !p.more) { ok = false; console.log('  \x1b[1m✗ library does not degrade to real pagination\x1b[0m'); }
@@ -205,7 +208,7 @@ console.log('\ninteractive smoke tests');
   page.on('response', (r) => {
     if (r.status() >= 400 && !r.url().includes('/covers/')) errs.push(`http ${r.status()}: ${r.url().replace(base, '')}`);
   });
-  await page.goto(base + '/library/', { waitUntil: 'networkidle' });
+  await page.goto(base + '/library', { waitUntil: 'networkidle' });
   const before = await page.evaluate(() => document.querySelectorAll('#grid .book').length);
   await page.click('#loadMore');                       // infinite scroll
   await page.waitForTimeout(1200);
@@ -256,7 +259,7 @@ console.log('\ninteractive smoke tests');
   const check = (pass, msg) => { if (!pass) ok = false; console.log(`  ${pass ? '\x1b[32m✓\x1b[0m' : '\x1b[31m✗\x1b[0m'} ${msg}`); };
 
   // ---- the shelf gate. Nothing but shelf:"read" may reach any client-side surface.
-  await page.goto(base + '/analytics/', { waitUntil: 'networkidle' });
+  await page.goto(base + '/analytics', { waitUntil: 'networkidle' });
   await page.waitForTimeout(900);
   const gate = await page.evaluate(() => ({
     n: BOOKS.length,
@@ -274,63 +277,26 @@ console.log('\ninteractive smoke tests');
     check(!leaked.length, `no unread book reaches analytics${leaked.length ? ': ' + leaked.join(', ') : ''}`);
   }
 
-  // ---- the year stack: full width, anchored popover, rows that are real links.
-  // It lives on /timeline since Phase 1 (the identical /analytics copy was removed).
-  await page.goto(base + '/timeline/', { waitUntil: 'networkidle' });
-  await page.waitForTimeout(900);
-  const seg = async () => {
-    await page.evaluate(() => document.querySelector('#themeStack').closest('.panel').scrollIntoView({ block: 'center' }));
-    await page.waitForTimeout(300);
-    const box = await page.evaluate(() => {
-      const el = [...document.querySelectorAll('#themeStack .seg')]
-        .sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0];
-      const r = el.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    });
-    await page.mouse.move(box.x, box.y);
-    await page.waitForTimeout(420);
-  };
-  const width = await page.evaluate(() => {
-    const s = document.querySelector('#themeStack');
-    return { side: !!document.querySelector('#stackDetail'),
-      stack: s.getBoundingClientRect().width, panel: s.closest('.panel').getBoundingClientRect().width };
-  });
-  check(!width.side && width.stack > width.panel - 90,
-    `hero stack runs full width: ${Math.round(width.stack)}px of ${Math.round(width.panel)}px, no side panel`);
-  await seg();
-  const pop = await page.evaluate(() => {
-    const lp = document.querySelector('#listpop');
-    const col = document.querySelector('#themeStack .stackcol.col-hot');
-    const lr = lp.getBoundingClientRect(), cr = col && col.getBoundingClientRect();
-    return { shown: lp.classList.contains('show'), rows: lp.querySelectorAll('a.mbk-row').length,
-      covers: lp.querySelectorAll('a.mbk-row img').length, hot: !!col,
-      href: lp.querySelector('a.mbk-row')?.getAttribute('href') || '',
-      anchored: cr ? Math.abs((lr.left + lr.width / 2) - (cr.left + cr.width / 2)) < 160 : false };
-  });
-  check(pop.shown && pop.rows > 0, `hovering a band opens the popover (${pop.rows} rows)`);
-  check(pop.covers === pop.rows, `every popover row carries a cover (${pop.covers}/${pop.rows})`);
-  check(/^\/book\//.test(pop.href), `popover rows are book links (${pop.href})`);
-  check(pop.hot, 'the hovered column is highlighted');
-  check(pop.anchored, 'the popover is anchored over its column, not the cursor');
-  const held = await (async () => {
-    const r = await page.evaluate(() => {
-      const b = document.querySelector('#listpop a.mbk-row').getBoundingClientRect();
-      return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
-    });
-    await page.mouse.move(r.x, r.y, { steps: 6 });
-    await page.waitForTimeout(320);
-    return page.evaluate(() => document.querySelector('#listpop').classList.contains('show'));
-  })();
-  check(held, 'the popover survives the pointer moving into it, so its links are reachable');
-  await page.mouse.move(4, 4);
-  await page.waitForTimeout(400);
-  const cleared = await page.evaluate(() => ({
-    hot: document.querySelectorAll('.col-hot,.seg-hot').length,
-    shown: document.querySelector('#listpop').classList.contains('show') }));
-  check(cleared.hot === 0 && !cleared.shown, 'moving away clears the highlight and the popover');
+  // ---- /timeline (Dec 2026): the year stack chart is gone (Alex, 22 Dec). Covers are
+  // links, hovering one shows its title and finish date, and the year rail tracks scroll.
+  await page.goto(base + '/timeline', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(600);
+  check(!(await page.$('#themeStack')), '/timeline has no year stack chart');
+  const tb = page.locator('.tl-b').first();
+  await tb.scrollIntoViewIfNeeded();
+  await tb.hover();
+  await page.waitForTimeout(250);
+  const tip = await page.evaluate(() => ({ shown: !document.querySelector('#tlTip').hidden, text: document.querySelector('#tlTip').textContent,
+    href: document.querySelector('.tl-b').getAttribute('href') }));
+  check(tip.shown && /Finished/.test(tip.text), `hovering a timeline cover shows its finish date (${tip.text})`);
+  check(/^\/book\//.test(tip.href), `timeline covers are book links (${tip.href})`);
+  await page.evaluate(() => document.querySelectorAll('.tl-year')[2].scrollIntoView());
+  await page.waitForTimeout(500);
+  const railOn = await page.evaluate(() => ({ on: document.querySelector('.tl-rail a.on')?.dataset.y, third: document.querySelectorAll('.tl-year')[2].dataset.y }));
+  check(railOn.on === railOn.third, `the year rail follows the scroll (${railOn.on})`);
 
   // ---- /library after the theme pills were removed: every control still works
-  await page.goto(base + '/library/', { waitUntil: 'networkidle' });
+  await page.goto(base + '/library', { waitUntil: 'networkidle' });
   check(!(await page.$('#themeChips')), 'theme pill row is gone from /library');
   check(!!(await page.$('#activeFilters')), '#activeFilters survives (renderBrowse writes into it unconditionally)');
   await page.click('#sortBtns button[data-s="title"]');
@@ -351,7 +317,7 @@ console.log('\ninteractive smoke tests');
   }
 
   // ---- /connections: order, the idle panel, and the deep link off a book page
-  await page.goto(base + '/connections/', { waitUntil: 'networkidle' });
+  await page.goto(base + '/connections', { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
   const conn = await page.evaluate(() => ({
     order: [...document.querySelectorAll('.pagesec h2')].map((h) => h.textContent.trim()),
@@ -365,7 +331,7 @@ console.log('\ninteractive smoke tests');
   const slugs = JSON.parse(fs.readFileSync(path.join(DIST, 'data', 'slugs.json'), 'utf8'));
   const linked = data.books.find((b) => b.shelf === 'read' && (b.conn || []).length >= 3 && slugs[b.id]);
   if (linked) {
-    await page.goto(`${base}/book/${slugs[linked.id]}/`, { waitUntil: 'networkidle' });
+    await page.goto(`${base}/book/${slugs[linked.id]}`, { waitUntil: 'networkidle' });
     const href = await page.getAttribute('.mapbtn', 'href');
     check(href === `/connections#book=${linked.id}`, `book page map link: ${href}`);
     await page.click('.mapbtn');
@@ -397,7 +363,7 @@ console.log('\ninteractive smoke tests');
 
   // ---- one number everywhere. publicCount counts TBR; readCount is what the site says.
   const feet = [];
-  for (const r of ['/', '/library/', '/connections/', '/analytics/', '/up-next/']) {
+  for (const r of ['/', '/library', '/connections', '/analytics', '/up-next']) {
     await page.goto(base + r, { waitUntil: 'domcontentloaded' });
     feet.push((await page.textContent('.ft-sub')).trim());
   }

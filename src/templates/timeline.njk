@@ -1,33 +1,56 @@
 {% extends "_layout.njk" %}
+{# /timeline, reimagined Dec 2026 (picked by Alex 22 Dec). Cover-led and newest first all
+   the way down: the latest year at the top, then December back to January inside a year,
+   newest finish first inside a month. No chart up top (Alex, 22 Dec); a new year simply
+   becomes the next band at the top.
+   Covers deal in as each year scrolls into view; the theme mix bar grows; the year rail
+   tracks where you are. timeline.js drives the motion; without JS everything just shows. #}
 {% block content %}
-    <div class="page-head">
+    <section class="tl-hero">
+      <span class="hm-k">Timeline</span>
       <h1>Reading over time</h1>
-      <p class="standfirst">Books finished each year since {{ yearIndex[0].year }}. Longest run: {{ streaks.longestStreak }} consecutive months with a finish.</p>
-    </div>
+      <p class="tl-lede"><b class="tl-count" data-to="{{ tlTotal }}">{{ tlTotal }}</b> dated reads across {{ tlYears.length }} years, newest first, every one in the order I finished it. Longest run: {{ streaks.longestStreak }} months in a row with a finish.{% if undated %} {{ undated }} more {{ 'has' if undated == 1 else 'have' }} no read date and {{ 'sits' if undated == 1 else 'sit' }} in the <a href="/library">library</a>.{% endif %}</p>
+    </section>
 
-
-    {# Trend by month moved to /analytics (Phase 1, Nov 2026). This page is the
-       year-level view: trend by year, then each year in review. #}
-    <p class="pagesec-intro">The {{ preFloor }} books read before {{ yearIndex[0].year }} and the {{ undated }} with no recorded date are still in <a href="/library">the library</a>, on their theme pages, and in the <a href="/connections">connection map</a>. The month-by-month trend is on <a href="/analytics#trend-by-month">Analytics</a>.</p>
-
-    <div class="panel">
-      <div class="panel-head"><h3>Trend by year</h3>
-        <div class="seg-toggle" id="tyToggle"><button class="on" data-m="books">Books</button><button data-m="pages">Pages</button></div>
+    <div class="tl-body">
+      <nav class="tl-rail" aria-label="Jump to a year">
+        {% for y in tlYears %}<a href="#y{{ y.year }}" data-y="{{ y.year }}"><b>{{ y.year }}</b><span>{{ y.n }}</span></a>{% endfor %}
+      </nav>
+      <div class="tl-years">
+        {% for y in tlYears %}
+        <section class="tl-year" id="y{{ y.year }}" data-y="{{ y.year }}">
+          <header class="tl-yhead">
+            <h2><a href="/{{ y.year }}">{{ y.year }}</a></h2>
+            <a class="tl-ylink" href="/{{ y.year }}">The year in books &rarr;</a>
+            <div class="tl-ystats">
+              <span><b>{{ y.n }}</b> books</span>
+              {% if y.pages %}<span><b>{{ y.pagesFmt }}</b> pages</span>{% endif %}
+              {% if y.busiest %}<span>busiest in <b>{{ y.busiest }}</b></span>{% endif %}
+              {% if y.standouts %}<span><b>{{ y.standouts }}</b> standout{% if y.standouts != 1 %}s{% endif %}</span>{% endif %}
+            </div>
+          </header>
+          <div class="tl-mix" role="img" aria-label="Theme mix in {{ y.year }}">
+            {% for t in y.themes %}<i style="--c:{{ t.color }};--p:{{ t.pct }}%" title="{{ t.name }} · {{ t.n }}"></i>{% endfor %}
+          </div>
+          <div class="tl-mixkey">{% for t in y.themes | take(4) %}<span style="--c:{{ t.color }}">{{ t.name }}</span>{% endfor %}</div>
+          <div class="tl-months">
+            {% for mo in y.months %}{% if mo.books.length %}
+            <div class="tl-month">
+              <span class="tl-mlab">{{ mo.m }}<em>{{ mo.books.length }}</em></span>
+              <div class="tl-covers">
+                {% for b in mo.books %}
+                <a class="tl-b{% if b.standout %} star{% endif %}" href="{{ b.href }}" style="--i:{{ loop.index0 }}" data-t="{{ b.shortTitle }}" data-d="{{ b.dateRead | day }}">
+                  {% if b.hasCover %}<img src="/covers/{{ b.id }}.jpg" width="66" height="99" alt="{{ b.shortTitle }}" loading="lazy">{% else %}<span class="hm-ph"><b>{{ b.shortTitle }}</b></span>{% endif %}
+                </a>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}{% endfor %}
+          </div>
+        </section>
+        {% endfor %}
       </div>
-      <p class="cap">How the mix shifts year to year. <span class="hint">Hover any segment for the books behind it &mdash; click one to open it.</span></p>
-      {# Full width. The 300px side panel this replaced took a third of the chart and
-         sat empty until you hovered; the books now come to the cursor instead, in the
-         same popover the month chart on /analytics uses. #}
-      <div class="stack-wrap" id="themeStack"></div>
-      <div class="tlegend" id="stackLegend"></div>
-      <p class="cap" style="margin:14px 0 0"><span id="undatedNote"></span></p>
     </div>
-
-    <div class="panel yir-panel">
-      <h3>Years in review</h3>
-      <p class="cap">A snapshot of each full year &mdash; headline numbers, the themes that defined it, and the books that stood out.</p>
-      <div class="yir-wrap" id="yearReview"></div>
-    </div>
+    <div class="tl-tip" id="tlTip" hidden></div>
 {% endblock %}
-{% block scripts %}<script src="{{ asset('/assets/js/analytics.js') }}" defer></script>
-<script defer>window.addEventListener('load',function(){loadBooks().then(function(){renderTime();window.addEventListener('themechange',renderTime);});});</script>{% endblock %}
+{% block scripts %}<script src="{{ asset('/assets/js/timeline.js') }}" defer></script>{% endblock %}

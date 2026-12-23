@@ -604,7 +604,7 @@ check(!pages.some((p) => /fetch\(['"]\/books\.json/.test(p.html)), 'no page fetc
   // Standouts: /recommendations lists exactly the Notion-ticked read books, by year.
   const ticked = readBooks.filter((b) => b.standout === true);
   const rec = byRoute('/recommendations');
-  const listed = rec ? [...rec.html.matchAll(/<a class="pickcard" href="\/book\/([^"]+)"/g)].map((x) => x[1]) : [];
+  const listed = rec ? [...rec.html.matchAll(/<a class="rx-cov" href="\/book\/([^"]+)"/g)].map((x) => x[1]) : [];
   check(listed.length === ticked.length, `/recommendations lists every standout (${ticked.length})`, `listed ${listed.length}`);
   check(!!rec && !/still being written|grouped by what they are useful/.test(rec.html), '/recommendations carries no placeholder or clustering copy');
 
