@@ -96,7 +96,14 @@
       "wikidata": "https://www.wikidata.org/wiki/Q312782",
       "matched": "American investigative journalist (born 1943)",
       "website": "https://www.bobwoodward.com/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Bob_Woodward"
+      "wikipedia": "https://en.wikipedia.org/wiki/Bob_Woodward",
+      "photo": "bob-woodward.jpg",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved",
+      "crop": "north"
     },
     "brene-brown": {
       "name": "Brené Brown",
