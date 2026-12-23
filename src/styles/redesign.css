@@ -570,3 +570,33 @@ html .nowcard:hover .now-cov img{transform:rotate(-1.5deg) scale(1.03)}
 @keyframes nowpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
 @media (prefers-reduced-motion:reduce){.now-k i{animation:none}html .nowcard,html .nowcard .now-cov img{transition:none}}
 
+/* ===== Follow-along prompts (_partials/follow.njk, assets/js/follow.js) ===== */
+.follow-card{position:fixed;right:20px;bottom:20px;z-index:55;width:min(350px,calc(100vw - 40px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px 20px 14px;box-shadow:0 1px 2px rgba(22,22,26,.06),0 18px 48px rgba(22,22,26,.18);opacity:0;transform:translateY(18px);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.follow-card.in{opacity:1;transform:none}
+.follow-card[hidden]{display:none}
+.follow-x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:none;color:var(--muted);font-size:1.5rem;line-height:1;border-radius:50%;cursor:pointer}
+.follow-x:hover{background:var(--paper2);color:var(--ink)}
+.follow-h{font-family:"Archivo";font-weight:800;font-size:1.2rem;line-height:1.15;color:var(--ink);margin:0 36px 6px 0}
+.follow-sub{color:var(--ink2);font-size:.9rem;line-height:1.45;margin:0 0 14px}
+.follow-form{display:flex;flex-wrap:wrap;gap:8px}
+.follow-form input[type=email]{flex:1 1 170px;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:0 12px;outline:none}
+.follow-form input[type=email]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--blue-tint)}
+.follow-form button{min-height:44px;font-family:"Archivo";font-weight:700;font-size:.92rem;color:var(--on-btn);background:var(--btn);border:0;border-radius:10px;padding:0 18px;cursor:pointer}
+.follow-form button:hover{background:var(--btn-hover)}
+.follow-form button:disabled{opacity:.6;cursor:default}
+.follow-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.follow-status{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.follow-status:empty{display:none}
+.follow-status.err{color:#c0492f}
+.follow-status.ok{color:var(--accent-deep);font-weight:600;font-size:.95rem}
+.follow-fine{margin:10px 0 0;font-size:.8rem;color:var(--muted)}
+.follow-fine button{border:0;background:none;padding:6px 0;font:inherit;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.follow-fine button:hover{color:var(--ink)}
+.follow-sheet{max-width:460px;padding:34px 32px 24px;text-align:center}
+.follow-sheet .follow-h{font-size:1.5rem;margin:0 32px 8px}
+.follow-sheet .follow-form{justify-content:center}
+@media(max-width:560px){
+  .follow-card{left:10px;right:10px;bottom:10px;width:auto;padding:18px 16px 10px}
+  .follow-sheet{padding:30px 20px 20px}
+}
+@media(prefers-reduced-motion:reduce){.follow-card{transform:none;transition:opacity .2s}}
