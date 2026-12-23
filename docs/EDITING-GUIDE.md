@@ -65,6 +65,8 @@ Every author with **2 or more read books** gets `/authors/{slug}` (`AUTHOR_MIN` 
 **To add or replace a headshot:** drop a photo named `{slug}.jpg` (or `.jpeg`, `.png`,
 `.webp`) into `src/assets/authors/`. Any size or shape works: the build crops it to a
 400×400 square around the face and ships only the cropped copy. Commit and push; that's it.
+Photos added so far were pre-framed before committing (face centred, about half the
+frame wide, saved square), with `crop: "center"` so the build keeps that framing.
 
 Optional, per author, in `src/data/authors.json` under `authors.{slug}`:
 
@@ -75,6 +77,7 @@ Optional, per author, in `src/data/authors.json` under `authors.{slug}`:
 | `website` | "Author website" button on the page (https only) |
 | `wikipedia` | "Wikipedia" button (https only) |
 | `review: "rejected"` | Hide the photo and show the silhouette |
+| `page: false` | No author page at all, for a publisher or organisation credited as author (Harvard Business Review). Its books keep the name in the byline, unlinked. If the page was ever live, add a redirect in `src/_redirects` |
 
 No photo means a silhouette on the author's lead theme colour. Use photos you have the right
 to publish: your own, an openly licensed one (Commons, with credit), or a publisher press

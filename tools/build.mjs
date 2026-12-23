@@ -354,7 +354,12 @@ function authorLinksOf(slug) {
   return { website: httpsOnly(e.website), wikipedia: httpsOnly(e.wikipedia) };
 }
 const authorHref = new Map();
-for (const [n, list] of authorBooks) if (list.length >= AUTHOR_MIN) authorHref.set(n, `/authors/${authorSlug(n)}`);
+// `"page": false` in authors.json keeps a name off the author pages entirely (a publisher or
+// organisation credited as author, e.g. Harvard Business Review; Alex, 22 Dec 2026). Its
+// books still show the name in the byline, just unlinked. If the page was ever live, add a
+// redirect for it in src/_redirects.
+const authorHasPage = (n) => (authorsCfg[authorSlug(n)] || {}).page !== false;
+for (const [n, list] of authorBooks) if (list.length >= AUTHOR_MIN && authorHasPage(n)) authorHref.set(n, `/authors/${authorSlug(n)}`);
 const authorIndex = [...authorHref].map(([name, href]) => {
   const list = authorBooks.get(name);
   const themeCount = new Map();
@@ -406,7 +411,7 @@ for (const b of orderedRead) {
   b.readLag = lag === null || isNaN(lag) || lag < 0 ? null : lag;
 }
 // Two-book authors: listed on /authors, no page of their own.
-const authorPairs = [...authorBooks].filter(([, l]) => l.length === AUTHOR_MIN - 1)
+const authorPairs = [...authorBooks].filter(([n, l]) => l.length === AUTHOR_MIN - 1 && authorHasPage(n))
   .map(([name, list]) => ({ name, books: list }))
   .sort((a, b) => a.name.split(' ').pop().localeCompare(b.name.split(' ').pop(), 'en'));
 for (const b of books) b.authorLinks = b.authorList.map((n) => ({ name: n, href: authorHref.get(n) || null }));
