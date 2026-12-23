@@ -194,8 +194,8 @@ export function sectionsNext(d, tone) {
   add('up-next', 'Up next', { title: 'Up next', sub: `${currentlyReading.length} on the go, ${tbr.length} waiting`, art: covers([...currentlyReading, ...tbr].filter(has).slice(0, 6)) });
   add('recommendations', 'Recommendations', { title: 'Books I’d actually recommend', sub: `${picks.length} standouts from ${fmt(site.readCount)} books`, art: covers(picks.filter(has).slice(0, 6)) });
 
-  if (drafts['/topics-draft']) {
-    const topics = JSON.parse(drafts['/topics-draft'].topicRows);
+  if (drafts['/topics']) {
+    const topics = JSON.parse(drafts['/topics'].topicRows);
     add('topics', 'Topics', { title: 'Topics', sub: `${topics.length} subjects, sized by how much I’ve read`, art: () => {
       const T = topics.filter((t) => t.t.length < 26).slice(0, 13), k = 100 / Math.sqrt(T[0].n), placed = [];
       for (const t of T) {                       // greedy spiral packing, deterministic
@@ -210,8 +210,8 @@ export function sectionsNext(d, tone) {
         fontSize: Math.min(34, (t.r * 1.72) / (Math.max(...t.t.split(' ').map((w) => w.length)) * 0.6)) } }, t.t))));
     } });
   }
-  if (drafts['/paths-draft']) {
-    const trails = drafts['/paths-draft'].trails;
+  if (drafts['/paths']) {
+    const trails = drafts['/paths'].trails;
     const t = trails.find((x) => x.steps.every((s) => s.book.hasCover)) || trails[0];
     add('paths', 'Reading paths', { title: 'Reading paths', sub: `${trails.length} trails, each book linked to the next`, art: async (p) => {
       const n = t.steps.length, cw = n > 6 ? 138 : 150, ch = cw * 1.5, x0 = 42 + cw / 2, dx = (PW - 84 - cw) / (n - 1);
@@ -220,8 +220,8 @@ export function sectionsNext(d, tone) {
         ...await Promise.all(t.steps.map(async (s, i) => abs(...pos[i], cw, ch, coverImg(s.book, await loadCover(s.book.id, cw, ch), cw, ch)))));
     } });
   }
-  if (drafts['/shelf-draft']) {
-    const rows = JSON.parse(drafts['/shelf-draft'].spineRows);
+  if (drafts['/shelf']) {
+    const rows = JSON.parse(drafts['/shelf'].spineRows);
     add('shelf', 'The shelf', { title: 'The shelf', sub: `${fmt(site.readCount)} spines, colored from their covers`, art: (p) => {
       let i = 0; const shelves = [];
       for (let s = 0; s < 3; s++) {
