@@ -4,86 +4,112 @@
     "jeffrey-toobin": {
       "name": "Jeffrey Toobin",
       "photo": "jeffrey-toobin.jpg",
-      "credit": "Larry D. Moore",
-      "license": "CC BY 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Jeffrey_toobin_2012.jpg",
+      "credit": "",
+      "license": "",
+      "source": "",
       "wikidata": "https://www.wikidata.org/wiki/Q6176320",
       "matched": "American lawyer and author",
-      "review": "pending",
+      "review": "approved",
       "website": "https://www.jeffreytoobin.com/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Jeffrey_Toobin"
+      "wikipedia": "https://en.wikipedia.org/wiki/Jeffrey_Toobin",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026"
     },
     "jonathan-haidt": {
       "name": "Jonathan Haidt",
       "photo": "jonathan-haidt.jpg",
-      "credit": "Miller Center of Public Affairs",
-      "license": "CC BY 2.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Jonathan_Haidt_2012_03.jpg",
+      "credit": "",
+      "license": "",
+      "source": "",
       "wikidata": "https://www.wikidata.org/wiki/Q845573",
       "matched": "American social psychologist (1963-)",
-      "review": "pending",
+      "review": "approved",
       "website": "https://jonathanhaidt.com/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Jonathan_Haidt"
+      "wikipedia": "https://en.wikipedia.org/wiki/Jonathan_Haidt",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026"
     },
     "malcolm-gladwell": {
       "name": "Malcolm Gladwell",
       "photo": "malcolm-gladwell.jpg",
-      "credit": "PEN American Center",
-      "license": "CC BY 2.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Malcolm_Gladwell_2014_(cropped)_-2.jpg",
+      "credit": "",
+      "license": "",
+      "source": "",
       "wikidata": "https://www.wikidata.org/wiki/Q318429",
       "matched": "Canadian journalist and science writer",
-      "review": "pending",
+      "review": "approved",
       "website": "https://www.gladwellbooks.com/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Malcolm_Gladwell"
+      "wikipedia": "https://en.wikipedia.org/wiki/Malcolm_Gladwell",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026"
     },
     "anne-applebaum": {
       "name": "Anne Applebaum",
       "photo": "anne-applebaum.jpg",
-      "credit": "Mateusz Skwarczek",
-      "license": "CC BY-SA 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:MS241015_304_(cropped).jpg",
+      "credit": "",
+      "license": "",
+      "source": "",
       "wikidata": "https://www.wikidata.org/wiki/Q233479",
       "matched": "American journalist and historian (born 1964)",
-      "review": "pending",
+      "review": "approved",
       "website": "https://www.anneapplebaum.com",
-      "wikipedia": "https://en.wikipedia.org/wiki/Anne_Applebaum"
+      "wikipedia": "https://en.wikipedia.org/wiki/Anne_Applebaum",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026"
     },
     "brian-tyler-cohen": {
       "name": "Brian Tyler Cohen",
       "photo": "brian-tyler-cohen.jpg",
-      "credit": "Kathy Hutchins",
-      "license": "CC BY-SA 3.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Brian_Tyler_Cohen_at_the_2023_Streamy_Awards.jpg",
+      "credit": "",
+      "license": "",
+      "source": "",
       "wikidata": "https://www.wikidata.org/wiki/Q100699801",
       "matched": "American journalist and podcaster (born 1989)",
-      "review": "pending",
-      "wikipedia": "https://en.wikipedia.org/wiki/Brian_Tyler_Cohen"
+      "review": "approved",
+      "wikipedia": "https://en.wikipedia.org/wiki/Brian_Tyler_Cohen",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026"
     },
     "carol-leonnig": {
       "name": "Carol Leonnig",
       "photo": "carol-leonnig.jpg",
-      "credit": "Andrew Lih",
-      "license": "CC BY-SA 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Pulitzer2018-carol-leonnig-20180530-wp.jpg",
+      "credit": "",
+      "license": "",
+      "source": "",
       "wikidata": "https://www.wikidata.org/wiki/Q5044299",
       "matched": "American journalist",
-      "review": "pending",
-      "wikipedia": "https://en.wikipedia.org/wiki/Carol_D._Leonnig"
+      "review": "approved",
+      "wikipedia": "https://en.wikipedia.org/wiki/Carol_D._Leonnig",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026"
     },
     "adam-higginbotham": {
       "name": "Adam Higginbotham",
       "wikidata": "https://www.wikidata.org/wiki/Q99373492",
       "matched": "Author and journalist in New York City",
       "website": "https://www.adamhigginbotham.com/Archive/About.html",
-      "wikipedia": "https://en.wikipedia.org/wiki/Adam_Higginbotham"
+      "wikipedia": "https://en.wikipedia.org/wiki/Adam_Higginbotham",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "adam-higginbotham.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "andy-greenberg": {
       "name": "Andy Greenberg",
       "wikidata": "https://www.wikidata.org/wiki/Q20740917",
       "matched": "American technology journalist",
       "website": "https://andygreenberg.net/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Andy_Greenberg"
+      "wikipedia": "https://en.wikipedia.org/wiki/Andy_Greenberg",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "andy-greenberg.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "annie-jacobsen": {
       "name": "Annie Jacobsen",
@@ -117,61 +143,124 @@
       "wikidata": "https://www.wikidata.org/wiki/Q4961808",
       "matched": "American writer and professor",
       "website": "https://brenebrown.com",
-      "wikipedia": "https://en.wikipedia.org/wiki/Bren%C3%A9_Brown"
+      "wikipedia": "https://en.wikipedia.org/wiki/Bren%C3%A9_Brown",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "brene-brown.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "brian-klaas": {
       "name": "Brian Klaas",
       "wikidata": "https://www.wikidata.org/wiki/Q48471330",
       "matched": "American political scientist and journalist (born 1986)",
       "website": "https://brianpklaas.com/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Brian_Klaas"
+      "wikipedia": "https://en.wikipedia.org/wiki/Brian_Klaas",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "brian-klaas.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "cal-newport": {
       "name": "Cal Newport",
       "wikidata": "https://www.wikidata.org/wiki/Q16733303",
       "matched": "American computer scientist, academic lecturer and writer",
       "website": "https://www.calnewport.com/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Cal_Newport"
+      "wikipedia": "https://en.wikipedia.org/wiki/Cal_Newport",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "cal-newport.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "christopher-leonard": {
       "name": "Christopher Leonard",
       "wikidata": "https://www.wikidata.org/wiki/Q97065564",
       "matched": "American journalist",
       "website": "https://www.christopherleonard.biz",
-      "wikipedia": "https://en.wikipedia.org/wiki/Christopher_Leonard_(author)"
+      "wikipedia": "https://en.wikipedia.org/wiki/Christopher_Leonard_(author)",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "christopher-leonard.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "david-enrich": {
       "name": "David Enrich",
       "wikidata": "https://www.wikidata.org/wiki/Q5233399",
       "matched": "American journalist",
-      "wikipedia": "https://en.wikipedia.org/wiki/David_Enrich"
+      "wikipedia": "https://en.wikipedia.org/wiki/David_Enrich",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "david-enrich.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "eric-foner": {
       "name": "Eric Foner",
       "wikidata": "https://www.wikidata.org/wiki/Q3056269",
       "matched": "American historian (born 1943)",
       "website": "https://www.ericfoner.com",
-      "wikipedia": "https://en.wikipedia.org/wiki/Eric_Foner"
+      "wikipedia": "https://en.wikipedia.org/wiki/Eric_Foner",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "eric-foner.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "evan-osnos": {
       "name": "Evan Osnos",
       "wikidata": "https://www.wikidata.org/wiki/Q5415510",
       "matched": "journalist",
       "website": "https://evanosnos.com/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Evan_Osnos"
+      "wikipedia": "https://en.wikipedia.org/wiki/Evan_Osnos",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "evan-osnos.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "gregory-zuckerman": {
       "name": "Gregory Zuckerman",
       "wikidata": "https://www.wikidata.org/wiki/Q17143451",
       "matched": "American journalist",
-      "wikipedia": "https://en.wikipedia.org/wiki/Gregory_Zuckerman"
+      "wikipedia": "https://en.wikipedia.org/wiki/Gregory_Zuckerman",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "gregory-zuckerman.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "james-b-stewart": {
       "name": "James B. Stewart",
       "wikidata": "https://www.wikidata.org/wiki/Q6129189",
       "matched": "American lawyer, journalist, and author",
       "website": "https://jamesbstewart.net/",
-      "wikipedia": "https://en.wikipedia.org/wiki/James_B._Stewart"
+      "wikipedia": "https://en.wikipedia.org/wiki/James_B._Stewart",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "james-b-stewart.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "jonathan-allen": {
       "name": "Jonathan Allen",
@@ -183,80 +272,200 @@
       "name": "Jonathan Karl",
       "wikidata": "https://www.wikidata.org/wiki/Q6273531",
       "matched": "American journalist (born 1968)",
-      "wikipedia": "https://en.wikipedia.org/wiki/Jonathan_Karl"
+      "wikipedia": "https://en.wikipedia.org/wiki/Jonathan_Karl",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "jonathan-karl.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "kurt-andersen": {
       "name": "Kurt Andersen",
       "wikidata": "https://www.wikidata.org/wiki/Q6446589",
       "matched": "American writer and radio host",
       "website": "https://www.kurtandersen.com/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Kurt_Andersen"
+      "wikipedia": "https://en.wikipedia.org/wiki/Kurt_Andersen",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "kurt-andersen.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "maggie-haberman": {
       "name": "Maggie Haberman",
       "wikidata": "https://www.wikidata.org/wiki/Q23883367",
       "matched": "American journalist (born 1973)",
-      "wikipedia": "https://en.wikipedia.org/wiki/Maggie_Haberman"
+      "wikipedia": "https://en.wikipedia.org/wiki/Maggie_Haberman",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "maggie-haberman.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "mary-l-trump": {
       "name": "Mary L. Trump",
       "wikidata": "https://www.wikidata.org/wiki/Q96475328",
       "matched": "American psychologist and writer (born 1965)",
-      "wikipedia": "https://en.wikipedia.org/wiki/Mary_L._Trump"
+      "wikipedia": "https://en.wikipedia.org/wiki/Mary_L._Trump",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "mary-l-trump.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "michael-pollan": {
       "name": "Michael Pollan",
       "wikidata": "https://www.wikidata.org/wiki/Q1138996",
       "matched": "American author, journalist, activist, and professor of journalism (b. 1955)",
       "website": "https://michaelpollan.com/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Michael_Pollan"
+      "wikipedia": "https://en.wikipedia.org/wiki/Michael_Pollan",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "michael-pollan.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "michael-wolff": {
       "name": "Michael Wolff",
       "wikidata": "https://www.wikidata.org/wiki/Q6835425",
       "matched": "American author, essayist, and journalist",
-      "wikipedia": "https://en.wikipedia.org/wiki/Michael_Wolff_(journalist)"
+      "wikipedia": "https://en.wikipedia.org/wiki/Michael_Wolff_(journalist)",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "michael-wolff.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "rachel-maddow": {
       "name": "Rachel Maddow",
       "wikidata": "https://www.wikidata.org/wiki/Q555",
       "matched": "American television news host and political commentator (born 1973)",
       "website": "https://www.rachelmaddow.com/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Rachel_Maddow"
+      "wikipedia": "https://en.wikipedia.org/wiki/Rachel_Maddow",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "rachel-maddow.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "robert-b-reich": {
       "name": "Robert B. Reich",
       "wikidata": "https://www.wikidata.org/wiki/Q718828",
       "matched": "American political economist (born 1946)",
       "website": "https://robertreich.org/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Robert_Reich"
+      "wikipedia": "https://en.wikipedia.org/wiki/Robert_Reich",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "robert-b-reich.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "ryan-holiday": {
       "name": "Ryan Holiday",
       "wikidata": "https://www.wikidata.org/wiki/Q7384151",
       "matched": "American writer and businessperson (born 1987)",
       "website": "https://ryanholiday.net/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Ryan_Holiday"
+      "wikipedia": "https://en.wikipedia.org/wiki/Ryan_Holiday",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "ryan-holiday.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "steven-brill": {
       "name": "Steven Brill",
       "wikidata": "https://www.wikidata.org/wiki/Q7614513",
       "matched": "American writer, publisher and entrepreneur",
-      "wikipedia": "https://en.wikipedia.org/wiki/Steven_Brill_(journalist)"
+      "wikipedia": "https://en.wikipedia.org/wiki/Steven_Brill_(journalist)",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "steven-brill.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "tim-alberta": {
       "name": "Tim Alberta",
       "wikidata": "https://www.wikidata.org/wiki/Q123685366",
       "matched": "American journalist and writer",
       "website": "https://www.bytimalberta.com/",
-      "wikipedia": "https://en.wikipedia.org/wiki/Tim_Alberta"
+      "wikipedia": "https://en.wikipedia.org/wiki/Tim_Alberta",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "tim-alberta.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     },
     "yuval-noah-harari": {
       "name": "Yuval Noah Harari",
       "wikidata": "https://www.wikidata.org/wiki/Q2484404",
       "matched": "Israeli historian and author of popular science bestsellers",
       "website": "https://www.ynharari.com",
-      "wikipedia": "https://en.wikipedia.org/wiki/Yuval_Noah_Harari"
+      "wikipedia": "https://en.wikipedia.org/wiki/Yuval_Noah_Harari",
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "yuval-noah-harari.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
+    },
+    "malcolm-w-nance": {
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "malcolm-w-nance.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
+    },
+    "katherine-stewart": {
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "katherine-stewart.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
+    },
+    "jonathan-d-cohen": {
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "jonathan-d-cohen.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
+    },
+    "hillary-rodham-clinton": {
+      "credit": "",
+      "license": "",
+      "source": "",
+      "photo": "hillary-rodham-clinton.jpg",
+      "crop": "center",
+      "supplied": "Alex, 22 Dec 2026",
+      "review": "approved"
     }
   }
 }
