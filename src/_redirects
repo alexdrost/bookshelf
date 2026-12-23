@@ -8,3 +8,7 @@
 # to the timeline rather than let a formerly-indexed page 404.
 /2020      /timeline  301
 /2020/*    /timeline  301
+
+# Harvard Business Review had an author page (3+ books) from 19 Dec 2026. It is a publisher,
+# not an individual author, so it no longer gets one (Alex, 22 Dec 2026).
+/authors/harvard-business-review  /authors  301

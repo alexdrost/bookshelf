@@ -117,7 +117,7 @@
       "matched": "American journalist",
       "wikipedia": "https://en.wikipedia.org/wiki/Annie_Jacobsen",
       "photo": "annie-jacobsen.jpg",
-      "crop": "north",
+      "crop": "center",
       "credit": "",
       "license": "",
       "source": "",
@@ -136,7 +136,7 @@
       "source": "",
       "supplied": "Alex, 22 Dec 2026",
       "review": "approved",
-      "crop": "north"
+      "crop": "center"
     },
     "brene-brown": {
       "name": "Brené Brown",
@@ -466,6 +466,11 @@
       "crop": "center",
       "supplied": "Alex, 22 Dec 2026",
       "review": "approved"
+    },
+    "harvard-business-review": {
+      "name": "Harvard Business Review",
+      "page": false,
+      "note": "A publisher, not an individual author: no author page (Alex, 22 Dec 2026)."
     }
   }
 }
