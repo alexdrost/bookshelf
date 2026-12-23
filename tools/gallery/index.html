@@ -84,7 +84,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DW = 1440, DH = 900, MW = 390, MH = 844;
 const CLASSIC = { label: 'Classic blue (live site)', accent: '#3a6ea5', deep: '#2c5680', bright: '#2e6fb5', soft: '#5b97d4', tint: '#e9f0f7', darkAccent: '#7fb0e6', darkDeep: '#9cc2ec', logo3: '#2f9e6b' };
-let PAGES = [], HUES = {}, state = { hue: 'persimmon', theme: 'light', W: 420, custom: null, level: 1, shade: 'stone', scope: 'sections' };
+let PAGES = [], HUES = {}, state = { hue: 'classic', theme: 'light', W: 420, custom: null, level: 1, shade: 'stone', scope: 'sections' };
 try { const s = JSON.parse(localStorage.getItem('bsWall') || '{}'); Object.assign(state, s); } catch (e) {}
 const save = () => { try { localStorage.setItem('bsWall', JSON.stringify(state)); } catch (e) {} };
 
@@ -231,7 +231,7 @@ $('#copy').addEventListener('click', async () => {
 
 fetch('pages.json').then((r) => r.json()).then((d) => {
   PAGES = d.pages; HUES = d.hues;
-  const list = [['classic', CLASSIC], ...Object.entries(HUES)];
+  const list = [['classic', CLASSIC], ...Object.entries(HUES).filter(([k]) => k !== 'classic')];
   $('#swatches').innerHTML = list.map(([k, h]) => `<button type="button" class="sw" data-k="${esc(k)}" title="${esc(h.label || cap(k))}" aria-label="${esc(h.label || cap(k))}" aria-pressed="false" style="--a:${esc(h.bright)};--b:${esc(h.soft)};--c:${esc(h.logo3 || h.deep)}"><span></span></button>`).join('');
   $('#level').innerHTML = LEVELS.map(([l], i) => `<button type="button" data-v="${i}" aria-pressed="false" title="${i ? 'Shading level ' + i + ' of 5' : 'No shading'}">${l}</button>`).join('');
   $('#shades').innerHTML = Object.entries(SHADES).map(([k, sh]) => `<button type="button" class="sw shd" data-k="${k}" title="${esc(sh.label)}" aria-label="${esc(sh.label)}" aria-pressed="false"><span></span></button>`).join('');

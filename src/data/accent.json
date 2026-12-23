@@ -1,6 +1,6 @@
 {
-  "_readme": "The site's one accent colour. Change `pick` to any key under `hues` and rebuild: CSS (src/styles/accent.css), the logo, favicon and OG cards all follow. accent = text-safe on white, deep = hover/strong text, bright = logo + fills, soft = third logo book + light fills, tint = pale backgrounds, darkAccent/darkDeep = the same roles on the dark theme, onAccent = text colour on bright fills when white would be unreadable.",
-  "pick": "persimmon",
+  "_readme": "The site's one accent colour. Change `pick` to any key under `hues` and rebuild: CSS (src/styles/accent.css), the logo, favicon and OG cards all follow. accent = text-safe on white, deep = hover/strong text, bright = logo + fills, soft = third logo book + light fills, tint = pale backgrounds, darkAccent/darkDeep = the same roles on the dark theme, onAccent = text colour on bright fills when white would be unreadable. Optional logo3 = the third logo book (defaults to soft); classic uses the live site’s green there, as the page wall showed it.",
+  "pick": "classic",
   "hues": {
     "tangerine": {
       "accent": "#d9541e",
@@ -92,6 +92,17 @@
       "tint": "#eaf6ef",
       "darkAccent": "#5cb98c",
       "darkDeep": "#a9dcc1"
+    },
+    "classic": {
+      "accent": "#3a6ea5",
+      "deep": "#2c5680",
+      "bright": "#2e6fb5",
+      "soft": "#5b97d4",
+      "tint": "#e9f0f7",
+      "darkAccent": "#7fb0e6",
+      "darkDeep": "#9cc2ec",
+      "logo3": "#2f9e6b"
     }
-  }
+  },
+  "_picked": "22 Dec 2026 (Alex, from the page wall): classic, the live site's blue, with Stone shading level 1 behind cover grids and home/book sections. Persimmon was the pick 20-22 Dec."
 }
