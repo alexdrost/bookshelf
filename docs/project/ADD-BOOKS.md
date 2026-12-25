@@ -54,6 +54,9 @@ it blank, add the book anyway, and flag it in your report** for the next CSV rec
 
 ## Step 3 — Enrich it fully, now
 
+**Write to `ENTRY-STANDARD.md`.** It is the canonical standard for the summary, core ideas,
+themes, tags and connections, with examples. The table below is the short form.
+
 Do this even though it is going on TBR. Enrichment on a non-`read` book is completely inert —
 it renders nowhere, its connections are dropped from the graph, and the published `books.json`
 strips the fields. It costs nothing to have it ready, and it means the book is complete the
@@ -61,8 +64,8 @@ moment it flips to `read`.
 
 | Field | What good looks like |
 | --- | --- |
-| Summary | 2–4 sentences. What the book argues, and how — not a blurb |
-| Core Ideas | Exactly 3, joined by `\|\|\|`. Each a claim the book makes, not a topic |
+| Summary | 40–60 words, 2–3 sentences. What the book argues, and how — not a blurb. Full rules: `ENTRY-STANDARD.md` §2.1 |
+| Core Ideas | Exactly 3, joined by `\|\|\|`, each `Label: one claim.` (label 2–4 words, claim 15–30 words, full stop). A claim the book makes, not a topic. Full rules: `ENTRY-STANDARD.md` §2.2 |
 | Themes | 1–2 from the locked list. Use the **Notion/source** name (`Religion & Faith`, not `Theology & Faith`) |
 | Tags | Existing canonical tags where they fit. Set as **relations** — a JSON array of tag page URLs |
 | Connections | Links to books already on the shelf. Relations — a JSON array of book page URLs |
@@ -131,6 +134,9 @@ The same read-back confirms the links: **Amazon is covered** if `ISBN` or `amz` 
 (or the book is an Audible Original); **Audible is covered** if `aud` matches
 `^[A-Z0-9]{10}$`. The link formulas themselves can't be read via SQL; if you need to prove a
 specific URL, query in rows mode with a formula `resultFilter` of `string_is` that exact URL.
+
+Then run the first SQL query in `ENTRY-STANDARD.md` §7 over the batch. Any new row it returns
+breaks the writing standard: fix it before reporting.
 
 ## Step 5 — Report
 

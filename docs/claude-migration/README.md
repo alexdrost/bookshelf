@@ -75,9 +75,9 @@ From a fresh clone of `main` (`0397cd1`) built and QA'd here:
 - **Taxonomy work awaiting Alex's markup:** the "Shape of the Shelf" Word doc (8 Nov): Form
   property, tags 108 → ~84, backfill 30 untagged books, a curated Threads layer.
 - **Writing standard drift:** the Sept voice spec was never saved to project knowledge or the
-  repo, so books added since mid-September drifted from it. The 8 Nov assessment doc
-  (`Bookshelf-Writing-Standard-Assessment-2026-11-08.docx`) has a consolidated standard in §5.
-  Until that is saved here, `ADD-BOOKS.md` is the only written enrichment standard.
+  repo, so books added since mid-September drifted from it. **Addressed 20 Dec 2026:** the
+  standard is now `docs/project/ENTRY-STANDARD.md`, reconstructed from the ~330 conforming
+  entries, and `tools/audit-entries.mjs` checks it. The 68 drifted rows are not yet backfilled.
 - **Co-author corrections** from the Sept rewrite (Abundance, Peril, Injustice, etc.) are logged
   in the discrepancies CSV and were never applied.
 - **Cover replacement:** the default run only pushes missing covers. To replace one,

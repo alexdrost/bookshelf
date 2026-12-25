@@ -236,6 +236,7 @@ Routine work, such as adding a few books, backfilling ASINs, a copy tweak, or a 
 | File | What it is |
 | --- | --- |
 | `ADD-BOOKS.md` | The add-a-book workflow: defaults, dedupe, enrichment, **retail links**, verification |
+| `ENTRY-STANDARD.md` | **The writing standard** for summaries, core ideas, themes, tags and connections, plus the audit cadence. `tools/audit-entries.mjs` checks it |
 | `GOODREADS-RECONCILE.md` | The CSV import workflow, and what the CSV is and isn't authoritative for |
 | `RECONCILIATION-LOG.md` | Dated history of every CSV pull. **Append to it; never rewrite it.** Mirror each entry into the Notion note |
 | `SYSTEM-MAP.md` | Pipeline architecture, repo layout, routes, nav, palette, dark mode, build, deploy |
@@ -254,7 +255,7 @@ Routine work, such as adding a few books, backfilling ASINs, a copy tweak, or a 
 - **No-op proof not yet run.** Click `/all` twice after the site upload: the second run should commit nothing and set no icons.
 - **Retail links — live.** 341 of 341 read books link to Goodreads, 338 to Amazon, 340 to Audible (8 Nov). The 3 without Amazon are confirmed Audible Originals (Pipeline to Power, The Tragedy of Rudy Giuliani, How to Train Your Mind); blank is correct. Profiles in Cowardice has no US audible.com edition (foreign stores only), so its Audible ASIN stays blank.
 - **Page counts — resolved** except Audible Originals (blank by design) and the two audio-edition stragglers above (The Power of Vulnerability, White Fragility).
-- **Connection pruning.** 183+ books exceed the 6-link target. Notion caps relations at 25 items per query, and two books are at 22. At 26 the extra links vanish from the API response. The Worker aborts loudly rather than corrupting the graph quietly, but it *will* abort.
+- **Connection pruning.** As of 20 Dec 2026 (published data): median 7 links per read book, 20 books over 12, max 19 (Confidence Man). The Aug figures (183+ over target, two at 22) are stale. Notion caps relations at 25 per query and its count can run higher than the published one (links to non-public books are dropped), so query Notion before pruning. At 26 the Worker aborts rather than publish a thinner graph. Prune by cluster, per `ENTRY-STANDARD.md` §4.3.
 - **Tag vocabulary gaps** to close in one deliberate pass: public health / medicine; ancient history / archaeology; energy / oil. Deferred from earlier: climate, AI as distinct from tech, gambling / risk.
 - **`Public?`-on-create bug** — still unexplained. Verify after every create.
 - **Legacy dedup** — 11 rows with no Shelf and no Goodreads ID. They're an old wishlist, not read history.
