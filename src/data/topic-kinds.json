@@ -1,0 +1,10 @@
+{
+  "_note": "Topics page (26 Dec 2026): these tags describe the KIND of book (format, genre or stance), not its subject. They are listed as 'Kinds of book' under the map instead of as bubbles. Edit freely; a tag not on this list is treated as a subject.",
+  "kinds": [
+    "investigative journalism", "journalism", "political journalism",
+    "memoir", "congressional memoir", "intelligence memoir", "biography",
+    "narrative nonfiction", "true crime", "self-help", "ethnography",
+    "foundational", "polemic", "contested", "historical parallel",
+    "structural critique", "insider critique", "structural analysis", "applied research"
+  ]
+}

@@ -33,7 +33,7 @@
   let hoverGroup = null;
   let sel = null;                  // { kind: 'book', i } | { kind: 'group', g }
   const lit = new Set();           // theme chips switched on
-  let showAll = false;
+  const showAll = false;          // the "All links" switch went 26 Dec 2026 (Alex); hover shows a book's links
   let labelBoxes = [];             // [{ x, y, w, h, g }] in CSS px, rebuilt each frame
   let atlas = null;
   const full = new Map();          // id -> Image (full-size cover)
@@ -165,7 +165,8 @@
     let maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     gs.forEach((g) => { maxX = Math.max(maxX, g.cx + g.r); minY = Math.min(minY, g.cy - g.r); maxY = Math.max(maxY, g.cy + g.r); });
     const cols = Math.max(8, Math.ceil(Math.sqrt(sm.length * 1.1)));
-    const field = { kind: 'field', key: '_singles', label: 'One book each', sub: sm.length + ' authors', color: pal.muted, members: sm, square: true };
+    // 26 Dec 2026 (Alex): say plainly what this block is rather than "One book each".
+    const field = { kind: 'field', key: '_singles', label: 'Authors I\u2019ve read once', sub: sm.length + ' books, by theme', color: pal.muted, members: sm, square: true };
     field.cells = sm.map((_, k) => [(k % cols) * CW, Math.floor(k / cols) * CH]);
     const fw = cols * CW, fh = Math.ceil(sm.length / cols) * CH;
     field.cells = field.cells.map(([x, y]) => [x - fw / 2 + CW / 2, y - fh / 2 + CH / 2]);
@@ -278,6 +279,7 @@
       else fit(animate);
     }
     writeHash();
+    renderKey();
     dirty = true;
   }
 
@@ -632,7 +634,7 @@
   // ------------------------------------------------------------------ URL state
   function writeHash() {
     const p = new URLSearchParams();
-    if (mode !== 'themes') p.set('by', mode);
+    if (mode !== 'themes') p.set('by', mode === 'web' ? 'links' : mode);
     if (sel && sel.kind === 'book') p.set('book', nodes[sel.i].b.s);
     else if (sel && sel.kind === 'group' && sel.g.kind === 'author') p.set('author', sel.g.key);
     else if (sel && sel.kind === 'group' && sel.g.kind === 'theme') { const m = D.themes.find((t) => t.source === sel.g.key); if (m) p.set('theme', m.slug); }
@@ -641,7 +643,7 @@
   }
   function readHash() {
     const p = new URLSearchParams(location.hash.slice(1));
-    const by = p.get('by');
+    const by = p.get('by') === 'links' ? 'web' : p.get('by');
     setMode(builders[by] ? by : 'themes', { animate: false });
     const slug = p.get('book'), author = p.get('author'), theme = p.get('theme');
     if (slug) { const n = nodes.find((x) => x.b.s === slug); if (n) { selectBook(n.i, false); cam.x = n.tx; cam.y = n.ty; cam.k = 1.6; } }
@@ -728,14 +730,47 @@
   document.getElementById('smapFit').addEventListener('click', () => fit(true));
   document.getElementById('smapIn').addEventListener('click', () => { const s = { ...cam }; flyTo(s.x, s.y, s.k * 1.6, false); });
   document.getElementById('smapOut').addEventListener('click', () => { const s = { ...cam }; flyTo(s.x, s.y, s.k / 1.6, false); });
-  document.getElementById('smapLinks').addEventListener('change', (e) => { showAll = e.target.checked; dirty = true; });
-  root.querySelectorAll('.smap-chip').forEach((c) => c.addEventListener('click', () => {
-    const t = c.dataset.theme;
-    if (lit.has(t)) lit.delete(t); else lit.add(t);
-    c.classList.toggle('on', lit.has(t));
-    root.classList.toggle('filtering', lit.size > 0);
-    dirty = true;
-  }));
+  // The chips under the map and the line above them follow the grouping (26 Dec 2026, Alex):
+  // themes light up in Themes, authors in Authors, the most-linked books in Links, years in Years.
+  const keyEl = document.getElementById('smapKey'), hintEl = document.getElementById('smapHint');
+  const HINTS = {
+    themes: '<b>Each island is a theme.</b> Hover a cover to see what it links to, or pick a theme below to light it up.',
+    authors: '<b>Each cluster is one author</b>, in the order I read them. Writers I\u2019ve read once share the block on the right, grouped by theme. Pick an author below to jump there.',
+    web: '<b>Books sit near the books they link to.</b> The tighter the knot, the more the ideas overlap. Pick one of the most-linked books below to see its links.',
+    years: '<b>One column per year</b>, latest finish at the top. Pick a year below to jump there.',
+  };
+  const chip = (attrs, color, label, n) => `<button type="button" class="smap-chip" ${attrs} style="--tc:${color}"><i aria-hidden="true"></i>${escH(label)}${n != null ? ` <small>${n}</small>` : ''}</button>`;
+  function renderKey() {
+    if (!keyEl || !D) return;
+    lit.clear(); root.classList.remove('filtering');
+    let h = '';
+    if (mode === 'themes') {
+      h = D.themes.map((t) => chip(`data-theme="${escH(t.source)}"`, colorOf(t.source), nameOf(t.source))).join('');
+    } else if (mode === 'authors') {
+      h = [...D.authors].filter(([, l]) => l.length > 1).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).slice(0, 14)
+        .map(([a, l]) => chip(`data-author="${escH(a)}"`, colorOf(primary(nodes[l[0]].b)), a, l.length)).join('');
+    } else if (mode === 'web') {
+      h = nodes.slice().sort((a, b) => b.nb.length - a.nb.length).slice(0, 12)
+        .map((n) => chip(`data-book="${n.i}"`, colorOf(primary(n.b)), n.b.t, n.nb.length)).join('');
+    } else {
+      h = groups.filter((g) => g.kind === 'year').slice().sort((a, b) => String(b.key).localeCompare(String(a.key)))
+        .map((g) => chip(`data-year="${escH(g.key)}"`, 'var(--accent)', g.label, g.members.length)).join('');
+    }
+    keyEl.innerHTML = h;
+    if (hintEl) hintEl.innerHTML = HINTS[mode] || '';
+  }
+  keyEl && keyEl.addEventListener('click', (e) => {
+    const c = e.target.closest('.smap-chip'); if (!c) return;
+    if (c.dataset.theme !== undefined) {
+      const t = c.dataset.theme;
+      if (lit.has(t)) lit.delete(t); else lit.add(t);
+      c.classList.toggle('on', lit.has(t));
+      root.classList.toggle('filtering', lit.size > 0);
+      dirty = true;
+    } else if (c.dataset.author !== undefined) goAuthor(c.dataset.author);
+    else if (c.dataset.book !== undefined) selectBook(+c.dataset.book, true);
+    else if (c.dataset.year !== undefined) { const g = groups.find((x) => x.kind === 'year' && String(x.key) === c.dataset.year); if (g) selectGroup(g, true); }
+  });
 
   const search = document.getElementById('smapSearch');
   const choices = new Map();
@@ -766,8 +801,8 @@
 
   // ------------------------------------------------------------------ boot
   if (matchMedia('(pointer: coarse)').matches) {
-    const hint = root.querySelector('.smap-hint');
-    if (hint) hint.textContent = 'Drag to move · pinch to zoom · tap a cover, theme or author to open it. Tap a theme below to light it up.';
+    const ctl = document.getElementById('smapCtl');
+    if (ctl) ctl.textContent = 'Drag to move · pinch to zoom · tap anything to open it';
   }
   readPalette();
   resize();

@@ -74,8 +74,12 @@ for (const p of libraryPagesArr) {
 }
 check(pages.find((p) => p.route === '/library').html.includes('id="loadMore"'), 'library has a visible no-JS "Load more" fallback');
 check(themePages.length === themesCfg.length, `${themesCfg.length} theme pages`, `found ${themePages.length}`);
-const hubOrder = [...pages.find((p) => p.route === '/themes').html.matchAll(/href="\/themes\/([a-z-]+)"/g)].map((m) => m[1]);
-check(JSON.stringify(hubOrder) === JSON.stringify(themesCfg.map((t) => t.slug)), 'themes hub is in editorial order, not by count', hubOrder.join(','));
+// 26 Dec 2026: the hub cards are ordered by recent reading (latest two years), then size.
+const hubCards = [...pages.find((p) => p.route === '/themes').html.matchAll(/<article class="tv-card" id="t-([a-z-]+)" data-recent="(\d+)" data-n="(\d+)"/g)]
+  .map((m) => ({ slug: m[1], recent: +m[2], n: +m[3] }));
+check(hubCards.length === themesCfg.length && new Set(hubCards.map((c) => c.slug)).size === themesCfg.length, 'themes hub has one card per theme', hubCards.map((c) => c.slug).join(','));
+check(hubCards.every((c, i) => !i || hubCards[i - 1].recent > c.recent || (hubCards[i - 1].recent === c.recent && hubCards[i - 1].n >= c.n)),
+  'themes hub is ordered by recent reading, then size', hubCards.map((c) => `${c.slug}:${c.recent}/${c.n}`).join(','));
 // The floor is read out of build.mjs rather than restated, so this check cannot
 // quietly disagree with the generator the way a hardcoded 2020 just did.
 const YEAR_FLOOR = (() => {

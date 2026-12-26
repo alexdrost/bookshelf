@@ -600,3 +600,131 @@ html .nowcard:hover .now-cov img{transform:rotate(-1.5deg) scale(1.03)}
   .follow-sheet{padding:30px 20px 20px}
 }
 @media(prefers-reduced-motion:reduce){.follow-card{transform:none;transition:opacity .2s}}
+
+/* ---- 26 Dec 2026: "/" key hint in the nav Search pill ---------------------------- */
+.searchbtn .kbd-slash{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:4px;padding:0 4px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;font:600 .72rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);background:var(--bg)}
+.searchbtn:hover .kbd-slash{border-color:currentColor;color:inherit}
+@media (hover:none),(max-width:760px){.searchbtn .kbd-slash{display:none}}
+
+/* ---- 26 Dec 2026: follow-along corner card, bigger and in colour (Alex) ------------- */
+.follow-card{width:min(400px,calc(100vw - 40px));padding:22px 22px 14px;border:0;border-radius:18px;color:#fff;
+  background:radial-gradient(120% 90% at 100% 0%,var(--accent-soft) 0%,transparent 55%),linear-gradient(150deg,var(--accent-bright),var(--accent-deep));
+  box-shadow:0 2px 4px rgba(16,24,40,.12),0 24px 60px rgba(16,24,40,.32)}
+:root[data-theme="dark"] .follow-card{background:radial-gradient(120% 90% at 100% 0%,#4a86c8 0%,transparent 55%),linear-gradient(150deg,#2e6fb5,#1f4a78)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .follow-card{background:radial-gradient(120% 90% at 100% 0%,#4a86c8 0%,transparent 55%),linear-gradient(150deg,#2e6fb5,#1f4a78)}}
+.follow-card .follow-h{color:#fff;font-size:1.45rem;margin-bottom:8px}
+.follow-card .follow-sub{color:rgba(255,255,255,.9);font-size:.95rem}
+.follow-card .follow-x{color:rgba(255,255,255,.85)}
+.follow-card .follow-x:hover{background:rgba(255,255,255,.16);color:#fff}
+.follow-card .follow-form input[type=email]{background:#fff;color:#16161a;border-color:transparent}
+.follow-card .follow-form input[type=email]:focus{box-shadow:0 0 0 3px rgba(255,255,255,.45)}
+.follow-card .follow-form button{background:#16161a;color:#fff}
+.follow-card .follow-form button:hover{background:#000}
+.follow-card .follow-status{color:rgba(255,255,255,.9)}
+.follow-card .follow-status.ok{color:#fff}
+.follow-card .follow-status.err{color:#ffd9cf}
+.follow-card .follow-fine,.follow-card .follow-fine button{color:rgba(255,255,255,.8)}
+.follow-card .follow-fine button:hover{color:#fff}
+.follow-covers{display:flex;align-items:flex-end;gap:8px;margin:0 40px 14px 0}
+.follow-covers img{width:46px;height:69px;object-fit:contain;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.3);background:rgba(255,255,255,.2)}
+.follow-covers span{margin-left:4px;font:700 .7rem/1.2 "Archivo";letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.follow-card.in{animation:followNudge .9s .5s cubic-bezier(.3,1.4,.5,1) 1}
+@keyframes followNudge{0%{transform:none}40%{transform:translateY(-6px)}100%{transform:none}}
+@media(max-width:600px){.follow-covers img{width:38px;height:57px}.follow-card .follow-h{font-size:1.3rem}}
+@media(prefers-reduced-motion:reduce){.follow-card.in{animation:none}}
+
+/* ---- 26 Dec 2026: Shelf Map key and help line follow the grouping --------------------- */
+.smap .smap-hint{margin:14px 0 0;font-size:14px;color:var(--ink2)}
+.smap .smap-hint b{color:var(--ink);font-weight:600}
+.smap .smap-key{margin-top:10px}
+.smap-chip small{font-size:11px;color:var(--muted);font-weight:600;margin-left:2px}
+.smap-chip:hover{border-color:var(--tc);color:var(--ink)}
+.smap-ctl{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+
+/* ---- 26 Dec 2026: Analytics, consultant style and more colour (Alex) ------------------- */
+.an-k{font:800 .74rem/1 "Archivo",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.an-exec{margin:6px 0 34px}
+.an-takes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.an-take{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;overflow:hidden;box-shadow:var(--shadow)}
+.an-take::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.an-take b{display:block;font:800 2.3rem/1 "Archivo",system-ui,sans-serif;letter-spacing:-.03em;color:var(--c);margin-top:4px}
+.an-unit{display:block;font:700 .72rem "Inter",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 10px}
+.an-take p{margin:0;font-size:.9rem;line-height:1.45;color:var(--ink2)}
+.an-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.an-kpis div{padding:14px 16px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.an-kpis div:first-child{border-left:0}
+.an-kpis b{font:800 1.35rem/1.05 "Archivo",system-ui,sans-serif;color:var(--ink);letter-spacing:-.01em}
+.an-kpis span{font-size:.74rem;color:var(--muted);line-height:1.3}
+.an-kpis .an-kpi-good b{color:#0f8f6b}
+.an-kpis .an-kpi-bad b{color:#d0662a}
+.ax .an-k{margin-top:6px}
+.an-lbl{display:block;font:800 .66rem/1 "Archivo",system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin:0 0 7px}
+.ax-head h3,.an .panel h3{font:800 1.12rem/1.3 "Archivo",system-ui,sans-serif;letter-spacing:-.005em;color:var(--ink);margin:0 0 4px;text-wrap:balance}
+.an .panel{border-top:3px solid color-mix(in srgb,var(--accent) 55%,var(--line))}
+/* month rhythm stacked by theme */
+.minibars .mb.mb-stack{display:flex;flex-direction:column-reverse;background:none;overflow:visible}
+.minibars .mb.mb-stack i{display:block;width:100%;min-height:1px}
+.minibars .mb.mb-stack i:last-of-type{border-radius:4px 4px 0 0}
+.minibars .mc.peakmc .mb .ml-v{color:var(--ink)}
+.minibars .mc.peakmc .ml{color:var(--ink);font-weight:700}
+/* reading calendar heat map */
+.hm-heat .hm-cell{font-weight:800}
+.hm-heat .hm-cell.hm-zero{box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.hm-heat .hm-cell.hm-off{background:transparent;box-shadow:inset 0 0 0 1px var(--line);opacity:.5}
+.hm-heat .hm-cell[data-mo]:hover{outline-color:var(--ink)}
+.heatscale .sw{display:inline-block;width:18px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 1px}
+/* cumulative pages by theme */
+.cumchart .cum-band{opacity:.82;transition:opacity .15s}
+.cumchart .ln{fill:none;stroke:var(--ink);stroke-width:2;opacity:.85}
+.cumchart .cum-guide{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3;opacity:.6}
+.cum-legend{margin-top:10px}
+.cum-legend small{color:var(--muted);margin-left:2px}
+.cum-tip{position:fixed;z-index:70;min-width:210px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.18);font-size:.8rem;color:var(--ink2);pointer-events:none}
+.cum-tip[hidden]{display:none}
+.cum-tip strong{display:block;font:800 .95rem "Archivo",system-ui,sans-serif;color:var(--ink)}
+.cum-tip em{display:block;font-style:normal;color:var(--muted);margin:2px 0 6px}
+.cum-tip div{display:flex;align-items:center;gap:6px;line-height:1.55}
+.cum-tip div i{width:9px;height:9px;border-radius:2px;flex:none}
+.cum-tip div b{margin-left:auto;padding-left:12px;color:var(--ink);font-weight:600}
+@media (max-width:900px){.an-takes{grid-template-columns:1fr 1fr}.an-kpis{grid-template-columns:repeat(3,1fr)}.an-kpis div:nth-child(4){border-left:0}.an-kpis div:nth-child(n+4){border-top:1px solid var(--line)}}
+@media (max-width:560px){.an-takes{grid-template-columns:1fr}.an-take b{font-size:2rem}.an-kpis{grid-template-columns:1fr 1fr}.an-kpis div{border-left:0;border-top:1px solid var(--line)}.an-kpis div:nth-child(-n+2){border-top:0}.an-kpis div:nth-child(even){border-left:1px solid var(--line)}}
+
+/* ---- 26 Dec 2026: Connections theme grid, redesigned (dots, crosshair, hover preview) ---- */
+.mx2-wrap{position:relative;padding:8px 10px 6px}
+.matrix.mx2{min-width:720px;font-size:.8rem;border-collapse:separate;border-spacing:0}
+.matrix.mx2 th,.matrix.mx2 td{border-bottom:0;padding:0}
+.matrix.mx2 thead th{height:auto;padding:0 0 10px;font:700 .7rem "Archivo",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap;vertical-align:bottom;transition:color .15s}
+.matrix.mx2 thead th .tsw,.matrix.mx2 tbody th .tsw{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tc);margin-right:5px;vertical-align:1px}
+.matrix.mx2 tbody th{padding:0 14px 0 4px;height:58px;font:600 .82rem "Archivo",system-ui,sans-serif;color:var(--ink2);white-space:nowrap;transition:color .15s}
+.matrix.mx2 td{width:58px;height:58px;position:relative;text-align:center;vertical-align:middle;transition:opacity .15s,background .15s}
+.matrix.mx2 td.mx-zero::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--line)}
+.mx2 .mx-dot{position:absolute;left:50%;top:50%;width:calc(10px + 42px * var(--s));height:calc(10px + 42px * var(--s));transform:translate(-50%,-50%);border-radius:50%;
+  background:linear-gradient(135deg,var(--ta) 0 50%,var(--tb) 50% 100%);box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .2s cubic-bezier(.3,.7,.3,1.4),box-shadow .2s}
+.mx2 td.diag .mx-dot{background:none;border:3px solid var(--ta);box-shadow:none}
+.mx2 .mx-n{position:relative;font:800 .78rem "Archivo",system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);opacity:0;transition:opacity .15s}
+.mx2 td.diag .mx-n{color:var(--ink);text-shadow:none;opacity:1}
+.mx2 td.hot[style*="--s:0.7"] .mx-n,.mx2 td.hot[style*="--s:0.8"] .mx-n,.mx2 td.hot[style*="--s:0.9"] .mx-n,.mx2 td.hot[style*="--s:1"] .mx-n{opacity:1}
+.matrix.mx2 td.hot{cursor:pointer;outline:0}
+.matrix.mx2 td.hot:hover,.matrix.mx2 td.hot:focus-visible,.matrix.mx2 td.hot.sel{outline:0}
+.mx2.hovering td:not(.x-on):not(.mx-up){opacity:.28}
+.mx2.hovering td.x-on{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.mx2.hovering th.x-on{color:var(--ink)}
+.mx2 td.x-here .mx-dot,.mx2 td.sel .mx-dot{transform:translate(-50%,-50%) scale(1.18);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.mx2 td.x-here .mx-n,.mx2 td.sel .mx-n{opacity:1}
+.mx2 td.sel{background:color-mix(in srgb,var(--accent) 12%,transparent) !important}
+.mx-tip{position:absolute;z-index:5;width:290px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 36px rgba(0,0,0,.2);pointer-events:none;font-size:.8rem;color:var(--ink2)}
+.mx-tip[hidden]{display:none}
+.mx-tip b{display:block;font:800 .92rem/1.25 "Archivo",system-ui,sans-serif;color:var(--ink)}
+.mx-tip b span{color:var(--muted);font-weight:600}
+.mx-tip em{display:block;font-style:normal;color:var(--muted);margin:2px 0 8px}
+.mx-tp{display:grid;gap:6px}
+.mx-tp div{display:flex;align-items:center;gap:6px}
+.mx-tp img{width:26px;height:39px;object-fit:contain;border-radius:2px;background:var(--paper2);flex:none}
+.mx-tp span{font-size:.76rem;line-height:1.3;color:var(--ink2)}
+.mx-tip small{display:block;margin-top:8px;color:var(--accent);font-weight:600}
+
+/* 26 Dec: "All themes" chip uses --btn, which is near-white in dark mode, so its text needs the page colour. */
+.ax-chip.on[data-th=""]{color:var(--paper)}
+.ax-chip.on[data-th=""] i{background:var(--paper)}
+/* Phone: the theme chips get their own scrolling line, the year select sits under them. */
+@media (max-width:640px){.ax-filters{flex:1 1 100%}}

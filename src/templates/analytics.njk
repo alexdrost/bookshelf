@@ -1,39 +1,76 @@
 {% extends "_layout.njk" %}
 {# /analytics, upgraded Dec 2026 (picked by Alex 22 Dec).
-   Adds an interactive explorer on top (every book plotted, theme + year filters that drive
-   every explorer chart, hover cards with covers, click to open), then the existing page. #}
+   26 Dec 2026 (Alex: "more management consultant", "more color"): opens with the short
+   version (four takeaways computed in build.mjs from the read shelf) and a KPI strip that
+   now carries the streaks; every chart below leads with what it shows, in a sentence, and
+   the chart's name sits above it as a small label. The explorer and every by-year view
+   start at YEAR_FLOOR; only Cumulative pages runs from the first dated read. #}
 {% block content %}
     <div class="page-head">
       <h1>Reading analytics</h1>
       <p class="standfirst">{{ site.readCount }} books and {{ site.totalPages | num }} pages, and what the numbers say about how the reading has changed.</p>
     </div>
 
+    <section class="an-exec" aria-labelledby="anExecH">
+      <h2 class="an-k" id="anExecH">The short version</h2>
+      <div class="an-takes">
+        <div class="an-take" style="--c:var(--accent-bright)">
+          <b>{{ exec.avg }}</b><span class="an-unit">books a year</span>
+          <p>Reading has held at about {{ exec.avg }} books a year since {{ exec.steadyFrom }}, up from {{ exec.firstN }} in {{ exec.first }}.</p>
+        </div>
+        <div class="an-take" style="--c:{{ exec.core.color }}">
+          <b>{{ exec.core.pct }}%</b><span class="an-unit">{{ exec.core.name }}</span>
+          <p>{{ exec.core.name }} is the core of the shelf: {{ exec.coreN }} of the {{ site.readCount }} books carry it, more than any other theme.</p>
+        </div>
+        <div class="an-take" style="--c:{{ exec.up.color }}">
+          <b>{{ exec.up.d }}</b><span class="an-unit">{{ exec.up.name }}</span>
+          <p>The biggest riser: {{ exec.up.name }}&rsquo;s share of books in {{ exec.lateSpan }} against {{ exec.earlySpan }}. {{ exec.down.name }} gave up the most ({{ exec.down.d }}).</p>
+        </div>
+        <div class="an-take" style="--c:#0f8f6b">
+          <b>{{ exec.vNow }}</b><span class="an-unit">days per book</span>
+          <p>Reading velocity: a new book finished every {{ exec.vNow }} days in {{ exec.latest }}{% if exec.vFirst != exec.vNow %}, against every {{ exec.vFirst }} in {{ exec.steadyFrom }}{% else %}, the same pace as {{ exec.steadyFrom }}{% endif %}. {{ exec.weekShare }}% of finishes came within a week of the last.</p>
+        </div>
+      </div>
+      <div class="an-kpis">
+        <div><b>{{ site.readCount }}</b><span>books read</span></div>
+        <div><b>{{ site.totalPages | num }}</b><span>pages</span></div>
+        <div><b>{{ exec.latestN }}</b><span>books in {{ exec.latest }}</span></div>
+        <div><b>{{ lag.median }} yrs</b><span>typical age of a book when read</span></div>
+        <div class="an-kpi-good"><b>{{ streaks.longestStreak }} months</b><span>longest streak, {{ streaks.streakFrom }} &rarr; {{ streaks.streakTo }}</span></div>
+        <div class="an-kpi-bad"><b>{{ streaks.longestGap }} months</b><span>longest drought, {{ streaks.gapFrom }} &rarr; {{ streaks.gapTo }}</span></div>
+      </div>
+    </section>
+
     <section class="ax" id="ax">
+      <h2 class="an-k">Explore since {{ yearFloor }}</h2>
       <div class="ax-bar">
         <div class="ax-filters" role="group" aria-label="Filter by theme">
           <button type="button" class="ax-chip on" data-th="">All themes</button>
           {% for t in axThemes %}<button type="button" class="ax-chip" data-th="{{ t.name }}" style="--c:{{ t.color }}"><i></i>{{ t.name }}</button>{% endfor %}
         </div>
-        <label class="ax-year">Years <select id="axYear"><option value="">All</option></select></label>
+        <label class="ax-year">Years <select id="axYear"><option value="">All since {{ yearFloor }}</option></select></label>
       </div>
 
       <div class="ax-kpis" id="axKpis"></div>
 
       <div class="ax-grid">
         <div class="ax-card ax-wide">
-          <div class="ax-head"><h3>Every book, by when I read it and how long it was</h3>
+          <span class="an-lbl">Every book, by when I read it</span>
+          <div class="ax-head"><h3 id="axScatterFind">Every book, by when I read it and how long it was</h3>
             <div class="seg-toggle" id="axY"><button class="on" data-v="pages">Length</button><button data-v="age">Age when read</button></div></div>
-          <p class="cap">Each dot is a book. Hover for the cover, click to open it. Use the chips above to light up a theme.</p>
+          <p class="cap">Each dot is a book, in its theme&rsquo;s colour. Hover for the cover, click to open it. Use the chips above to light up a theme.</p>
           <div class="ax-plot" id="axScatter"></div>
         </div>
         <div class="ax-card">
-          <div class="ax-head"><h3>Theme mix by year</h3></div>
-          <p class="cap">Share of each year's books. Hover a band for the count; click to filter.</p>
+          <span class="an-lbl">Theme mix by year</span>
+          <div class="ax-head"><h3 id="axMixFind">Theme mix by year</h3></div>
+          <p class="cap">Share of each year&rsquo;s books by main theme. Hover a band for the count; click to filter.</p>
           <div class="ax-plot" id="axMix"></div>
         </div>
         <div class="ax-card">
-          <div class="ax-head"><h3>Time between finishes</h3></div>
-          <p class="cap">How many days usually pass between one book and the next.</p>
+          <span class="an-lbl">Reading velocity</span>
+          <div class="ax-head"><h3 id="axPaceFind">Reading velocity</h3></div>
+          <p class="cap">Days between one finish and the next. Short bars on the left mean books coming close together.</p>
           <div class="ax-plot" id="axPace"></div>
         </div>
       </div>
@@ -42,7 +79,9 @@
     <script type="application/json" id="axRows">{{ axRows | safe }}</script>
 
     <h2 class="ax-more">The detailed charts</h2>
+    <div class="an">
     {% include "_partials/analytics-body.njk" %}
+    </div>
 {% endblock %}
 {% block scripts %}<script src="{{ asset('/assets/js/analytics.js') }}" defer></script>
 <script src="{{ asset('/assets/js/analytics-explorer.js') }}" defer></script>

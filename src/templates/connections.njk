@@ -13,32 +13,39 @@
        time, rendered as a real table so it is legible on a phone and to a crawler. #}
     <section class="pagesec">
       <div class="section-head"><h2>Where the shelf connects to itself</h2></div>
-      <p class="pagesec-intro">Connection density between themes, counting every linked pair. The library has two dense clusters that barely touch each other, and one thin bridge from history into technology.</p>
-      <div class="matrix-wrap hide-sm">
-        <table class="matrix">
+      {# 26 Dec 2026 (Alex: "could be designed better and more interactive on hover"): one
+         triangle of the symmetric grid, a dot per theme pair sized by its links and coloured
+         from both themes, the diagonal as links inside a theme. Hovering crosses the row and
+         column and previews the strongest pairs; click lists every pair. Still a real table,
+         so it reads with JS off and to a crawler. All ten themes are on the axes again. #}
+      <p class="pagesec-intro">Every link between two books, counted by the themes on each side: {{ matrixCross | num }} cross-theme links in all. The strongest bridge is {{ crossPairs[0].a }} &harr; {{ crossPairs[0].b }}, with {{ crossPairs[0].n }}. Bigger dots carry more links; the ringed dots on the diagonal are links inside one theme.</p>
+      <div class="matrix-wrap mx2-wrap hide-sm">
+        <table class="matrix mx2" id="mx2">
           <caption class="visually-hidden">Number of connections between each pair of themes</caption>
-          <thead><tr><th scope="col">Theme</th>{% for t in themesCfg %}<th scope="col" abbr="{{ t.name }}" style="--tc:{{ t.color }}"><span>{{ t.name }}<i class="tsw" aria-hidden="true"></i></span></th>{% endfor %}</tr></thead>
+          <thead><tr><th scope="col"><span class="visually-hidden">Theme</span></th>{% for t in themesCfg %}<th scope="col" abbr="{{ t.name }}" title="{{ t.name }}" style="--tc:{{ t.color }}" data-col="{{ loop.index0 }}"><i class="tsw" aria-hidden="true"></i>{{ t.short }}</th>{% endfor %}</tr></thead>
           <tbody>
-          {# Nunjucks has no `loop.parent` — that is Jinja2, and it silently evaluates to
-             undefined, which is why every cell in this table used to render empty. Capture
-             the row index in a variable before entering the inner loop. #}
+          {# Nunjucks has no `loop.parent`: capture the row index before the inner loop. #}
           {% for t in themesCfg %}
             {% set row = loop.index0 %}
-            <tr><th scope="row" style="--tc:{{ t.color }}"><i class="tsw" aria-hidden="true"></i>{{ t.name }}</th>
+            {% set ta = t %}
+            <tr><th scope="row" style="--tc:{{ t.color }}" data-row="{{ row }}"><i class="tsw" aria-hidden="true"></i>{{ t.name }}</th>
             {% for u in themesCfg %}
               {% set n = matrix[row][loop.index0] %}
-              <td{% if row == loop.index0 %} class="diag"{% endif %}{% if n and row != loop.index0 %} class="hot{% if n / matrixMax > 0.55 %} deep{% endif %}" style="--heat:{{ n / matrixMax }}" data-a="{{ t.name }}" data-b="{{ u.name }}" data-n="{{ n }}" tabindex="0" role="button" aria-label="{{ n }} links between {{ t.name }} and {{ u.name }}"{% endif %}>{% if n %}{{ n }}{% endif %}</td>
+              {% if loop.index0 > row %}<td class="mx-up" aria-hidden="true"></td>
+              {% elif n %}<td class="hot{% if row == loop.index0 %} diag{% endif %}" style="--ta:{{ ta.color }};--tb:{{ u.color }};--s:{{ ((n / matrixMax) ** 0.5) if row != loop.index0 else 0.9 }}" data-a="{{ t.name }}" data-b="{{ u.name }}" data-n="{{ n }}" data-row="{{ row }}" data-col="{{ loop.index0 }}" tabindex="0" role="button" aria-label="{{ n }} links between {{ t.name }} and {{ u.name }}"><span class="mx-dot"></span><span class="mx-n">{{ n }}</span></td>
+              {% else %}<td class="mx-zero" data-row="{{ row }}" data-col="{{ loop.index0 }}"><span class="visually-hidden">0</span></td>{% endif %}
             {% endfor %}
             </tr>
           {% endfor %}
           </tbody>
         </table>
+        <div class="mx-tip" id="mxTip" hidden></div>
       </div>
       <div class="mxdetail" id="mxDetail" hidden>
         <div class="mxd-head"><strong id="mxdTitle"></strong><button class="mxd-x" id="mxdClose" type="button" aria-label="Close">&times;</button></div>
         <div class="mxd-list" id="mxdList"></div>
       </div>
-      <p class="pagesec-intro hide-sm" style="margin-top:14px">Click any number to see the pairs behind it. Theology &amp; Faith is left off these axes &mdash; it connects to almost nothing, and an empty row made the grid unreadable.</p>
+      <p class="pagesec-intro hide-sm" style="margin-top:14px">Hover a dot for the strongest pairs behind it; click it to list them all.</p>
       <ul class="matrix-top">
         {% for p in crossPairs | take(6) %}<li><strong>{{ p.n }}</strong> {{ p.a }} &harr; {{ p.b }}</li>{% endfor %}
       </ul>

@@ -1,19 +1,51 @@
 {% extends "_layout.njk" %}
 {# /topics, added Dec 2026 (picked by Alex 22 Dec, still being polished; noindex). Every tag on the shelf as a bubble, sized by how many books carry
    it and coloured by the theme it leans to. Pick one to see its books and the topics that
-   travel with it. A finer grain than the ten themes. #}
+   travel with it. A finer grain than the ten themes.
+   26 Dec 2026 (Alex): laid out once, after the fonts load, then one fade (no popping);
+   labels never break inside a word and always fit their bubble; "kinds of book" tags
+   (src/data/topic-kinds.json) sit under the map; added Rising lately and the per-theme
+   breakdown. #}
 {% block content %}
 <link rel="stylesheet" href="{{ asset('/styles/explore.css') }}">
     <section class="ix-hero">
       <span class="hm-k">Topics</span>
-      <h1>{{ topicCount }} topics, one map</h1>
-      <p class="ix-lede">Themes are the ten big shelves. Topics are the labels on the books themselves. Bigger bubbles carry more books; the colour is the theme each topic leans to.</p>
+      <h1>{{ subjectCount }} subjects, one map</h1>
+      <p class="ix-lede">Themes are the ten big shelves. Topics are the labels on the books themselves. Bigger bubbles carry more books, and the colour is the theme each one leans to. Pick one to see its books.</p>
       <label class="sp-find"><input type="search" id="tpFind" placeholder="Find a topic" autocomplete="off" aria-label="Find a topic"></label>
     </section>
     <div class="tp-layout">
       <div class="tp-map" id="tpMap" aria-label="Topic map"></div>
       <aside class="tp-panel" id="tpPanel" aria-live="polite"><p class="tp-hint">Pick a bubble to see its books.</p></aside>
     </div>
+
+    {% if rising.length %}
+    <section class="tp-sec">
+      <div class="section-head"><h2>Rising lately</h2><span class="sub">subjects where most of the books are from {{ recentFrom }} on</span></div>
+      <div class="tp-rise">
+        {% for t in rising %}<button type="button" class="tp-pick tp-rise-i" data-t="{{ t.t }}" style="--c:{{ t.c }}"><b>{{ t.t }}</b><span class="tp-bar"><i style="width:{{ (100 * t.r / t.n) | round }}%"></i></span><small>{{ t.r }} of {{ t.n }} since {{ recentFrom }}</small></button>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="tp-sec">
+      <div class="section-head"><h2>What each theme is made of</h2><span class="sub">the subjects that lean to each theme, biggest first</span></div>
+      <div class="tp-themes">
+        {% for g in byTheme %}
+        <div class="tp-th" style="--c:{{ g.color }}">
+          <a class="tp-th-h" href="/themes/{{ g.slug }}"><i></i>{{ g.name }} <span aria-hidden="true">&rarr;</span></a>
+          <div class="tp-th-tags">{% for t in g.tags %}<button type="button" class="tp-pick" data-t="{{ t.t }}">{{ t.t }} <small>{{ t.n }}</small></button>{% endfor %}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    {% if kinds.length %}
+    <section class="tp-sec">
+      <div class="section-head"><h2>Kinds of book</h2><span class="sub">labels for the shape of a book rather than its subject</span></div>
+      <div class="tp-kinds">{% for t in kinds %}<button type="button" class="tp-pick" data-t="{{ t.t }}" style="--c:{{ t.c }}">{{ t.t }} <small>{{ t.n }}</small></button>{% endfor %}</div>
+    </section>
+    {% endif %}
     <script type="application/json" id="topicRows">{{ topicRows | safe }}</script>
 {% endblock %}
 {% block scripts %}<script src="{{ asset('/assets/js/ideas.js') }}" defer></script>{% endblock %}

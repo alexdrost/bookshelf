@@ -6,6 +6,7 @@
 // emits with its own page objects. "Pick my next read" (/pick-draft) is parked as a
 // future idea: it is only built with DRAFTS=1.
 // Nothing here writes to src/; it only reads the data build.mjs has already prepared.
+import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
@@ -15,8 +16,9 @@ const J = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
 const namer = (THEME_DISPLAY) => (t) => THEME_DISPLAY.get(t) || t;
 const colorer = (THEME_COLORS) => (t) => THEME_COLORS[t] || THEME_COLORS.Other;
 
-/** /themes: one card per theme, in the editorial order of themes.json (QA holds the hub
- *  to that order), plus the share bar, which is sorted by size and only jumps to cards. */
+/** /themes: one card per theme, ordered by recent reading (26 Dec 2026, Alex): books
+ *  finished in the latest two years first, then size, then the editorial order of
+ *  themes.json. QA holds the hub to the same rule. The share bar is sorted by size. */
 export function themeHubData({ themeIndex, yearsPresent }) {
   const total = themeIndex.reduce((n, t) => n + t.books.length, 0) || 1;
   const cards = themeIndex.map((t) => {
@@ -33,7 +35,12 @@ export function themeHubData({ themeIndex, yearsPresent }) {
       topAuthors, hub, covers: t.books.filter((b) => b.hasCover).slice(0, 6), standouts: t.books.filter((b) => b.standout).length,
     };
   });
-  return { tcards: cards, tbar: cards.slice().sort((a, b) => b.n - a.n) };
+  const recentYears = yearsPresent.filter((y) => /^\d{4}$/.test(String(y))).map(Number).sort((a, b) => b - a).slice(0, 2);
+  cards.forEach((c, i) => { c.recent = c.books.filter((b) => recentYears.includes(+b.yearRead)).length; c.editorial = i; });
+  const byRecent = cards.slice().sort((a, b) => b.recent - a.recent || b.n - a.n || a.editorial - b.editorial);
+  const recentFrom = recentYears[recentYears.length - 1] || '';
+  const recentSpan = recentYears.length > 1 ? `${recentFrom}–${String(recentYears[0]).slice(2)}` : String(recentFrom);
+  return { tcards: byRecent, tbar: cards.slice().sort((a, b) => b.n - a.n), recentFrom, recentSpan };
 }
 
 /** /recommendations: the Notion Standout picks, nothing algorithmic. "If it lands, try
@@ -132,27 +139,44 @@ export async function emitExplorePages(ctx) {
 
   // ------------------------------------------------------------------ The shelf (spines)
   {
+    const dimsFile = path.join(path.dirname(coversDir), 'data/book-dimensions.json');
+    const DIMS = fs.existsSync(dimsFile) ? (JSON.parse(fs.readFileSync(dimsFile, 'utf8')).books || {}) : {};
     const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
     const rows = [];
     for (const b of orderedRead) {
       let col = themeColor((b.themes || [])[0]);
       if (b.hasCover) {
         try {
-          const s = await sharp(path.join(coversDir, `${b.id}.jpg`)).resize(40, 60, { fit: 'fill' }).stats();
-          // the cover's dominant colour, unless it is near-white/near-black paper, then the mean
+          // 26 Dec 2026: the colour comes from the cover's LEFT EDGE (the strip that wraps
+          // onto the spine on most jackets), not the whole front. Dominant colour of that
+          // strip, unless it is near-white/near-black paper, then the strip's mean.
+          const file = path.join(coversDir, `${b.id}.jpg`);
+          const meta = await sharp(file).metadata();
+          const sw = Math.max(2, Math.round((meta.width || 40) * 0.12));
+          const s = await sharp(file).extract({ left: 0, top: 0, width: sw, height: meta.height }).resize(8, 48, { fit: 'fill' }).stats();
           const d = s.dominant, lum = 0.2126 * d.r + 0.7152 * d.g + 0.0722 * d.b;
           col = lum > 232 || lum < 18 ? hex(s.channels[0].mean, s.channels[1].mean, s.channels[2].mean) : hex(d.r, d.g, d.b);
         } catch (e) { /* keep the theme colour */ }
       }
       const d = readDate(b.dateRead);
+      // Real printed size where tools/book-dimensions.mjs found one (cm), else 0: the page
+      // then uses one standard height rather than inventing one.
+      const dim = DIMS[b.id] || {};
+      // Last name on the spine; an organisation gets its initials (Harvard Business Review -> HBR).
+      const lead = String(b.author || '').split(',')[0].trim();
+      const surname = /\b(Review|Press|Institute|Magazine|Times)\b/.test(lead) ? lead.split(/\s+/).map((w) => w[0]).join('') : (lead.split(/\s+/).pop() || '');
       rows.push([b.shortTitle, b.author, b.href, b.id, b.hasCover ? 1 : 0, b.pagesNum || 0, col,
-        themeName((b.themes || [])[0] || 'Other'), themeColor((b.themes || [])[0]), d ? d.getUTCFullYear() : 0, b.dateRead || '', b.standout ? 1 : 0]);
+        themeName((b.themes || [])[0] || 'Other'), themeColor((b.themes || [])[0]), d ? d.getUTCFullYear() : 0, b.dateRead || '', b.standout ? 1 : 0,
+        +dim.h || 0, +dim.t || 0, surname]);
     }
     emit('/shelf', 'shelf.njk', { page: page('/shelf', 'The shelf', 'The Shelf', 'Every book read, spine out, coloured from its own cover.', 'The shelf'), spineRows: J(rows), spineCount: rows.length }, opts);
   }
 
   // ------------------------------------------------------------------ Topics
   {
+    const KINDS = new Set(JSON.parse(fs.readFileSync(path.join(path.dirname(coversDir), 'data/topic-kinds.json'), 'utf8')).kinds.map((k) => k.toLowerCase()));
+    const yrsAll = orderedRead.map((b) => +b.yearRead).filter(Boolean);
+    const recentFrom = Math.max(...yrsAll) - 1;
     const map = new Map();
     for (const b of orderedRead) for (const t of tagList(b)) {
       if (!map.has(t)) map.set(t, { tag: t, books: [], themes: new Map() });
@@ -163,11 +187,22 @@ export async function emitExplorePages(ctx) {
       const top = [...e.themes].sort((a, b) => b[1] - a[1])[0];
       const co = new Map();
       e.books.forEach((b) => tagList(b).forEach((t) => { if (t !== e.tag) co.set(t, (co.get(t) || 0) + 1); }));
+      const yrs = e.books.map((x) => +x.yearRead || 0);
       return { t: e.tag, n: e.books.length, c: top ? themeColor(top[0]) : THEME_COLORS.Other, th: top ? themeName(top[0]) : '',
-        b: e.books.map((x) => [x.shortTitle, x.author, x.href, x.id, x.hasCover ? 1 : 0]),
+        k: KINDS.has(e.tag.toLowerCase()) ? 1 : 0, r: yrs.filter((y) => y >= recentFrom).length,
+        first: Math.min(...yrs.filter(Boolean), 9999), last: Math.max(...yrs, 0),
+        b: e.books.map((x) => [x.shortTitle, x.author, x.href, x.id, x.hasCover ? 1 : 0, +x.yearRead || 0]),
         rel: [...co].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([t]) => t) };
     }).sort((a, b) => b.n - a.n);
-    emit('/topics', 'topics.njk', { page: page('/topics', 'Topics', 'Topics', 'Every topic tag on the shelf, sized by how many books carry it.', 'Topics'), topicRows: J(topics), topicCount: topics.length }, opts);
+    // More on the page (26 Dec 2026, Alex): kinds of book apart from subjects, the subjects
+    // each theme leans on, and what has been rising in the latest two years.
+    const subjects = topics.filter((t) => !t.k), kinds = topics.filter((t) => t.k);
+    const byTheme = themeIndex.map((th) => ({ name: th.name, color: th.color, slug: th.slug,
+      tags: subjects.filter((t) => t.th === th.name).slice(0, 6) })).filter((g) => g.tags.length)
+      .sort((a, b) => b.tags.reduce((n, t) => n + t.n, 0) - a.tags.reduce((n, t) => n + t.n, 0));
+    const rising = subjects.filter((t) => t.r >= 3 && t.r / t.n >= 0.5).sort((a, b) => b.r - a.r || b.r / b.n - a.r / a.n).slice(0, 8);
+    emit('/topics', 'topics.njk', { page: page('/topics', 'Topics', 'Topics', 'Every topic tag on the shelf, sized by how many books carry it.', 'Topics'),
+      topicRows: J(topics), topicCount: topics.length, subjectCount: subjects.length, kinds, byTheme, rising, recentFrom }, opts);
   }
 
   // ------------------------------------------------------------------ Pick my next read (parked)

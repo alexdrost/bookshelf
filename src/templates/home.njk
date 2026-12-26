@@ -75,7 +75,7 @@
 
     {% if currentlyReading.length %}
     <section class="hm-sec hm-phone-only">
-      <div class="hm-head"><h2>Currently reading</h2><a class="hm-more" href="/up-next">Up next <span class="arr" aria-hidden="true">&rarr;</span></a></div>
+      <div class="hm-head"><h2>Currently reading</h2><a class="hm-more" href="/up-next">TBR <span class="arr" aria-hidden="true">&rarr;</span></a></div>
       <div class="rail rail-reading" data-loop>
         {% for b in currentlyReading %}
         <div class="rail-book">{{ cov(b, 100, 150) }}<span class="clamp2">{{ b.shortTitle }}</span></div>

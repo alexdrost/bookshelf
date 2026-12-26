@@ -1,13 +1,15 @@
 {% extends "_layout.njk" %}
-{# /shelf, added Dec 2026 (picked by Alex 22 Dec, still being polished; noindex). Every read book as a spine: thickness from its page count,
-   colour taken from its own cover at build time. Sort by when read, colour, theme or
+{# /shelf, added Dec 2026 (picked by Alex 22 Dec, still being polished; noindex). Every read book as a spine.
+   26 Dec 2026: one continuous shelf with group labels on the plank; thickness from the page
+   count (or printed thickness), height from the printed edition where known, else one
+   standard height; colour from the cover's left edge; author's surname on the spine. Sort by when read, colour, theme or
    length; hover pulls a book out, click opens it. Rendered by ideas.js from #spineRows. #}
 {% block content %}
 <link rel="stylesheet" href="{{ asset('/styles/explore.css') }}">
     <section class="ix-hero">
-      <span class="hm-k">The shelf</span>
+      <span class="hm-k">The Shelf</span>
       <h1>All {{ spineCount }} books, spine out</h1>
-      <p class="ix-lede">Every book I&rsquo;ve finished, as it would sit on a real shelf. Thicker spines are longer books; each colour comes from the book&rsquo;s own cover.</p>
+      <p class="ix-lede">Every book I&rsquo;ve finished, as it would sit on a real shelf, newest on the left. Thicker spines are longer books, and each colour comes from the edge of the book&rsquo;s own cover.</p>
       <div class="sp-tools">
         <div class="seg-toggle" id="spSort" role="group" aria-label="Arrange by">
           <button class="on" data-v="year">By year read</button><button data-v="colour">By colour</button><button data-v="theme">By theme</button><button data-v="length">By length</button>

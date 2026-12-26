@@ -5,7 +5,10 @@
 <meta name="theme-color" content="#15171b" media="(prefers-color-scheme: dark)">
 {# Apply a stored light/dark choice before first paint, so a dark-mode reader never sees a
    light flash. No stored choice means "follow the system", handled purely in CSS. #}
-<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+{# Light/dark follows the visitor's system setting only (the toggle went 26 Dec 2026, Alex).
+   An old stored choice from the toggle is cleared so nobody is stuck on it. ?theme=dark|light
+   previews one mode for review without storing anything. #}
+<script>try{localStorage.removeItem('theme');var t=(location.search.match(/[?&]theme=(dark|light)\b/)||[])[1];if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <title>{{ page.title }}</title>
 
 <meta name="description" content="{{ page.description }}">

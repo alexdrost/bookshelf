@@ -319,6 +319,10 @@ const FRESH_ORDER=["same year","within 1 yr","2\u20133 yrs","4\u201310 yrs","10+
 const FRESH_COLORS={"same year":"#245a96","within 1 yr":"#2e6fb5","2\u20133 yrs":"#5b97d4","4\u201310 yrs":"#9a6b4f","10+ yrs":"#d98c1f"};
 
 let paceMetric="books";
+/* 26 Dec 2026: each panel's h3 states what the chart shows (the "action title"), worked out
+   from the same numbers the chart draws, so it follows the year lens. */
+function setFind(id,html){const el=document.getElementById(id);if(el)el.innerHTML=html;}
+const pctOf=(a,b)=>b?Math.round(100*a/b):0;
 /* Year lists derived from the DATA. These were hardcoded to 2023–2026 and would have
    silently dropped 2027 on 1 January. 2023 stays the floor: it is when the Goodreads
    dates became consistent. */
@@ -381,7 +385,10 @@ function renderAnalytics(){
   const mbk=Array.from({length:12},()=>[]);L.forEach(b=>{const m=/^\d{4}\/(\d{2})/.exec(b.dateRead);if(m)mbk[+m[1]-1].push(b);});
   const months=mbk.map(a=>a.length);const mmax=Math.max(...months,1);const mpeak=months.indexOf(mmax);
   const monAllLabel = LENS.year ? "" : " (all years)";
-  $("#monthBars").innerHTML=months.map((v,i)=>`<div class="mc ${i===mpeak&&v>0?'peakmc':''}" data-mon="${i}"><div class="mb" style="height:${v/mmax*100}%"><span class="ml-v">${v||""}</span></div><span class="ml">${MN[i][0]}</span></div>`).join("");
+  const stackOf=list=>{const c={};list.forEach(b=>{const t=(b.themes&&b.themes[0])||"Other";c[t]=(c[t]||0)+1;});return THEME_ORDER.filter(t=>c[t]).map(t=>`<i style="flex:${c[t]};background:${THEME_COLORS[t]}"></i>`).join("");};
+  $("#monthBars").innerHTML=months.map((v,i)=>`<div class="mc ${i===mpeak&&v>0?'peakmc':''}" data-mon="${i}"><div class="mb mb-stack" style="height:${v/mmax*100}%"><span class="ml-v">${v||""}</span>${stackOf(mbk[i])}</div><span class="ml">${MN[i][0]}</span></div>`).join("");
+  {const mlow=months.indexOf(Math.min(...months));const tot=months.reduce((a,b)=>a+b,0);
+   setFind("monthFind",tot?`${MNF[mpeak]} is the busiest month, with ${mmax} finishes${LENS.year?` in ${LENS.year}`:""}; ${MNF[mlow]} the quietest, with ${months[mlow]}`:"Reading rhythm by month");}
   $$("#monthBars .mc").forEach(el=>{const i=+el.dataset.mon;const list=mbk[i].sort((a,b)=>(b.dateRead||"").localeCompare(a.dateRead||""));bindList(el,MNF[i],months[i]+" finished"+monAllLabel,list);});
   const mYr=$("#monthBarsYr");if(mYr){mYr.textContent=LENS.year?LENS.year:"";mYr.classList.toggle("on",!!LENS.year);}
 
@@ -389,7 +396,9 @@ function renderAnalytics(){
   const wkb=[[],[],[],[],[],[],[]];L.forEach(b=>{const w=weekdayOf(b);if(w>=0)wkb[w].push(b);});
   const wk=wkb.map(a=>a.length);const wmax=Math.max(...wk,1);const wpeak=wk.indexOf(wmax);
   const WDF=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-  $("#weekHeat").innerHTML=wk.map((v,i)=>`<div class="wbcol ${i===wpeak?'peak':''}" data-wd="${i}"><div class="wbar" style="height:${v/wmax*100}%"><span class="wv">${v}</span></div><span class="wl">${WD[i]}</span></div>`).join("");
+  $("#weekHeat").innerHTML=wk.map((v,i)=>`<div class="wbcol ${i===wpeak?'peak':''}" data-wd="${i}"><div class="wbar" style="height:${v/wmax*100}%;background:${v?heatColor(v,wmax):'var(--paper2)'}"><span class="wv">${v}</span></div><span class="wl">${WD[i]}</span></div>`).join("");
+  {const tot=wk.reduce((a,b)=>a+b,0),we=wk[5]+wk[6];
+   setFind("weekFind",tot?`${WDF[wpeak]}s are when books get finished: ${wmax} of ${tot}, or ${pctOf(wmax,tot)}%. Weekends take ${pctOf(we,tot)}%`:"Which day I finish");}
   $$("#weekHeat .wbcol").forEach(el=>{const i=+el.dataset.wd;const list=wkb[i].sort((a,b)=>(b.dateRead||"").localeCompare(a.dateRead||""));bindList(el,WDF[i]+"s",v0(wk[i])+" books finished",list);});
   const wYr=$("#weekHeatYr");if(wYr){wYr.textContent=LENS.year?LENS.year:"";wYr.classList.toggle("on",!!LENS.year);}
 
@@ -399,13 +408,17 @@ function renderAnalytics(){
   // ---- length dist (lens) ----
   const lbk={};L.forEach(b=>{const k=lenBucket(b);if(k)(lbk[k]=lbk[k]||[]).push(b);});const lb={};Object.keys(lbk).forEach(k=>lb[k]=lbk[k].length);
   const lmax=Math.max(...Object.values(lb),1);const lpeak=LEN_ORDER.reduce((p,k)=>((lb[k]||0)>(lb[p]||0)?k:p),LEN_ORDER[0]);
-  $("#lenBars").innerHTML=LEN_ORDER.map(k=>`<div class="mc ${k===lpeak?'peakmc':''}" data-len="${k}"><div class="mb" style="height:${(lb[k]||0)/lmax*100}%"><span class="ml-v">${lb[k]||""}</span></div><span class="ml">${k}</span></div>`).join("");
+  $("#lenBars").innerHTML=LEN_ORDER.map(k=>`<div class="mc ${k===lpeak?'peakmc':''}" data-len="${k}"><div class="mb" style="height:${(lb[k]||0)/lmax*100}%;background:${lb[k]?heatColor(lb[k],lmax):'var(--paper2)'}"><span class="ml-v">${lb[k]||""}</span></div><span class="ml">${k}</span></div>`).join("");
+  {const ps=L.map(num).filter(p=>p>0);const md=Math.round(median(ps));const tot=ps.length;
+   setFind("lenFind",tot?`The typical book runs ${md} pages; ${pctOf(lb[lpeak]||0,tot)}% sit at ${lpeak}`:"Book length distribution");}
   $$("#lenBars .mc").forEach(el=>{const k=el.dataset.len;const list=(lbk[k]||[]).sort((a,b)=>num(b)-num(a));bindList(el,k+" pages",(lb[k]||0)+" books",list);});
 
   // ---- decade (lens) ----
   const deck={};L.forEach(b=>{const d=decadeOf(b);if(d!=null)(deck[d]=deck[d]||[]).push(b);});const dec={};Object.keys(deck).forEach(d=>dec[d]=deck[d].length);
   const dk=Object.keys(dec).map(Number).sort((a,b)=>a-b);const dmax=Math.max(...Object.values(dec),1);const dpeak=dk.reduce((p,d)=>(dec[d]>dec[p]?d:p),dk[0]);
-  $("#decadeBars").innerHTML=dk.map(d=>`<div class="mc ${d===dpeak?'peakmc':''}" data-dec="${d}"><div class="mb" style="height:${dec[d]/dmax*100}%"><span class="ml-v">${dec[d]||""}</span></div><span class="ml">'${String(d).slice(2)}</span></div>`).join("");
+  $("#decadeBars").innerHTML=dk.map(d=>`<div class="mc ${d===dpeak?'peakmc':''}" data-dec="${d}"><div class="mb" style="height:${dec[d]/dmax*100}%;background:${heatColor(dec[d],dmax)}"><span class="ml-v">${dec[d]||""}</span></div><span class="ml">'${String(d).slice(2)}</span></div>`).join("");
+  {const tot=dk.reduce((n,d)=>n+dec[d],0),recent=dk.filter(d=>d>=2010).reduce((n,d)=>n+dec[d],0);
+   setFind("decFind",tot?`${pctOf(recent,tot)}% of these books came out in 2010 or later; the ${dpeak}s lead with ${dec[dpeak]}`:"When my books were published");}
   $$("#decadeBars .mc").forEach(el=>{const d=+el.dataset.dec;const list=(deck[d]||[]).sort((a,b)=>(parseInt(a.yearPub)||0)-(parseInt(b.yearPub)||0));bindList(el,d+"s",dec[d]+" books published",list);});
 
   // ---- freshness (lens) ----
@@ -413,6 +426,7 @@ function renderAnalytics(){
   const ftot=Object.values(fb).reduce((a,b)=>a+b,0)||1;
   $("#freshBar").innerHTML=FRESH_ORDER.filter(k=>fb[k]).map(k=>{const pct=fb[k]/ftot*100;return `<div class="freshseg" data-f="${k}" style="flex:${fb[k]};background:${FRESH_COLORS[k]}">${pct>7?Math.round(pct)+"%":""}</div>`;}).join("");
   $$("#freshBar .freshseg").forEach(el=>{const k=el.dataset.f;const list=(fbk[k]||[]).sort((a,b)=>(b.dateRead||"").localeCompare(a.dateRead||""));bindList(el,"Read "+k+" after publication",fb[k]+" books",list);});
+  {const yr=(fb["same year"]||0)+(fb["within 1 yr"]||0);setFind("freshFind",ftot>1?`${pctOf(yr,ftot)}% of books are read within a year of publication`:"How fresh are the books I read?");}
   $("#freshLegend").innerHTML=FRESH_ORDER.filter(k=>fb[k]).map(k=>`<div class="it"><span class="sw" style="background:${FRESH_COLORS[k]}"></span>${k} &middot; ${fb[k]}</div>`).join("");
 
   renderRecords(L);
@@ -481,7 +495,7 @@ function renderCompare(){
 
 function renderThemeDyn(){
   const yShare=(y)=>{const l=periodBooks(y);const tot=l.length||1;const c={};l.forEach(b=>b.themes.forEach(t=>c[t]=(c[t]||0)+1));const s={};THEME_ORDER.forEach(t=>s[t]=(c[t]||0)/tot);return s;};
-  const allYears=yearsFrom("2023").filter(y=>periodBooks(y).length);
+  const allYears=yearsFrom(YEAR_FLOOR).filter(y=>periodBooks(y).length);
   const cap=$("#dynCap");
 
   if(LENS.year && LENS.year!==PRE_LABEL){
@@ -491,6 +505,7 @@ function renderThemeDyn(){
     const cur=yShare(LENS.year), pr=prev?yShare(prev):null;
     if(cap)cap.innerHTML=prev?`Change in each theme&rsquo;s share, ${prev} &rarr; <strong>${LENS.year}</strong>.`:`Each theme&rsquo;s share of my reading in <strong>${LENS.year}</strong>.`;
     const rows=THEME_ORDER.map(t=>({t,b:cur[t],d:pr?(cur[t]-pr[t]):cur[t]})).filter(r=>r.b||(pr&&pr[r.t])).sort((a,b)=>b.d-a.d);
+    if(rows.length)setFind("dynFind",prev?`${esc(tname(rows[0].t))} rose most from ${prev} to ${LENS.year}`:`${esc(tname(rows[0].t))} led ${LENS.year}`);
     $("#themeDyn").innerHTML=rows.map(r=>{
       const pp=Math.round(r.d*100);const share=Math.round(r.b*100);
       const arrow=prev?(pp>0?"\u25b2":pp<0?"\u25bc":"\u2014"):"\u00b7";
@@ -508,6 +523,7 @@ function renderThemeDyn(){
       return {t,seq,net,present:seq.some(v=>v>0)};
     }).filter(r=>r.present).sort((a,b)=>b.net-a.net);
     const smax=Math.max(...rows.flatMap(r=>r.seq),0.01);
+    if(rows.length){const up=rows[0],dn=rows[rows.length-1];setFind("dynFind",`${esc(tname(up.t))} gained the most share since ${allYears[0]} (${Math.round(up.net*100)>0?"+":""}${Math.round(up.net*100)} pts); ${esc(tname(dn.t))} lost the most (${Math.round(dn.net*100)} pts)`);}
     $("#themeDyn").innerHTML=rows.map(r=>{
       const pp=Math.round(r.net*100);const arrow=pp>0?"\u25b2":pp<0?"\u25bc":"\u2014";
       const cls=pp>0?"up":pp<0?"down":"flat";
@@ -560,41 +576,71 @@ function renderHeatmap(L){
   if(LENS.year){ renderHeatDays(L); }
   else { renderHeatMonths(L); }
 }
+/* Reading calendar colours (26 Dec 2026, Alex: "a cool heat map ... not really red unless
+   it's zero books"). A yellow-green-blue ramp from a light month to the busiest one, and red
+   only for a month with nothing finished. The day view uses the same ramp; an empty week is
+   normal there, so it stays a plain cell instead of turning red. */
+const HEAT_STOPS = ['#eef7b6', '#c4e6a8', '#86cdb6', '#47b2c2', '#2490c0', '#2364a8', '#253a8c'];
+const HEAT_ZERO = '#e0544a';
+function heatMix(a, b, f) {
+  const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const A = p(a), B = p(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * f).toString(16).padStart(2, '0')).join('');
+}
+function heatColor(n, cmax) {
+  const t = Math.max(0, Math.min(1, cmax > 1 ? (n - 1) / (cmax - 1) : 1)) * (HEAT_STOPS.length - 1);
+  const i = Math.min(HEAT_STOPS.length - 2, Math.floor(t));
+  return heatMix(HEAT_STOPS[i], HEAT_STOPS[i + 1], t - i);
+}
+const heatInk = (n, cmax) => (cmax > 1 && (n - 1) / (cmax - 1) > 0.5 ? '#fff' : '#1d2a33');
+function heatLegend(cmax, zeroToo) {
+  const sw = [1, Math.round(cmax * 0.33), Math.round(cmax * 0.66), cmax].filter((v, i, a) => v >= 1 && a.indexOf(v) === i)
+    .map((v) => `<span class="sw" style="background:${heatColor(v, cmax)}" title="${v} book${v === 1 ? '' : 's'}"></span>`).join('');
+  return (zeroToo ? `<span class="sw" style="background:${HEAT_ZERO}" title="no books"></span> None &nbsp;` : '') + `1 ${sw} ${cmax}`;
+}
 function renderHeatMonths(L){
-  var _hc=document.getElementById("heatCap");if(_hc)_hc.innerHTML='Books finished each month since 2023 \u2014 darker means more. <span class="hint">Pick a year above to switch to a day view.</span>';
+  var _hc=document.getElementById("heatCap");if(_hc)_hc.innerHTML='Books finished each month since '+YEAR_FLOOR+'. Lighter is a quieter month, deep blue the busiest, and red means none. <span class="hint">Pick a year above to switch to a week view.</span>';
   const MNs=["J","F","M","A","M","J","J","A","S","O","N","D"];
   const MNF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const floor=String(YEAR_FLOOR);
   const cells={}; // 'YYYY/MM' -> books[]
-  L.forEach(b=>{const m=/^(\d{4})\/(\d{2})/.exec(b.dateRead||"");if(m&&m[1]>="2023"){const k=m[1]+"/"+m[2];(cells[k]=cells[k]||[]).push(b);}});
-  const years=yearsFrom("2023").map(Number).filter(y=>L.some(b=>(b.yearRead||"")===String(y)));
-  if(!years.length){$("#heatGrid").innerHTML='<div class="sd-empty" style="grid-column:1/-1">No dated books since 2023 in this lens.</div>';$("#heatScale").innerHTML="";return;}
+  L.forEach(b=>{const m=/^(\d{4})\/(\d{2})/.exec(b.dateRead||"");if(m&&m[1]>=floor){const k=m[1]+"/"+m[2];(cells[k]=cells[k]||[]).push(b);}});
+  const years=yearsFrom(floor).map(Number).filter(y=>L.some(b=>(b.yearRead||"")===String(y)));
+  if(!years.length){$("#heatGrid").innerHTML='<div class="sd-empty" style="grid-column:1/-1">No dated books since '+floor+' in this lens.</div>';$("#heatScale").innerHTML="";return;}
   const cmax=Math.max(...Object.values(cells).map(a=>a.length),1);
-  const col=n=>!n?"var(--paper2)":`color-mix(in srgb,var(--blue) ${Math.round(18+82*(n/cmax))}%,transparent)`;
   const today=new Date(); const cy=today.getFullYear(), cm=today.getMonth()+1;
-  let html='<div class="hm-grid" id="hmGrid"><div class="hm-hh"></div>'+MNs.map(m=>`<div class="hm-hh">${m}</div>`).join("");
+  // months before the first dated read of the first year are not "zero", they are before the record
+  const firstKey=Object.keys(cells).sort()[0]||"";
+  let zeros=0;
+  let html='<div class="hm-grid hm-heat" id="hmGrid"><div class="hm-hh"></div>'+MNs.map(m=>`<div class="hm-hh">${m}</div>`).join("");
   years.forEach(y=>{
     html+=`<div class="hm-yl">${y}</div>`;
     for(let mo=1;mo<=12;mo++){
       const k=y+"/"+String(mo).padStart(2,"0");const list=cells[k]||[];const n=list.length;
-      const future=(y>cy)||(y===cy&&mo>cm);
-      const tcolor=n&&(n/cmax>0.55)?"#fff":"var(--muted)";
-      html+=`<div class="hm-cell" data-k="${k}" data-mo="${mo}" data-y="${y}" style="background:${future?'transparent':col(n)};color:${tcolor};${future?'opacity:.25':''}">${n||""}</div>`;
+      const future=(y>cy)||(y===cy&&mo>cm), before=k<firstKey;
+      if(future||before){html+=`<div class="hm-cell hm-off" data-k="${k}"></div>`;continue;}
+      if(!n)zeros++;
+      const bg=n?heatColor(n,cmax):HEAT_ZERO, ink=n?heatInk(n,cmax):"#fff";
+      html+=`<div class="hm-cell${n?"":" hm-zero"}" data-k="${k}" data-mo="${mo}" data-y="${y}" data-n="${n}" style="background:${bg};color:${ink}" title="${MNF[mo-1]} ${y}: ${n||"no"} book${n===1?"":"s"}">${n}</div>`;
     }
   });
   html+="</div>";
   $("#heatGrid").innerHTML=html;
-  $$("#heatGrid .hm-cell").forEach(el=>{
+  $$("#heatGrid .hm-cell[data-mo]").forEach(el=>{
     const k=el.dataset.k;const list=(cells[k]||[]).sort((a,b)=>(a.dateRead||"").localeCompare(b.dateRead||""));
     const mo=+el.dataset.mo,y=el.dataset.y; if(!list.length)return;
     bindList(el,MNF[mo-1]+" "+y,list.length+" book"+(list.length===1?"":"s")+" finished",list);
   });
-  $("#heatScale").innerHTML=`Fewer <span class="sw" style="background:var(--paper2)"></span><span class="sw" style="background:color-mix(in srgb,var(--blue) 35%,transparent)"></span><span class="sw" style="background:color-mix(in srgb,var(--blue) 70%,transparent)"></span><span class="sw" style="background:var(--blue)"></span> More \u00b7 peak month = ${cmax} books`;
+  $("#heatScale").innerHTML=heatLegend(cmax,zeros>0)+` \u00b7 peak month = ${cmax} books`;
+  {const pk=Object.keys(cells).sort((a,b)=>cells[b].length-cells[a].length||a.localeCompare(b))[0];
+   const pkLab=pk?MNF[+pk.slice(5,7)-1]+" "+pk.slice(0,4):"";
+   setFind("heatFind",`${pkLab} was the busiest month, with ${cmax} books${zeros?`. ${zeros} month${zeros===1?"":"s"} had none`:", and no month went empty"}`);}
 }
 function renderHeatDays(L){
   // Single-year lens -> 12 months across, 4 week-buckets down. Each cell = books finished
   // in that week of that month (week 1 = days 1-7, 2 = 8-14, 3 = 15-21, 4 = 22-end).
   const yr=parseInt(LENS.year)||new Date().getFullYear();
-  var _hc=document.getElementById("heatCap");if(_hc)_hc.innerHTML='Each column is a month of '+yr+', split into four weeks \u2014 darker means more books finished that week. <span class="hint">Hover a cell for the titles. Pick another year above, or clear the year for the all-years view.</span>';
+  var _hc=document.getElementById("heatCap");if(_hc)_hc.innerHTML='Each column is a month of '+yr+', split into four weeks \u2014 deeper blue means more books finished that week. <span class="hint">Hover a cell for the titles. Pick another year above, or clear the year for the all-years view.</span>';
   const pad=x=>String(x).padStart(2,"0");
   const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const MNF=["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -608,7 +654,7 @@ function renderHeatDays(L){
   const counts=Object.values(cells).map(a=>a.length);
   if(!counts.length){$("#heatGrid").style.gridTemplateColumns="";$("#heatGrid").innerHTML='<div class="sd-empty">No dated books in '+yr+'.</div>';$("#heatScale").innerHTML="";return;}
   const cmax=Math.max(...counts,1);
-  const col=n=>!n?"var(--paper2)":`color-mix(in srgb,var(--blue) ${Math.round(18+82*(n/cmax))}%,transparent)`;
+  const col=n=>!n?"var(--paper2)":heatColor(n,cmax);
   const today=new Date(); today.setHours(0,0,0,0);
   const peakMonthCount=(()=>{const mt={};Object.keys(cells).forEach(k=>{const mo=+k.split(":")[0];mt[mo]=(mt[mo]||0)+cells[k].length;});return Math.max(...Object.values(mt),0);})();
   // header row: month labels
@@ -630,7 +676,8 @@ function renderHeatDays(L){
     const mo=+el.dataset.mo, wk=+el.dataset.wk;
     bindList(el,`${MNF[mo-1]} ${WKLAB[wk]}, ${yr}`,list.length+" book"+(list.length===1?"":"s")+" finished",list.slice().sort((a,b)=>(a.dateRead||"").localeCompare(b.dateRead||"")));
   });
-  $("#heatScale").innerHTML=`Fewer <span class="sw" style="background:var(--paper2)"></span><span class="sw" style="background:color-mix(in srgb,var(--blue) 35%,transparent)"></span><span class="sw" style="background:color-mix(in srgb,var(--blue) 70%,transparent)"></span><span class="sw" style="background:var(--blue)"></span> More \u00b7 busiest week = ${cmax} book${cmax===1?"":"s"} \u00b7 busiest month = ${peakMonthCount} book${peakMonthCount===1?"":"s"}`;
+  setFind("heatFind",`In ${yr}, the busiest month had ${peakMonthCount} books and the busiest week ${cmax}`);
+  $("#heatScale").innerHTML=heatLegend(cmax,false)+` \u00b7 busiest week = ${cmax} book${cmax===1?"":"s"} \u00b7 busiest month = ${peakMonthCount} book${peakMonthCount===1?"":"s"}`;
 }
 let paceGran="month";
 function renderPace(){
@@ -716,7 +763,7 @@ function renderLagBars() {
   const max = Math.max(...buckets.map((b) => b.books.length), 1);
   const peak = buckets.reduce((p, c) => (c.books.length > p.books.length ? c : p), buckets[0]);
   host.innerHTML = buckets.map((b) =>
-    `<div class="mc ${b === peak ? 'peakmc' : ''}" data-lag="${b.label}"><div class="mb" style="height:${b.books.length / max * 100}%"><span class="ml-v">${b.books.length || ''}</span></div><span class="ml">${b.label}</span></div>`
+    `<div class="mc ${b === peak ? 'peakmc' : ''}" data-lag="${b.label}"><div class="mb" style="height:${b.books.length / max * 100}%;background:${b.books.length ? heatColor(b.books.length, max) : 'var(--paper2)'}"><span class="ml-v">${b.books.length || ''}</span></div><span class="ml">${b.label}</span></div>`
   ).join('');
   host.querySelectorAll('.mc').forEach((el) => {
     const b = buckets.find((x) => x.label === el.dataset.lag);
@@ -725,6 +772,10 @@ function renderLagBars() {
 }
 
 function renderCumulative() {
+  /* 26 Dec 2026 (Alex: "would be cool to see a colouration behind there by theme"):
+     the running total is now a stack of the ten themes (each book's first theme), with
+     the total line on top. Hover anywhere on the chart for the split at that month. Still
+     runs from the first dated read, the one chart on the page that goes back before 2021. */
   const svg = $('#cumChart');
   if (!svg) return;
   const byMonth = new Map();
@@ -733,38 +784,48 @@ function renderCumulative() {
     const m = /^(\d{4})\/(\d{2})/.exec(b.dateRead || '');
     const p = parseInt(b.pages, 10);
     if (!m || !isFinite(p) || p <= 0) continue;
-    const k = m[1] + '-' + m[2];
-    byMonth.set(k, (byMonth.get(k) || 0) + p);
+    const k = m[1] + '-' + m[2], th = (b.themes && b.themes[0]) || 'Other';
+    if (!byMonth.has(k)) byMonth.set(k, {});
+    const o = byMonth.get(k); o[th] = (o[th] || 0) + p;
   }
   const keys = [...byMonth.keys()].sort();
   if (!keys.length) return;
-  let run = 0;
-  const pts = keys.map((k) => ({ k, v: (run += byMonth.get(k)) }));
-  // Drawn in the chart's REAL pixel width. With a fixed 800-wide viewBox and
-  // preserveAspectRatio="none", a phone squeezed the text to ~40% of its width: the axis
-  // labels were unreadable slivers. Now text is true size at every width, and the year
-  // spacing rule below thins the ticks on a narrow screen by itself.
-  const W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 800), H = 220;
+  const totals = {};
+  byMonth.forEach((o) => { for (const t in o) totals[t] = (totals[t] || 0) + o[t]; });
+  // biggest theme at the bottom of the stack, so the base reads steady
+  const order = Object.keys(totals).sort((a, b) => totals[b] - totals[a]);
+  const run = {}; order.forEach((t) => { run[t] = 0; });
+  const pts = keys.map((k) => {
+    const o = byMonth.get(k); order.forEach((t) => { run[t] += o[t] || 0; });
+    const snap = {}; let v = 0; order.forEach((t) => { snap[t] = run[t]; v += run[t]; });
+    return { k, v, s: snap };
+  });
+  const W = Math.max(300, Math.round(svg.getBoundingClientRect().width) || 800), H = 240;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const narrow = W < 560;
   const padL = narrow ? 44 : 56, padR = 16, padT = 18, padB = 34;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const max = pts[pts.length - 1].v;
-  // x is TIME, not the index of a month with books: the sparse early years used to
-  // bunch up at the left edge and print their labels on top of each other ("20192020").
   const mIdx = (k) => +k.slice(0, 4) * 12 + (+k.slice(5, 7) - 1);
   const m0 = mIdx(pts[0].k), mSpan = Math.max(1, mIdx(pts[pts.length - 1].k) - m0);
   const x = (i) => padL + plotW * (pts.length < 2 ? 0.5 : (mIdx(pts[i].k) - m0) / mSpan);
   const y = (v) => padT + plotH * (1 - v / max);
+  // stacked bands, bottom up
+  let bands = '';
+  const base = pts.map(() => 0);
+  order.forEach((t) => {
+    const top = pts.map((p, i) => base[i] + p.s[t]);
+    const up = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(top[i]).toFixed(1)}`).join(' ');
+    const down = pts.map((p, i) => `L${x(pts.length - 1 - i).toFixed(1)} ${y(base[pts.length - 1 - i]).toFixed(1)}`).join(' ');
+    bands += `<path class="cum-band" data-t="${esc(t)}" d="${up} ${down} Z" fill="${THEME_COLORS[t] || THEME_COLORS.Other}"/>`;
+    top.forEach((v, i) => { base[i] = v; });
+  });
   const line = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
-  const area = `M${x(0)} ${H - padB} ` + pts.map((p, i) => 'L' + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ') + ` L${x(pts.length - 1)} ${H - padB} Z`;
   const gl = [0, 0.5, 1].map((f) => {
     const gy = padT + plotH * f;
     const gv = Math.round(max * (1 - f));
     return `<line class="gl" x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}"/><text class="axl" x="${padL - 8}" y="${gy + 4}" text-anchor="end">${gv >= 1000 ? Math.round(gv / 1000) + 'k' : gv}</text>`;
   }).join('');
-  // One label per year, at January of that year on the time axis, skipped if it would
-  // land within 52 units of the previous one.
   let xl = '', lastX = -1e9;
   const y0 = +pts[0].k.slice(0, 4), y1 = +pts[pts.length - 1].k.slice(0, 4);
   for (let yr = y0; yr <= y1; yr++) {
@@ -773,8 +834,37 @@ function renderCumulative() {
     lastX = xx;
     xl += `<text class="axl" x="${xx.toFixed(1)}" y="${H - padB + 20}" text-anchor="${xx <= padL + 1 ? 'start' : 'middle'}">${yr}</text>`;
   }
-  svg.innerHTML = `<defs><linearGradient id="cumgrad" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#2e6fb5" stop-opacity=".35"/><stop offset="100%" stop-color="#2e6fb5" stop-opacity="0"/></linearGradient></defs>` +
-    `${gl}<path class="area" d="${area}" fill="url(#cumgrad)"/><path class="ln" d="${line}"/>${xl}`;
+  svg.innerHTML = `${gl}<g class="cum-bands">${bands}</g><path class="ln" d="${line}"/><line class="cum-guide" x1="0" x2="0" y1="${padT}" y2="${H - padB}" visibility="hidden"/>${xl}<rect class="cum-hit" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"/>`;
+  // legend, biggest first
+  {
+    const ly = pts[pts.length - 1].k.slice(0, 4), before = pts.filter((p) => p.k.slice(0, 4) < ly).pop();
+    const yrPages = pts[pts.length - 1].v - (before ? before.v : 0);
+    setFind('cumFind', `${max.toLocaleString('en-US')} pages since ${pts[0].k.slice(0, 4)}, ${yrPages.toLocaleString('en-US')} of them in ${ly}; ${esc(tname(order[0]))} is the biggest layer`);
+  }
+  const lg = $('#cumLegend');
+  if (lg) lg.innerHTML = order.map((t) => `<div class="it" data-t="${esc(t)}"><span class="sw" style="background:${THEME_COLORS[t] || THEME_COLORS.Other}"></span>${esc(tname(t))} <small>${Math.round(100 * totals[t] / max)}%</small></div>`).join('');
+  // hover: nearest month, split by theme
+  let tip = document.getElementById('cumTip');
+  if (!tip) { tip = document.createElement('div'); tip.id = 'cumTip'; tip.className = 'cum-tip'; tip.hidden = true; document.body.appendChild(tip); }
+  const guide = svg.querySelector('.cum-guide'), hit = svg.querySelector('.cum-hit');
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const move = (e) => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width);
+    let bi = 0, bd = 1e9; pts.forEach((p, i) => { const d = Math.abs(x(i) - px); if (d < bd) { bd = d; bi = i; } });
+    const p = pts[bi], gx = x(bi).toFixed(1);
+    guide.setAttribute('x1', gx); guide.setAttribute('x2', gx); guide.setAttribute('visibility', 'visible');
+    const rows = order.filter((t) => p.s[t]).map((t) => `<div><i style="background:${THEME_COLORS[t] || THEME_COLORS.Other}"></i>${esc(tname(t))}<b>${p.s[t].toLocaleString('en-US')}</b></div>`).join('');
+    tip.innerHTML = `<strong>${MON[+p.k.slice(5, 7) - 1]} ${p.k.slice(0, 4)}</strong><em>${p.v.toLocaleString('en-US')} pages so far</em>${rows}`;
+    tip.hidden = false;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, e.clientX + 16)) + 'px';
+    tip.style.top = Math.max(8, Math.min(innerHeight - th - 8, e.clientY - th / 2)) + 'px';
+  };
+  const leave = () => { tip.hidden = true; guide.setAttribute('visibility', 'hidden'); };
+  hit.addEventListener('mousemove', move);
+  hit.addEventListener('mouseleave', leave);
+  hit.addEventListener('touchstart', (e) => { if (e.touches[0]) move(e.touches[0]); }, { passive: true });
+  window.addEventListener('scroll', leave, { passive: true });
 }
 
 let _cumResize = null;

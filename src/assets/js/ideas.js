@@ -39,15 +39,20 @@
       var mx = Math.max(R, G, B), mn = Math.min(R, G, B), d = mx - mn, h = 0;
       if (d) { h = mx === R ? ((G - B) / d) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4; h = (h * 60 + 360) % 360; }
       return { t: r[0], a: r[1], href: r[2], id: r[3], has: r[4], p: r[5], col: col, fg: L > 0.55 ? '#1d1a16' : '#fbf8f2',
-        th: r[7], thc: r[8], y: r[9], d: r[10], st: r[11], hue: h, sat: mx ? d / mx : 0, L: L,
-        w: r[5] ? Math.max(13, Math.min(46, 9 + r[5] / 16)) : 22, hh: 134 + hash(r[3]) % 44 };
+        th: r[7], thc: r[8], y: r[9], d: r[10], st: r[11], hue: h, sat: mx ? d / mx : 0, L: L, sn: r[14] || '',
+        // 26 Dec 2026 (Alex: "accurate to the extent we can be"). 6.67px per cm. Thickness is
+        // the printed thickness when tools/book-dimensions.mjs found it, else the page count
+        // on one straight scale (no cap, so a 1,388-page book is clearly the fattest).
+        // Height is the printed height when known, else one standard 24 cm: never random.
+        w: r[13] ? Math.max(10, r[13] * 6.67) : r[5] ? 7 + r[5] * 0.045 : 22,
+        hh: r[12] ? Math.max(110, Math.min(176, r[12] * 6.67)) : 160, real: !!r[12] };
     });
     var mode = 'year';
     var groupsFor = function () {
       var g = [], by = {};
       var add = function (k, label, b, c) { if (!by[k]) { by[k] = { label: label, c: c, list: [] }; g.push(by[k]); } by[k].list.push(b); };
       if (mode === 'year') {
-        books.slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; })
+        books.slice().sort(function (a, b) { return a.d > b.d ? -1 : a.d < b.d ? 1 : 0; })
           .forEach(function (b) { add(b.y || 0, b.y ? String(b.y) : 'Undated', b); });
         g.sort(function (a, b) { return (b.label === 'Undated' ? -1 : +b.label) - (a.label === 'Undated' ? -1 : +a.label); });
       } else if (mode === 'theme') {
@@ -63,14 +68,16 @@
       }
       return g;
     };
+    /* One continuous shelf (26 Dec 2026, Alex): no gaps or headings between groups. Where a
+       new year (or theme) starts, a small label is stamped on the plank under it. */
     var draw = function () {
-      var i = 0;
-      wall.innerHTML = groupsFor().map(function (g) {
-        return '<section class="sp-shelf"><h2' + (g.c ? ' style="--c:' + g.c + '"' : '') + '>' + esc(g.label) + ' <span>' + g.list.length + ' books</span></h2><div class="sp-row">' +
+      var gs = groupsFor(), many = gs.length > 1;
+      wall.innerHTML = '<div class="sp-row">' + gs.map(function (g) {
+        return (many ? '<span class="sp-mark"' + (g.c ? ' style="--c:' + g.c + '"' : '') + ' title="' + esc(g.label) + ': ' + g.list.length + ' books"><b>' + esc(g.label) + '</b><small>' + g.list.length + '</small></span>' : '') +
           g.list.map(function (b) {
-            return '<a class="sp' + (b.st ? ' st' : '') + '" href="' + b.href + '" data-k="' + books.indexOf(b) + '" style="--w:' + b.w.toFixed(1) + 'px;--h:' + b.hh + 'px;--bg:' + b.col + ';--fg:' + b.fg + ';--d:' + Math.min(i++ * 4, 900) + 'ms"><span>' + esc(b.t) + '</span></a>';
-          }).join('') + '</div></section>';
-      }).join('');
+            return '<a class="sp' + (b.st ? ' st' : '') + '" href="' + b.href + '" data-k="' + books.indexOf(b) + '" style="--w:' + b.w.toFixed(1) + 'px;--h:' + b.hh.toFixed(0) + 'px;--bg:' + b.col + ';--fg:' + b.fg + '"><span>' + esc(b.t) + '</span>' + (b.sn && b.w >= 15 ? '<em>' + esc(b.sn) + '</em>' : '') + '</a>';
+          }).join('');
+      }).join('') + '</div>';
       if (!calm) { wall.classList.remove('go'); void wall.offsetWidth; wall.classList.add('go'); }
       applyFind();
     };
@@ -193,43 +200,104 @@
     $('#pkReset').addEventListener('click', function () { $('#pkQ').classList.remove('asked'); out.hidden = true; shown = {}; $('#pkQ').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); });
   }
 
-  /* ---------------------------------------------------------------- Topics */
+  /* ---------------------------------------------------------------- Topics
+     26 Dec 2026 (Alex: "choppy when it loaded", "words broken"): the layout is worked out
+     once, after the web fonts are ready, with every label measured so it fits its bubble
+     on whole words (a hyphen or a short token like the 6 in "January 6" never breaks).
+     The map is hidden until then and comes in with one fade. Kinds of book are listed
+     under the map, not drawn as bubbles. */
   var topics = data('topicRows');
   if (topics) {
     var map = $('#tpMap'), panel = $('#tpPanel'), tfind = $('#tpFind'), byT = {};
     topics.forEach(function (t) { byT[t.t] = t; });
+    var subj = topics.filter(function (t) { return !t.k; });
+    var mctx = document.createElement('canvas').getContext('2d');
+    var FONT = function (px) { return '650 ' + px + 'px Inter, system-ui, sans-serif'; };
+    // Words a label may wrap between: spaces only. A hyphen never breaks, and a token of
+    // one or two characters stays glued to the word before it ("January 6").
+    var words = function (s) {
+      var w = s.replace(/-/g, '\u2011').split(/\s+/), out = [];
+      w.forEach(function (x) { if (out.length && x.length <= 2) out[out.length - 1] += '\u00a0' + x; else out.push(x); });
+      return out;
+    };
+    var wrap = function (ws, px, maxW) {
+      mctx.font = FONT(px);
+      var lines = [], line = '', wid = 0;
+      ws.forEach(function (w) {
+        var t = line ? line + ' ' + w : w;
+        if (line && mctx.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t;
+      });
+      if (line) lines.push(line);
+      lines.forEach(function (l) { wid = Math.max(wid, mctx.measureText(l).width); });
+      return { lines: lines, w: wid };
+    };
+    /* The biggest font, from a size that suits the bubble down to a floor, whose wrapped
+       block (plus the count line) fits inside the circle. Returns null if nothing fits. */
+    var fitLabel = function (t, r) {
+      var ws = words(t.t), start = Math.max(11.5, Math.min(17, r / 3.2));
+      for (var px = start; px >= 11.5; px -= 0.5) {
+        var tries = [1.7, 1.45, 1.2];
+        for (var j = 0; j < tries.length; j++) {
+          var L = wrap(ws, px, r * tries[j]);
+          var h = L.lines.length * px * 1.12 + px * 0.82 * 1.15 + 2;
+          var hw = L.w / 2 + 3, hh = h / 2 + 3;
+          if (hw * hw + hh * hh <= r * r) return { px: px, lines: L.lines };
+        }
+      }
+      return null;
+    };
+    var cache = {};
     var lay = function () {
       var W = map.clientWidth, phone = W < 640;
       map.classList.toggle('pills', phone);
       if (phone) {
         map.style.height = '';
-        map.innerHTML = topics.map(function (t, i) {
-          return '<button type="button" class="tp-b" data-t="' + esc(t.t) + '" style="--c:' + t.c + ';--fs:' + (0.74 + Math.min(t.n, 29) / 29 * 0.5).toFixed(2) + 'rem;--d:' + i * 8 + 'ms">' + esc(t.t) + ' <small>' + t.n + '</small></button>';
+        map.innerHTML = subj.map(function (t) {
+          return '<button type="button" class="tp-b" data-t="' + esc(t.t) + '" style="--c:' + t.c + ';--fs:' + (0.74 + Math.min(t.n, 29) / 29 * 0.5).toFixed(2) + 'rem">' + esc(t.t) + ' <small>' + t.n + '</small></button>';
         }).join('');
         return;
       }
-      var placed = [], k = W / 1100;
-      topics.forEach(function (t) {
-        var r = (30 + Math.sqrt(t.n) * 10.5) * Math.max(0.8, Math.min(1, k)), a = 0, x = 0, y = 0;
-        for (var s = 0; s < 20000; s++) {
-          var rad = 3 * a;
-          x = Math.cos(a) * rad * 1.75; y = Math.sin(a) * rad;
-          var ok = true;
-          for (var j = 0; j < placed.length; j++) { var p = placed[j], dx = p.x - x, dy = p.y - y; if (dx * dx + dy * dy < (p.r + r + 5) * (p.r + r + 5)) { ok = false; break; } }
-          if (ok) break;
-          a += 0.07;
-        }
-        placed.push({ x: x, y: y, r: r, t: t });
-      });
+      var k = Math.max(0.8, Math.min(1, W / 1100));
+      if (!cache[k]) {
+        var placed = [];
+        subj.forEach(function (t) {
+          var r = (30 + Math.sqrt(t.n) * 10.5) * k, lab = fitLabel(t, r);
+          while (!lab) { r += 2; lab = fitLabel(t, r); }        // grow the bubble, never break a word
+          var a = 0, x = 0, y = 0;
+          for (var s = 0; s < 40000; s++) {
+            var rad = 3 * a;
+            x = Math.cos(a) * rad * 1.75; y = Math.sin(a) * rad;
+            var ok = true;
+            for (var j = 0; j < placed.length; j++) { var p = placed[j], dx = p.x - x, dy = p.y - y, m = p.r + r + 5; if (dx * dx + dy * dy < m * m) { ok = false; break; } }
+            if (ok) break;
+            a += 0.07;
+          }
+          placed.push({ x: x, y: y, r: r, t: t, lab: lab });
+        });
+        cache[k] = placed;
+      }
+      var pl = cache[k];
       var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      placed.forEach(function (p) { minX = Math.min(minX, p.x - p.r); maxX = Math.max(maxX, p.x + p.r); minY = Math.min(minY, p.y - p.r); maxY = Math.max(maxY, p.y + p.r); });
+      pl.forEach(function (p) { minX = Math.min(minX, p.x - p.r); maxX = Math.max(maxX, p.x + p.r); minY = Math.min(minY, p.y - p.r); maxY = Math.max(maxY, p.y + p.r); });
       var sc = Math.min(1, (W - 8) / (maxX - minX)), offX = (W - (maxX - minX) * sc) / 2;
       map.style.height = Math.ceil((maxY - minY) * sc + 8) + 'px';
-      map.innerHTML = placed.map(function (p, i) {
-        var longest = Math.max.apply(null, p.t.t.split(/\s+/).map(function (w) { return w.length; }));
-        var d = 2 * p.r * sc, fs = Math.max(8.5, Math.min(17, d / 6.4, (d * 0.8) / (longest * 0.6)));
-        return '<button type="button" class="tp-b" data-t="' + esc(p.t.t) + '" style="--c:' + p.t.c + ';width:' + d.toFixed(1) + 'px;height:' + d.toFixed(1) + 'px;left:' + (offX + (p.x - p.r - minX) * sc).toFixed(1) + 'px;top:' + (4 + (p.y - p.r - minY) * sc).toFixed(1) + 'px;font-size:' + fs.toFixed(1) + 'px;--d:' + Math.min(i * 10, 1000) + 'ms"><span>' + esc(p.t.t) + '<small>' + p.t.n + '</small></span></button>';
+      map.innerHTML = pl.map(function (p) {
+        var d = 2 * p.r * sc;
+        return '<button type="button" class="tp-b" data-t="' + esc(p.t.t) + '" style="--c:' + p.t.c + ';width:' + d.toFixed(1) + 'px;height:' + d.toFixed(1) + 'px;left:' + (offX + (p.x - p.r - minX) * sc).toFixed(1) + 'px;top:' + (4 + (p.y - p.r - minY) * sc).toFixed(1) + 'px;font-size:' + (p.lab.px * sc).toFixed(2) + 'px"><span>' +
+          p.lab.lines.map(function (l) { return '<b>' + esc(l) + '</b>'; }).join('') + '<small>' + p.t.n + '</small></span></button>';
       }).join('');
+    };
+    var years = function (t) {
+      var c = {}, ys = [];
+      t.b.forEach(function (b) { if (b[5]) c[b[5]] = (c[b[5]] || 0) + 1; });
+      Object.keys(c).forEach(function (y) { ys.push(+y); });
+      if (!ys.length) return '';
+      var lo = Math.max(Math.min.apply(null, ys), 2021), hi = Math.max.apply(null, ys), mx = 1, out = '', y;
+      var pre = 0; ys.forEach(function (v) { if (v < 2021) pre += c[v]; });
+      if (hi < lo) return '<p class="tp-more">All read before 2021</p>';
+      for (y = lo; y <= hi; y++) mx = Math.max(mx, c[y] || 0);
+      for (y = lo; y <= hi; y++) out += '<span title="' + y + ': ' + (c[y] || 0) + '"' + (c[y] ? '' : ' class="zero"') + '><i style="height:' + (c[y] ? Math.max(12, 100 * c[y] / mx) : 0) + '%"></i><em>\u2019' + String(y).slice(2) + '</em></span>';
+      return '<p class="tp-rl">By year read</p><div class="tp-yrs" style="--c:' + t.c + '">' + out + '</div>' + (pre ? '<p class="tp-more">plus ' + pre + ' before 2021</p>' : '');
     };
     var pick = function (name, auto) {
       var t = byT[name]; if (!t) return;
@@ -237,17 +305,23 @@
         var n = b.dataset.t;
         b.classList.toggle('on', n === name); b.classList.toggle('rel', t.rel.indexOf(n) > -1);
       });
+      $$('.tp-pick').forEach(function (b) { b.classList.toggle('on', b.dataset.t === name); });
       map.classList.toggle('picked', !auto);
       var shownB = t.b.slice(0, 12);
-      panel.innerHTML = '<span class="tp-k" style="--c:' + t.c + '"><i></i>' + (t.th ? 'Leans ' + esc(t.th) : '') + '</span><h2>' + esc(t.t) + '</h2><p class="tp-n">' + t.n + ' book' + (t.n === 1 ? '' : 's') + '</p>' +
+      panel.innerHTML = '<span class="tp-k" style="--c:' + t.c + '"><i></i>' + (t.k ? 'Kind of book' + (t.th ? ' &middot; mostly ' + esc(t.th) : '') : t.th ? 'Leans ' + esc(t.th) : '') + '</span><h2>' + esc(t.t) + '</h2><p class="tp-n">' + t.n + ' book' + (t.n === 1 ? '' : 's') + (t.first < 9999 ? ' &middot; first read ' + t.first : '') + '</p>' +
         '<div class="tp-covers">' + shownB.map(function (b) { return '<a href="' + b[2] + '" title="' + esc(b[0] + ', ' + b[1]) + '">' + cover(b[3], b[4], b[0], 72, 108) + '</a>'; }).join('') + '</div>' +
-        (t.b.length > 12 ? '<p class="tp-more">and ' + (t.b.length - 12) + ' more</p>' : '') +
+        (t.b.length > 12 ? '<p class="tp-more">and ' + (t.b.length - 12) + ' more</p>' : '') + years(t) +
         (t.rel.length ? '<p class="tp-rl">Travels with</p><div class="tp-rels">' + t.rel.map(function (r) { return '<button type="button" data-t="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') + '</div>' : '');
-      panel.classList.remove('in'); void panel.offsetWidth; panel.classList.add('in');
-      if (map.classList.contains('pills')) panel.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+      if (!auto) { panel.classList.remove('in'); void panel.offsetWidth; panel.classList.add('in'); }
     };
     map.addEventListener('click', function (e) { var b = e.target.closest('.tp-b'); if (b) pick(b.dataset.t); });
     panel.addEventListener('click', function (e) { var b = e.target.closest('.tp-rels button'); if (b) pick(b.dataset.t); });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.tp-pick'); if (!b) return;
+      pick(b.dataset.t);
+      var on = $('.tp-b.on', map);
+      (on || panel).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+    });
     tfind.addEventListener('input', function () {
       var q = tfind.value.trim().toLowerCase();
       map.classList.toggle('finding', !!q);
@@ -256,9 +330,14 @@
     var lw = 0, rt;
     var relay = function () { if (map.clientWidth === lw) return; lw = map.clientWidth; var on = $('.tp-b.on', map); lay(); if (on) pick(on.dataset.t, !map.classList.contains('picked')); };
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(relay, 150); });
-    relay();
-    if (!calm) map.classList.add('go');
-    pick(topics[0].t, true);
+    var start = function () {
+      relay();
+      pick(subj[0].t, true);
+      requestAnimationFrame(function () { map.classList.add('ready'); });
+    };
+    // Wait for Inter so the measured labels match what is drawn; never wait more than 1.5s.
+    var started = false, go = function () { if (!started) { started = true; start(); } };
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go); setTimeout(go, 1500); } else go();
   }
 
   /* ---------------------------------------------------------------- Recommendations overhaul */

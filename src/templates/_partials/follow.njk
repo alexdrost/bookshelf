@@ -4,10 +4,13 @@
    - #followModal: the full pop-up, only for someone clearly into the site (long visit or
      a frequent returner). At most once every 60 days.
    When either shows is decided in /assets/js/follow.js; the rules are constants at its top.
-   Preview on any page: ?follow=soft, ?follow=big, ?follow=reset. #}
+   Preview on any page: ?follow=soft, ?follow=big, ?follow=reset.
+   26 Dec 2026 (Alex): no "Don't ask again" link; the corner card is bigger and in the accent
+   colour, with the three latest finishes. The ask limits in follow.js still keep it rare. #}
 {% if page.path != '/404' %}
 <aside class="follow-card" id="followCard" role="dialog" aria-modal="false" aria-labelledby="followCardTitle" hidden>
   <button class="follow-x" type="button" aria-label="Close" data-follow-close>&times;</button>
+  {% if followCovers.length %}<div class="follow-covers" aria-hidden="true">{% for c in followCovers %}<img src="/covers/{{ c.id }}.jpg" alt="" width="46" height="69" loading="lazy">{% endfor %}<span>Just finished</span></div>{% endif %}
   <h2 class="follow-h" id="followCardTitle">Want to follow along?</h2>
   <p class="follow-sub">I&rsquo;ve read {{ site.readCount }} books and I&rsquo;m always on the next one. Leave your email and I&rsquo;ll send a short note when something&rsquo;s worth passing on.</p>
   <form class="follow-form" action="https://formspree.io/f/mbderepk" method="POST" data-source="corner" novalidate>
@@ -20,7 +23,7 @@
     <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="follow-hp" aria-hidden="true">
   </form>
   <p class="follow-status" role="status" aria-live="polite"></p>
-  <p class="follow-fine"><button type="button" data-follow-close>Not now</button> &middot; <button type="button" data-follow-never>Don&rsquo;t ask again</button></p>
+  <p class="follow-fine"><button type="button" data-follow-close>Not now</button></p>
 </aside>
 <div class="modal" id="followModal">
   <div class="sheet follow-sheet" role="dialog" aria-modal="true" aria-labelledby="followBigTitle">
@@ -37,7 +40,7 @@
       <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="follow-hp" aria-hidden="true">
     </form>
     <p class="follow-status" role="status" aria-live="polite"></p>
-    <p class="follow-fine"><button type="button" data-follow-close>No thanks</button> &middot; <button type="button" data-follow-never>Don&rsquo;t ask again</button></p>
+    <p class="follow-fine"><button type="button" data-follow-close>No thanks</button></p>
   </div>
 </div>
 <script src="{{ asset('/assets/js/follow.js') }}" defer></script>

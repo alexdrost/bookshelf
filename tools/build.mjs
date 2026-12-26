@@ -228,10 +228,9 @@ const orderedRead = readBooks.slice().sort(catalogDesc);
 const cmap = connectionMap(books);
 const pairs = uniquePairs(cmap);
 const themeNames = themesCfg.map((t) => t.source);
-// Themes shown on the /connections matrix. Theology & Faith connects to almost nothing,
-// so it contributed an empty row and column and made the whole grid read as broken.
-// It still has a theme page, books, and nodes in the graph — it is only off these axes.
-const MATRIX_EXCLUDE = new Set(['Theology & Faith', 'Religion & Faith']);
+// Themes shown on the /connections matrix. Theology & Faith was left off when it looked
+// empty; with 90-odd cross-theme links it is back on (26 Dec 2026, with the grid redesign).
+const MATRIX_EXCLUDE = new Set();
 const matrixThemes = themeNames.filter((t) => !MATRIX_EXCLUDE.has(t));
 const matrixThemesCfg = themesCfg.filter((t) => !MATRIX_EXCLUDE.has(t.name));
 const matrix = themeMatrix(books, cmap, matrixThemes);
@@ -380,8 +379,9 @@ const authorIndex = [...authorHref].map(([name, href]) => {
       const e = linked.get(o); e.n++; e.books.add(c.book);
     }
   }
-  const connected = [...linked.values()]
-    .sort((a, b) => b.n - a.n || (b.href ? 1 : 0) - (a.href ? 1 : 0) || a.name.localeCompare(b.name, 'en'))
+  // Only writers who have their own page (26 Dec 2026, Alex): every card links somewhere.
+  const connected = [...linked.values()].filter((e) => e.href)
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'en'))
     .slice(0, 8).map((e) => ({ ...e, books: [...e.books].slice(0, 3) }));
   const years = list.map((b) => +b.yearRead).filter(Boolean);
   const pubYears = list.map((b) => +b.yearPub).filter(Boolean);
@@ -430,6 +430,10 @@ const site = {
   totalPages: readBooks.reduce((n, b) => n + (b.pagesNum || 0), 0),
   medianLag: lag.median,
 };
+// The follow-along corner card shows the three latest finishes with covers (26 Dec 2026).
+const followCovers = readBooks.filter((b) => b.hasCover && b.dateRead)
+  .sort((a, b) => String(b.dateRead).localeCompare(String(a.dateRead))).slice(0, 3)
+  .map((b) => ({ id: b.id, t: b.shortTitle || b.title }));
 
 // ---------------------------------------------------------------- picks
 // Standout reads, by the year they were read, newest year first. Source: the Notion
@@ -549,6 +553,7 @@ env.addFilter('themeColor', (t) => THEME_COLORS[t] || THEME_COLORS.Other);
 writeAccentCss();
 env.addGlobal('faviconHref', faviconHref());
 env.addGlobal('accent', ACCENT);
+env.addGlobal('followCovers', followCovers);
 const _assetHash = new Map();
 function assetUrl(p2) {
   const rel = String(p2).replace(/^\//, '');
@@ -567,7 +572,8 @@ env.addGlobal('asset', assetUrl);
 // About, Up Next and the 404 instead.
 const NAV = [
   { label: 'Library', path: '/library' },
-  { label: 'Up Next', path: '/up-next' },
+  // Shown as "TBR" since 26 Dec 2026 (Alex); the URL stays /up-next, it is live and linked.
+  { label: 'TBR', path: '/up-next' },
   // Themes and Timeline moved into Explore on 20 Dec 2026 (Alex): the bar is now the
   // four places people go first, and Explore holds the ways of slicing the shelf.
   { label: 'Explore', explore: true, items: [
@@ -575,12 +581,12 @@ const NAV = [
     { label: 'Timeline', path: '/timeline' },
     { label: 'Connections', path: '/connections' },
     { label: 'Authors', path: '/authors' },
-    { label: 'Shelf map', path: '/map' },
+    { label: 'Shelf Map', path: '/map' },
     { label: 'Analytics', path: '/analytics' },
     // Added 22 Dec 2026 from the page wall (Alex: "worth adding ... polish them up").
     { label: 'Topics', path: '/topics' },
-    { label: 'Reading paths', path: '/paths' },
-    { label: 'The shelf', path: '/shelf' },
+    { label: 'Reading Paths', path: '/paths' },
+    { label: 'The Shelf', path: '/shelf' },
     { label: 'Recommendations', path: '/recommendations', mobileOnly: true },
   ] },
   { label: 'About', path: '/about' },
@@ -911,7 +917,9 @@ for (const y of yearIndex) {
   page.extraJson = articleSchema(page);
   emit('/connections', 'connections.njk', {
     page, matrix, matrixMax, themeNames,
-    themesCfg: matrixThemesCfg.map((t) => ({ ...t, color: THEME_COLORS[t.source] || THEME_COLORS.Other })),
+    themesCfg: matrixThemesCfg.map((t) => ({ ...t, color: THEME_COLORS[t.source] || THEME_COLORS.Other,
+      short: t.name.startsWith('Personal Growth') ? 'Growth' : t.name.split(/[\s&]+/)[0] })),
+    matrixCross: matrix.reduce((n, row, i) => n + row.reduce((m, v, j) => m + (j < i ? v : 0), 0), 0),
     crossPairs: crossPairs.slice(0, 12),
   }, { priority: 0.8 });
 }
@@ -985,8 +993,47 @@ for (const y of yearIndex) {
       t0 ? THEME_DISPLAY.get(t0) || t0 : 'Other', THEME_COLORS[t0] || THEME_COLORS.Other, +b.yearPub || 0,
       (b.themes || []).map((t) => THEME_DISPLAY.get(t) || t)];
   });
+  // Headline takeaways and KPI strip (26 Dec 2026, Alex: "more management consultant").
+  // All computed here from the read shelf, so the words can never drift from the charts.
+  const exec = (() => {
+    const dated = readBooks.filter((b) => readDate(b.dateRead) && +b.yearRead >= +YEAR_FLOOR);
+    const yrs = [...new Set(dated.map((b) => +b.yearRead))].sort((a, b) => a - b);
+    const per = new Map(yrs.map((y) => [y, dated.filter((b) => +b.yearRead === y)]));
+    const latest = yrs[yrs.length - 1], first = yrs[0];
+    const steady = yrs.filter((y) => y >= latest - 3);
+    const avg = Math.round(steady.reduce((n, y) => n + per.get(y).length, 0) / steady.length);
+    const prim = (b) => (b.themes || [])[0] || 'Other';
+    const share = (list, t) => (list.length ? list.filter((b) => prim(b) === t).length / list.length : 0);
+    const early = dated.filter((b) => +b.yearRead <= first + 2), late = dated.filter((b) => +b.yearRead >= latest - 1);
+    const themesAll = themeIndex.map((t) => t.source);
+    // the core = the theme the most books carry (any of their themes), as on /themes
+    const carry = (t) => readBooks.filter((b) => (b.themes || []).includes(t)).length;
+    const coreT = themesAll.slice().sort((a, b) => carry(b) - carry(a))[0];
+    const core = [coreT, carry(coreT) / readBooks.length];
+    const moves = themesAll.map((t) => [t, share(late, t) - share(early, t)]).sort((a, b) => b[1] - a[1]);
+    const up = moves[0], down = moves[moves.length - 1];
+    const disp = (t) => THEME_DISPLAY.get(t) || t;
+    const days = (list) => {
+      const ds = list.map((b) => +readDate(b.dateRead)).sort((a, b) => a - b);
+      const g = ds.slice(1).map((d, i) => (d - ds[i]) / 864e5).sort((a, b) => a - b);
+      return g.length ? Math.round(g[Math.floor(g.length / 2)]) : 0;
+    };
+    // Velocity is compared with the first year of steady records, not the first year on
+    // file: before then many finish dates were entered in batches.
+    const vNow = days(per.get(latest)), vFirst = days(per.get(steady[0]));
+    const weekShare = (() => { const ds = per.get(latest).map((b) => +readDate(b.dateRead)).sort((a, b) => a - b); const g = ds.slice(1).map((d, i) => (d - ds[i]) / 864e5); return g.length ? Math.round(100 * g.filter((x) => x <= 7).length / g.length) : 0; })();
+    const pp = (v) => `${v > 0 ? '+' : ''}${Math.round(v * 100)} pts`;
+    return {
+      latest, first, steadyFrom: steady[0], avg, latestN: per.get(latest).length, firstN: per.get(first).length,
+      vNow, vFirst, weekShare, coreN: carry(coreT),
+      core: { name: disp(core[0]), pct: Math.round(core[1] * 100), color: THEME_COLORS[core[0]] || THEME_COLORS.Other },
+      up: { name: disp(up[0]), d: pp(up[1]), color: THEME_COLORS[up[0]] || THEME_COLORS.Other },
+      down: { name: disp(down[0]), d: pp(down[1]), color: THEME_COLORS[down[0]] || THEME_COLORS.Other },
+      earlySpan: `${first}–${String(first + 2).slice(2)}`, lateSpan: `${latest - 1}–${String(latest).slice(2)}`,
+    };
+  })();
   const themeKey = themeIndex.map((t) => ({ name: t.name, color: THEME_COLORS[t.source] || THEME_COLORS.Other }));
-  emit('/analytics', 'analytics.njk', { page, lag, streaks, cumPages, yearFloor: YEAR_FLOOR,
+  emit('/analytics', 'analytics.njk', { page, lag, streaks, exec, cumPages, yearFloor: YEAR_FLOOR,
     axRows: JSON.stringify(rows).replace(/</g, '\\u003c'), axThemes: themeKey }, { priority: 0.8 });
 }
 

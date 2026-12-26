@@ -5,7 +5,8 @@
      apart, then SOFT_QUIET_DAYS of silence before the count starts over.
    - Full pop-up: only for someone clearly into the site (a long visit, or a frequent
      returner). At most once every BIG_GAP_DAYS. Takes the place of a soft ask that visit.
-   Never again after a signup. "Don't ask again" silences both for NEVER_DAYS.
+   Never again after a signup. (The "Don't ask again" link was removed 26 Dec 2026; the
+   NEVER_DAYS check stays so anyone who already clicked it stays quiet.)
    One prompt per visit at most. A visit is a new session after VISIT_GAP_MIN minutes away.
 
    State lives in this browser only (localStorage 'bs-follow'); no cookies, no tracking.

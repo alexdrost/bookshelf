@@ -147,7 +147,8 @@
 .tp-b{position:absolute;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;padding:6px;text-align:center;
   background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,transparent);
   font-family:"Inter",system-ui,sans-serif;font-weight:650;line-height:1.12;transition:transform .2s cubic-bezier(.3,.7,.3,1.4),opacity .2s,background .2s}
-.tp-b span{display:block;overflow-wrap:normal;hyphens:none;max-width:100%}
+.tp-b span{display:block;overflow-wrap:normal;word-break:keep-all;hyphens:none}
+.tp-b span b{display:block;white-space:nowrap;font-weight:inherit}
 .tp-b small{display:block;font-weight:500;opacity:.65;font-size:.82em;margin-top:2px}
 .tp-b:hover{transform:scale(1.07);z-index:2}
 .tp-b.on{background:var(--c);color:#fff;box-shadow:0 8px 22px color-mix(in srgb,var(--c) 40%,transparent);z-index:3}
@@ -155,7 +156,9 @@
 .tp-map.picked .tp-b:not(.on):not(.rel){opacity:.5}
 .tp-map.finding .tp-b:not(.hit){opacity:.15}
 .tp-map.finding .tp-b.hit{opacity:1;transform:scale(1.08)}
-.tp-map.go .tp-b{animation:tpIn .55s backwards cubic-bezier(.2,.7,.3,1.3);animation-delay:var(--d)}
+/* 26 Dec 2026: laid out once, then one fade for the whole map (no per-bubble popping). */
+.tp-map{opacity:0;transform:scale(.985);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.tp-map.ready{opacity:1;transform:none}
 @keyframes tpIn{from{transform:scale(0);opacity:0}}
 .tp-map.pills{display:flex;flex-wrap:wrap;gap:7px;min-height:0}
 .tp-map.pills .tp-b{position:static;border-radius:99px;padding:6px 12px;font-size:var(--fs);display:inline-block}
@@ -373,4 +376,53 @@
 
 @media(prefers-reduced-motion:reduce){
   .pt-step,.pt-track::before,.sp,.tp-b,.pk-result,.rx-wc,.rx-card{transition:none!important;animation:none!important}
+}
+.tv-n small.tv-recent{margin-top:2px;font-weight:600;color:var(--c)}
+@media(prefers-reduced-motion:reduce){.tp-map{transition:none;transform:none}}
+.tp-map.pills{opacity:1;transform:none}
+/* Topics, more on the page (26 Dec 2026) */
+.tp-yrs{display:flex;align-items:flex-end;gap:6px;height:64px;padding-bottom:16px;position:relative}
+.tp-yrs span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.tp-yrs i{display:block;width:100%;max-width:22px;border-radius:3px 3px 0 0;background:var(--c)}
+.tp-yrs span.zero i{height:3px !important;background:none;border-top:2px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.tp-yrs em{position:absolute;bottom:-16px;font:500 .66rem "Inter",system-ui,sans-serif;font-style:normal;color:var(--muted)}
+.tp-sec{margin:8px 0 44px}
+.tp-rise{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tp-rise-i{display:grid;gap:6px;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);font:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+.tp-rise-i:hover,.tp-rise-i.on{transform:translateY(-2px);border-color:var(--c);box-shadow:var(--shadow)}
+.tp-rise-i b{font:700 1rem "Archivo",system-ui,sans-serif}
+.tp-rise-i b::first-letter{text-transform:uppercase}
+.tp-bar{display:block;height:6px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,var(--paper2))}
+.tp-bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
+.tp-rise-i small{color:var(--muted);font-size:.78rem}
+.tp-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.tp-th{padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c)}
+.tp-th-h{display:inline-flex;align-items:center;gap:8px;font:700 .95rem "Archivo",system-ui,sans-serif;color:var(--ink);text-decoration:none;margin-bottom:10px}
+.tp-th-h i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tp-th-h:hover{color:var(--c)}
+.tp-th-tags,.tp-kinds{display:flex;flex-wrap:wrap;gap:6px}
+.tp-pick{border:1px solid var(--line);background:var(--paper);color:var(--ink2);border-radius:99px;padding:5px 11px;font:500 .84rem "Inter",system-ui,sans-serif;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.tp-th .tp-pick{--c:inherit}
+.tp-th .tp-pick:hover,.tp-th .tp-pick.on{border-color:currentColor;color:var(--ink)}
+.tp-kinds .tp-pick{background:color-mix(in srgb,var(--c) 12%,var(--card));border-color:color-mix(in srgb,var(--c) 40%,transparent)}
+.tp-kinds .tp-pick:hover,.tp-kinds .tp-pick.on{background:var(--c);color:#fff;border-color:var(--c)}
+.tp-pick small{color:var(--muted);font-weight:600;margin-left:2px}
+.tp-kinds .tp-pick:hover small,.tp-kinds .tp-pick.on small{color:rgba(255,255,255,.85)}
+/* The Shelf, 26 Dec 2026: one continuous shelf, labels stamped on the plank, author on the spine */
+.sp-wall .sp-row{padding-top:4px}
+.sp{flex-direction:column;justify-content:space-between;padding:10px 0 6px}
+.sp span{max-height:calc(var(--h) - 60px);margin:auto 0}
+.sp em{flex:none;writing-mode:vertical-rl;transform:rotate(180deg);font:600 7.5px/1 "Inter",system-ui,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;max-height:46px;opacity:.82}
+.sp-mark{flex:none;position:relative;width:0;height:178px;align-self:flex-end}
+.sp-mark::before{content:"";position:absolute;left:-1px;bottom:0;width:2px;height:22px;border-radius:1px;background:var(--plank-d)}
+.sp-mark b{position:absolute;left:1px;top:179.5px;font:800 9.5px/1 "Archivo",system-ui,sans-serif;letter-spacing:.06em;color:#4b3a22;white-space:nowrap;padding:1px 4px;border-radius:2px;background:color-mix(in srgb,var(--plank) 70%,#fff);box-shadow:inset 0 0 0 1px rgba(75,58,34,.25)}
+.sp-mark[style] b{border-left:3px solid var(--c)}
+.sp-mark small{display:none}
+:root[data-theme="dark"] .sp-mark b{color:#f1e6d2;background:color-mix(in srgb,var(--plank) 80%,#000)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sp-wall{--plank:#5a4a35;--plank-d:#3e3324}:root:not([data-theme="light"]) .sp-mark b{color:#f1e6d2;background:color-mix(in srgb,var(--plank) 80%,#000)}}
+@media(max-width:700px){
+  .sp-mark{height:126px}
+  .sp-mark b{top:126.5px;font-size:8px}
+  .sp em{display:none}
+  .sp span{max-height:calc(var(--h) * .7 - 14px)}
 }

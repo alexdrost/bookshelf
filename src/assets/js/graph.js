@@ -488,3 +488,56 @@ if (document.getElementById('graphCanvas') || document.getElementById('egoPanel'
     table.querySelectorAll('td.sel').forEach((e) => e.classList.remove('sel'));
   });
 })();
+
+/* Matrix hover (26 Dec 2026): cross the row and column, dim the rest, and preview the
+   three strongest book pairs behind the dot. Click (in the block above) still lists all. */
+(function () {
+  const table = document.getElementById('mx2');
+  const tip = document.getElementById('mxTip');
+  if (!table || !tip) return;
+  const wrap = table.parentElement;
+  const cells = Array.from(table.querySelectorAll('td[data-row], th[data-row], th[data-col]'));
+  const clear = () => { table.classList.remove('hovering'); cells.forEach((c) => c.classList.remove('x-on', 'x-here')); tip.hidden = true; };
+  const pairs = (a, b) => {
+    if (typeof BOOKS === 'undefined' || !BOOKS.length) return [];
+    const src = (n) => { const m = (typeof THEME_ORDER !== 'undefined' ? THEME_ORDER : []).find((t) => (typeof tname === 'function' ? tname(t) : t) === n); return m || n; };
+    const A = src(a), B = src(b), byId = new Map(BOOKS.map((x) => [x.id, x])), seen = new Set(), out = [];
+    for (const x of BOOKS) {
+      if (x.shelf !== 'read' || !(x.themes || []).includes(A)) continue;
+      for (const cid of x.conn || []) {
+        const y = byId.get(cid);
+        if (!y || y.shelf !== 'read' || !(y.themes || []).includes(B)) continue;
+        const k = [x.id, y.id].sort().join('|'); if (seen.has(k)) continue; seen.add(k);
+        out.push([x, y, (x.conn || []).length + (y.conn || []).length]);
+      }
+    }
+    return out.sort((p, q) => q[2] - p[2]);
+  };
+  let loaded = false;
+  const ensure = () => { if (!loaded && typeof loadBooks === 'function') { loaded = true; loadBooks(); } };
+  const short = (b) => esc(b.shortTitle || String(b.title || '').split(':')[0]);
+  function show(td) {
+    const r = +td.dataset.row, c = +td.dataset.col;
+    table.classList.add('hovering');
+    cells.forEach((x) => {
+      const xr = x.dataset.row != null ? +x.dataset.row : -1, xc = x.dataset.col != null ? +x.dataset.col : -1;
+      x.classList.toggle('x-on', xr === r || xc === c || xr === c || xc === r);
+    });
+    td.classList.add('x-here');
+    if (!td.classList.contains('hot')) { tip.hidden = true; return; }
+    const a = td.dataset.a, b = td.dataset.b, n = +td.dataset.n;
+    const top = pairs(a, b).concat(a === b ? [] : pairs(b, a)).filter((p, i, all) => all.findIndex((q) => [q[0].id, q[1].id].sort().join() === [p[0].id, p[1].id].sort().join()) === i).slice(0, 3);
+    tip.innerHTML = `<b>${esc(a)}${a === b ? '' : ` <span>&harr;</span> ${esc(b)}`}</b><em>${n} link${n === 1 ? '' : 's'}${a === b ? ' inside the theme' : ''}</em>` +
+      (top.length ? `<div class="mx-tp">${top.map(([x, y]) => `<div><img src="/covers/${x.id}.jpg" alt="" width="26" height="39"><img src="/covers/${y.id}.jpg" alt="" width="26" height="39"><span>${short(x)} &harr; ${short(y)}</span></div>`).join('')}</div><small>Click to see every pair</small>` : '<small>Click to see the pairs</small>');
+    tip.hidden = false;
+    const wr = wrap.getBoundingClientRect(), cr = td.getBoundingClientRect();
+    let left = cr.left - wr.left + wrap.scrollLeft + cr.width + 10;
+    if (left + tip.offsetWidth > wrap.scrollLeft + wr.width - 8) left = cr.left - wr.left + wrap.scrollLeft - tip.offsetWidth - 10;
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, cr.top - wr.top + cr.height / 2 - tip.offsetHeight / 2) + 'px';
+  }
+  table.addEventListener('mouseover', (e) => { ensure(); const td = e.target.closest('td[data-row]'); if (td) show(td); });
+  table.addEventListener('focusin', (e) => { ensure(); const td = e.target.closest('td[data-row]'); if (td) show(td); });
+  table.addEventListener('mouseleave', clear);
+  table.addEventListener('focusout', (e) => { if (!table.contains(e.relatedTarget)) clear(); });
+})();

@@ -79,8 +79,8 @@ const THEME_ORDER=Object.keys(THEME_COLORS);
    3:1 against the dark card (#1d2027) and re-validated as a set for neighbour separation. */
 const THEME_COLORS_DARK={"Politics & Power": "#3d7bc4", "Religion & Faith": "#d9582c", "Tech & Future": "#0f8fb8", "History & Foreign Affairs": "#a5652a", "Psychology & Mind": "#c9559d", "Personal Growth & Leadership": "#7d9a12", "Crime & Justice": "#cc3a64", "Business & Finance": "#b8820c", "Memoir & Biography": "#9a5fd2", "Society & Culture": "#00927a", "Other": "#8a9099"};
 const THEME_COLORS_LIGHT=Object.assign({},THEME_COLORS);
-/* Light/dark. No stored choice = follow the system (pure CSS). The toggle stores an explicit
-   choice. Charts read THEME_COLORS when they render, so the palette is swapped in place and
+/* Light/dark follows the system setting (pure CSS); there is no toggle since 26 Dec 2026.
+   data-theme is only set by the ?theme= review preview in head.njk. Charts read THEME_COLORS when they render, so the palette is swapped in place and
    a `themechange` event lets each page redraw what it drew. */
 function isDark(){
   const t=document.documentElement.getAttribute('data-theme');
@@ -88,16 +88,8 @@ function isDark(){
   return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
 }
 function applyPalette(){Object.assign(THEME_COLORS,isDark()?THEME_COLORS_DARK:THEME_COLORS_LIGHT);}
-function toggleTheme(){
-  const next=isDark()?'light':'dark';
-  document.documentElement.setAttribute('data-theme',next);
-  try{localStorage.setItem('theme',next);}catch(e){}
-  applyPalette();
-  window.dispatchEvent(new Event('themechange'));
-}
 applyPalette();
 if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');const f=()=>{if(!document.documentElement.getAttribute('data-theme')){applyPalette();window.dispatchEvent(new Event('themechange'));}};mq.addEventListener?mq.addEventListener('change',f):mq.addListener&&mq.addListener(f);}
-window.toggleTheme=toggleTheme;
 function phHTML(b){const _c=THEME_COLORS[(b.themes&&b.themes[0])||"Other"]||"#2e6fb5";return `<div class="ph" style="background:linear-gradient(140deg,${shade(_c,12)},${shade(_c,-18)})"><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)}</div></div>`;}
 function byDateDesc(a,b){return (b.dateRead||"").localeCompare(a.dateRead||"");}
 
@@ -319,7 +311,6 @@ let _srT;on("#searchInput","input",()=>{clearTimeout(_srT);_srT=setTimeout(runSe
 on("#searchModal","click",e=>{if(e.target.id==="searchModal")closeSearch();});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape")closeSearch();
-  if((e.metaKey||e.ctrlKey)&&e.key==="k"){e.preventDefault();openSearch();}
 });
 
 /* ===== Recommend-a-book form (Formspree) ===== */
@@ -419,6 +410,14 @@ document.addEventListener('keydown', (e) => {
     if (d && d.open) { d.open = false; d.querySelector('summary').focus(); }
   }
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+  // "/" opens search from anywhere (26 Dec 2026), unless the visitor is typing somewhere.
+  if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    const t = e.target, tag = (t && t.tagName) || '';
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
+    const m = document.getElementById('searchModal');
+    if (m && m.classList.contains('open')) return;
+    e.preventDefault(); openSearch();
+  }
 });
 window.bookHref = bookHref;
 window.tname = tname;

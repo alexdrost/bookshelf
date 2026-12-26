@@ -1,7 +1,7 @@
 {% extends "_layout.njk" %}
-{# /themes, redesigned Dec 2026 (picked by Alex 22 Dec). Cards stay in the editorial order
-   of themes.json (QA checks it); the share bar above is sorted by size and only jumps to a
-   card. Leads with how the shelf actually divides (one proportional bar),
+{# /themes, redesigned Dec 2026 (picked by Alex 22 Dec). Cards are ordered by recent reading
+   (books finished in the latest two years, then size; Alex 26 Dec, QA checks it); the share
+   bar above is sorted by size and only jumps to a card. Leads with how the shelf actually divides (one proportional bar),
    then gives each theme a card that says something: share of the shelf, a per-year
    sparkline, the authors it leans on, and the book with the most links inside it. #}
 {% block content %}
@@ -9,7 +9,7 @@
     <section class="ix-hero">
       <span class="hm-k">Themes</span>
       <h1>What the library is about</h1>
-      <p class="ix-lede">Ten themes, sized by how much of the shelf each one takes. Most books sit under one or two, so the shares add up to more than the {{ site.readCount }} books.</p>
+      <p class="ix-lede">Ten themes, sized by how much of the shelf each one takes. Most books sit under one or two, so the shares add up to more than the {{ site.readCount }} books. The cards below start with what I&rsquo;ve read most in {{ recentSpan }}.</p>
     </section>
 
     <div class="tv-bar" role="img" aria-label="Share of the shelf by theme">
@@ -18,11 +18,11 @@
 
     <div class="tv-grid">
       {% for t in tcards %}
-      <article class="tv-card" id="t-{{ t.slug }}" style="--c:{{ t.color }}">
+      <article class="tv-card" id="t-{{ t.slug }}" data-recent="{{ t.recent }}" data-n="{{ t.n }}" style="--c:{{ t.color }}">
         <a class="tv-link" href="/themes/{{ t.slug }}" aria-label="{{ t.name }}, {{ t.n }} books"></a>
         <div class="tv-covers">{% for b in t.covers | take(6) %}<span style="--i:{{ loop.index0 }}"><img src="/covers/{{ b.id }}.jpg" width="80" height="120" alt="" loading="lazy"></span>{% endfor %}</div>
         <div class="tv-body">
-          <div class="tv-head"><h2>{{ t.name }}</h2><span class="tv-n">{{ t.n }}<small>books &middot; {{ t.pct }}%</small></span></div>
+          <div class="tv-head"><h2>{{ t.name }}</h2><span class="tv-n">{{ t.n }}<small>books &middot; {{ t.pct }}%</small><small class="tv-recent">{% if t.recent %}{{ t.recent }} since {{ recentFrom }}{% else %}none since {{ recentFrom }}{% endif %}</small></span></div>
           <p class="tv-intro">{{ t.intro }}</p>
           <div class="tv-spark" aria-label="Books per year">
             {% for s in t.spark %}<span{% if not s.v %} class="zero"{% endif %} title="{{ s.y }}: {% if s.v %}{{ s.v }} book{% if s.v != 1 %}s{% endif %}{% else %}none{% endif %}"><i style="height:{{ s.h }}%"></i><em>{{ s.lab }}</em></span>{% endfor %}
