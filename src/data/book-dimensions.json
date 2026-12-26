@@ -1,0 +1,90 @@
+{
+ "books": {
+  "1633": {
+   "h": 20.5,
+   "t": 2,
+   "src": "openlibrary",
+   "isbn": "9780142000281"
+  },
+  "6596": {
+   "h": 18.8,
+   "t": 1.8,
+   "src": "openlibrary",
+   "isbn": "9781878424501"
+  },
+  "27506": {
+   "h": 23.9,
+   "t": 4.8,
+   "src": "openlibrary",
+   "isbn": "9780743272230"
+  },
+  "51660": {
+   "h": 22.8,
+   "t": 2.2,
+   "src": "openlibrary",
+   "isbn": "9780553371307"
+  },
+  "69571": {
+   "h": 19.6,
+   "t": 1.8,
+   "src": "openlibrary",
+   "isbn": "9780751532715"
+  },
+  "96123": {
+   "h": 18.5,
+   "t": 2.5,
+   "src": "openlibrary",
+   "isbn": "9781416522911"
+  },
+  "113934": {
+   "h": 22.6,
+   "t": 3.6,
+   "src": "openlibrary",
+   "isbn": "9780884271789"
+  },
+  "177152": {
+   "h": 22.9,
+   "t": 1.8,
+   "src": "openlibrary",
+   "isbn": "9781570628559"
+  },
+  "368593": {
+   "h": 20.8,
+   "t": 3.3,
+   "src": "openlibrary",
+   "isbn": "9780307353139"
+  },
+  "27161156": {
+   "h": 22.9,
+   "t": 2.4,
+   "src": "openlibrary",
+   "isbn": "9780062300546"
+  },
+  "55994102": {
+   "h": 24.2,
+   "t": 2.9,
+   "src": "openlibrary",
+   "isbn": "9780385546492"
+  },
+  "59088361": {
+   "h": 22.9,
+   "t": 2.7,
+   "src": "openlibrary",
+   "isbn": "9780063098619"
+  },
+  "60209478": {
+   "h": 22.9,
+   "t": 2.1,
+   "src": "openlibrary",
+   "isbn": "9781982185763"
+  },
+  "60965426": {
+   "h": 22.2,
+   "t": 3.3,
+   "src": "openlibrary",
+   "isbn": "9780593652886"
+  }
+ },
+ "_note": "Printed height (h) and thickness (t) in cm per book id, from the ISBN in Notion. Written by tools/book-dimensions.mjs; read by tools/explore-pages.mjs for /shelf.",
+ "updated": "2026-12-26"
+}

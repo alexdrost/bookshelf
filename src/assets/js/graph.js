@@ -21,7 +21,13 @@ function initGraph(){
   const deg=new Array(BOOKS.length).fill(0);
   VALID.forEach(([a,b])=>{deg[a]++;deg[b]++;});
   // nodes
-  const nodes=BOOKS.map((b,i)=>({i,x:W()/2+(Math.random()-.5)*W()*0.7,y:H()/2+(Math.random()-.5)*H()*0.7,vx:0,vy:0,
+  // 26 Dec 2026 (Alex: "how is this organized?"): it was a random start pulled into one hairball,
+  // and Reshuffle rolled the dice again. Now each theme has a neighbourhood on a ring, themes
+  // that share the most links sit next to each other, books start in their own neighbourhood
+  // from a fixed seed (same picture every visit), and the links pull cross-theme books toward
+  // the border between neighbourhoods. Theme names are drawn on the map.
+  let seed=20261226; const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const nodes=BOOKS.map((b,i)=>({i,x:0,y:0,vx:0,vy:0,
     r:2.6+Math.min(deg[i],24)*0.30, theme:(b.themes&&b.themes[0])||"Other"}));
   const links=VALID.map(([a,b])=>({a,b}));
   // adjacency for highlight
@@ -29,9 +35,23 @@ function initGraph(){
   VALID.forEach(([a,b])=>{nbr[a].add(b);nbr[b].add(a);});
   let hot=-1, dragging=null, offx=0, offy=0, scale=1, panx=0, pany=0;
   // theme cluster centers arranged on a ring
-  const themesPresent=[...new Set(nodes.map(n=>n.theme))];
-  const tCenter={};
-  themesPresent.forEach((t,i)=>{const ang=i/themesPresent.length*Math.PI*2;tCenter[t]={x:Math.cos(ang),y:Math.sin(ang)};});
+  const tSize={}; nodes.forEach(n=>{tSize[n.theme]=(tSize[n.theme]||0)+1;});
+  const aff={}; const ak=(a,b)=>a<b?a+"|"+b:b+"|"+a;
+  links.forEach(l=>{const a=nodes[l.a].theme,b=nodes[l.b].theme;if(a!==b)aff[ak(a,b)]=(aff[ak(a,b)]||0)+1;});
+  // ring order: start with the biggest theme, then keep adding the theme most linked to the
+  // one before it (ties to the start of the ring count too, so the ring closes well)
+  const left=Object.keys(tSize).sort((a,b)=>tSize[b]-tSize[a]);
+  const themesPresent=[left.shift()];
+  while(left.length){const last=themesPresent[themesPresent.length-1],first=themesPresent[0];
+    left.sort((a,b)=>((aff[ak(b,last)]||0)*2+(aff[ak(b,first)]||0)*(left.length<=2?1:0))-((aff[ak(a,last)]||0)*2+(aff[ak(a,first)]||0)*(left.length<=2?1:0)));
+    themesPresent.push(left.shift());}
+  // angle share grows with theme size, so Politics and History get more room than Theology
+  const tot=themesPresent.reduce((s,t)=>s+Math.sqrt(tSize[t]),0);
+  const tCenter={}; let acc=-Math.PI/2;
+  themesPresent.forEach(t=>{const w=Math.sqrt(tSize[t])/tot*Math.PI*2;const ang=acc+w/2;acc+=w;tCenter[t]={x:Math.cos(ang),y:Math.sin(ang)};});
+  const anchor=(t)=>{const c=tCenter[t];const TOPm=window.innerWidth<=640?60:68;const cx=W()/2,cy=TOPm+(H()-TOPm)/2;return [cx+c.x*W()*0.34,cy+c.y*(H()-TOPm)*0.34];};
+  function seedLayout(){seed=20261226;nodes.forEach(n=>{const [ax,ay]=anchor(n.theme);const sp=8+Math.sqrt(tSize[n.theme])*5;n.x=ax+(rnd()-.5)*sp*2;n.y=ay+(rnd()-.5)*sp*2;n.vx=0;n.vy=0;});}
+  seedLayout();
   const hidden=new Set(); // hidden themes
   let alpha=1;
 
@@ -39,11 +59,10 @@ function initGraph(){
     const cx=W()/2, cy=H()/2;
     const k=0.0011; // center gravity
     // repulsion (Barnes-Hut-lite: simple O(n^2) is ok for 305)
-    const R=Math.min(W(),H())*0.30;
     for(let i=0;i<nodes.length;i++){
       const n=nodes[i];
-      n.vx+=(cx-n.x)*k*0.5; n.vy+=(cy-n.y)*k*0.5;
-      const c=tCenter[n.theme]; if(c){const tx=cx+c.x*R, ty=cy+c.y*R; n.vx+=(tx-n.x)*0.004; n.vy+=(ty-n.y)*0.004;}
+      n.vx+=(cx-n.x)*k*0.3; n.vy+=(cy-n.y)*k*0.3;
+      if(tCenter[n.theme]){const [tx,ty]=anchor(n.theme); n.vx+=(tx-n.x)*0.012; n.vy+=(ty-n.y)*0.012;}
     }
     for(let i=0;i<nodes.length;i++){
       const a=nodes[i];
@@ -61,7 +80,7 @@ function initGraph(){
     links.forEach(l=>{
       const a=nodes[l.a], b=nodes[l.b];
       let dx=b.x-a.x, dy=b.y-a.y, d=Math.sqrt(dx*dx+dy*dy)+.01;
-      const target=58, f=(d-target)*0.0016*alpha;
+      const target=58, f=(d-target)*0.0011*alpha;
       const fx=dx/d*f, fy=dy/d*f;
       a.vx+=fx;a.vy+=fy;b.vx-=fx;b.vy-=fy;
     });
@@ -120,6 +139,23 @@ function initGraph(){
       if(n.i===hot){ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();}
       ctx.globalAlpha=1;
     });
+    // theme names, at each neighbourhood's centre of mass, pushed out from the middle
+    ctx.font='700 13px Archivo, system-ui, sans-serif'; ctx.textAlign='center'; ctx.lineJoin='round';
+    const PAPER=(getComputedStyle(document.documentElement).getPropertyValue("--paper")||"#fff").trim();
+    themesPresent.forEach(t=>{
+      if(hidden.has(t)) return;
+      let sx=0,sy=0,c=0,far=0; nodes.forEach(n=>{if(n.theme===t){sx+=n.x;sy+=n.y;c++;}});
+      if(!c) return; sx/=c; sy/=c;
+      nodes.forEach(n=>{if(n.theme===t)far=Math.max(far,Math.hypot(n.x-sx,n.y-sy));});
+      const cx=W()/2,cy=H()/2,dx=sx-cx,dy=sy-cy,d=Math.hypot(dx,dy)||1,push=Math.min(far*0.6,60)+18;
+      const [x,y]=toScreen({x:sx+dx/d*push,y:sy+dy/d*push});
+      const label=(window.tname?tname(t):t);
+      ctx.globalAlpha=hot>=0?0.35:1;
+      ctx.lineWidth=4; ctx.strokeStyle=PAPER; ctx.strokeText(label,x,y);
+      ctx.fillStyle=THEME_COLORS[t]||"#666"; ctx.fillText(label,x,y);
+      ctx.globalAlpha=1;
+    });
+    ctx.textAlign='start';
     // label for hot node
     if(hot>=0){const n=nodes[hot];const [x,y]=toScreen(n);const b=BOOKS[n.i];
       ctx.font='600 12px Archivo, sans-serif';const t=b.title.split(":")[0];
@@ -185,10 +221,10 @@ function initGraph(){
     if(idx>=0){hot=idx;const n=nodes[idx];scale=1.4;panx=W()/2-n.x*scale;pany=H()/2-n.y*scale;draw();}
   });
 
-  // reset -> reshuffle layout and clear all filters/zoom/search
+  // reset -> back to the same neighbourhood layout, and clear all filters/zoom/search
   const resetBtn=$("#graphReset");
   if(resetBtn)resetBtn.addEventListener("click",()=>{
-    nodes.forEach(n=>{n.x=W()/2+(Math.random()-.5)*W()*0.7;n.y=H()/2+(Math.random()-.5)*H()*0.7;n.vx=0;n.vy=0;});
+    seedLayout();
     hidden.clear();
     $$("#graphLegend .it").forEach(el=>el.classList.remove("off"));
     hot=-1;dragging=null;scale=1;panx=0;pany=0;
@@ -207,7 +243,7 @@ function initGraph(){
   // a second and a half before anything was clickable. 120 ticks lands the layout
   // essentially settled; the small remaining alpha just takes the twitch off the edges.
   // Only desktop reaches here (initGraph is skipped on mobile), so the sync cost is fine.
-  for(let s=0;s<120;s++){tick();}
+  for(let s=0;s<220;s++){tick();}
   alpha=0.35; draw(); G.raf=requestAnimationFrame(loop);
 }
 

@@ -18,7 +18,7 @@
          from both themes, the diagonal as links inside a theme. Hovering crosses the row and
          column and previews the strongest pairs; click lists every pair. Still a real table,
          so it reads with JS off and to a crawler. All ten themes are on the axes again. #}
-      <p class="pagesec-intro">Every link between two books, counted by the themes on each side: {{ matrixCross | num }} cross-theme links in all. The strongest bridge is {{ crossPairs[0].a }} &harr; {{ crossPairs[0].b }}, with {{ crossPairs[0].n }}. Bigger dots carry more links; the ringed dots on the diagonal are links inside one theme.</p>
+      <p class="pagesec-intro">Every link between two books, counted by the themes on each side: {{ matrixCross | num }} cross-theme links in all. The strongest bridge is {{ crossPairs[0].a }} &harr; {{ crossPairs[0].b }}, with {{ crossPairs[0].n }}. Bigger dots carry more links; the ringed dots on the diagonal are links inside one theme. Theology &amp; Faith, the smallest theme, is left off the grid.</p>
       <div class="matrix-wrap mx2-wrap hide-sm">
         <table class="matrix mx2" id="mx2">
           <caption class="visually-hidden">Number of connections between each pair of themes</caption>
@@ -82,9 +82,9 @@
       <div class="graph-wrap">
         <div class="graph-tools">
           <input id="gsearch" class="gsearch" type="search" placeholder="Focus on a book&hellip;" autocomplete="off" aria-label="Focus the map on one book">
-          <button class="lreset" id="graphReset" type="button">Reshuffle &#8635;</button>
+          <button class="lreset" id="graphReset" type="button">Reset &#8635;</button>
           <button class="lreset" id="egoBack" type="button" style="display:none">&larr; Whole map</button>
-          <span class="ghint">Search a title to focus it &middot; hover to reveal threads &middot; click to open &middot; scroll to zoom</span>
+          <span class="ghint">Each theme has its own neighbourhood; books linked across themes sit between them &middot; hover to reveal threads &middot; click to open</span>
         </div>
         <canvas id="graphCanvas"></canvas>
         <div class="glegend" id="graphLegend"></div>

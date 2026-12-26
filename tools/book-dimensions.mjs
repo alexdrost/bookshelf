@@ -64,8 +64,9 @@ for (const b of todo) {
     try { d = await google(isbn); } catch (e) { googleOff = true; console.warn('Google Books quota hit: using Open Library only from here.'); }
   }
   if (!d) d = await openLibrary(isbn).catch(() => null);
-  // A height outside 10–35 cm is a data error on the source's side, not a book.
-  if (d && d.h >= 10 && d.h <= 35) { prev.books[b.id] = { ...d, isbn }; found++; }
+  // A height outside 10–35 cm or a thickness outside 0.4–8 cm is a data error on the
+  // source's side, not a book (Open Library lists one at 301 cm thick).
+  if (d && d.h >= 10 && d.h <= 35 && d.t >= 0.4 && d.t <= 8) { prev.books[b.id] = { ...d, isbn }; found++; }
   await sleep(350);
 }
 prev._note = 'Printed height (h) and thickness (t) in cm per book id, from the ISBN in Notion. Written by tools/book-dimensions.mjs; read by tools/explore-pages.mjs for /shelf.';

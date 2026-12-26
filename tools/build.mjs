@@ -228,11 +228,12 @@ const orderedRead = readBooks.slice().sort(catalogDesc);
 const cmap = connectionMap(books);
 const pairs = uniquePairs(cmap);
 const themeNames = themesCfg.map((t) => t.source);
-// Themes shown on the /connections matrix. Theology & Faith was left off when it looked
-// empty; with 90-odd cross-theme links it is back on (26 Dec 2026, with the grid redesign).
-const MATRIX_EXCLUDE = new Set();
+// Themes shown on the /connections matrix, by Notion (source) name. Theology & Faith is the
+// smallest theme and reads as a near-empty row; Alex 26 Dec: "not sure we even need to show
+// this", so it stays off. Its links still count everywhere else.
+const MATRIX_EXCLUDE = new Set(['Religion & Faith']);
 const matrixThemes = themeNames.filter((t) => !MATRIX_EXCLUDE.has(t));
-const matrixThemesCfg = themesCfg.filter((t) => !MATRIX_EXCLUDE.has(t.name));
+const matrixThemesCfg = themesCfg.filter((t) => !MATRIX_EXCLUDE.has(t.source));
 const matrix = themeMatrix(books, cmap, matrixThemes);
 // Peak off-diagonal value, so the heat shading in the matrix is scaled to real data
 // rather than a hardcoded ceiling that goes wrong as the shelf grows.

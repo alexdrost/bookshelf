@@ -67,7 +67,7 @@
         {% endfor %}
       </div>
       {% elif web %}
-      <div class="bk-webcard">
+      <div class="bk-webcard" data-root="{{ book.id }}" data-root-t="{{ book.shortTitle }}">
         <div class="bk-web" id="bkWeb" style="--ww:{{ web.W }}px;aspect-ratio:{{ web.W }}/{{ web.H }}">
           <svg viewBox="0 0 {{ web.W }} {{ web.H }}" preserveAspectRatio="none" aria-hidden="true">
             <ellipse cx="{{ web.CX }}" cy="{{ web.CY }}" rx="{{ web.RX }}" ry="{{ web.RY }}" fill="none" class="bk-ring"/>
@@ -75,7 +75,7 @@
           </svg>
           <span class="bk-web-me" style="left:{{ web.ml }}%;width:{{ web.mw }}%">{% if book.hasCover %}<img src="/covers/{{ book.id }}.jpg" alt="" width="88" height="132" loading="eager">{% else %}<span class="hm-ph"><b>{{ book.shortTitle }}</b></span>{% endif %}</span>
           {% for n in web.nodes %}
-          <a class="bk-node" href="{{ n.book.href }}" data-i="{{ loop.index0 }}" style="left:{{ n.lx }}%;top:{{ n.ly }}%;width:{{ web.cw }}%" aria-label="{{ n.book.shortTitle }} by {{ n.book.author }}">{% if n.book.hasCover %}<img src="/covers/{{ n.book.id }}.jpg" alt="" width="56" height="84" loading="lazy">{% else %}<span class="hm-ph"><b>{{ n.book.shortTitle }}</b></span>{% endif %}</a>
+          <a class="bk-node" href="{{ n.book.href }}" data-i="{{ loop.index0 }}" data-id="{{ n.book.id }}" style="left:{{ n.lx }}%;top:{{ n.ly }}%;width:{{ web.cw }}%" aria-label="{{ n.book.shortTitle }} by {{ n.book.author }}">{% if n.book.hasCover %}<img src="/covers/{{ n.book.id }}.jpg" alt="" width="56" height="84" loading="lazy">{% else %}<span class="hm-ph"><b>{{ n.book.shortTitle }}</b></span>{% endif %}</a>
           {% endfor %}
           {% for n in web.nodes %}{% if n.also.length %}
           <div class="bk-also" data-for="{{ loop.index0 }}" hidden>
@@ -88,7 +88,7 @@
           {% set n0 = web.nodes[0] %}
           <span class="bk-why-t"><b>{{ n0.book.shortTitle }}</b> &middot; {{ n0.book.author }}</span>
           <span class="bk-why-c">{% for w in n0.why %}<span class="why">{{ w }}</span>{% else %}<span class="why none">Linked by hand</span>{% endfor %}</span>
-          <span class="bk-why-hint">Hover or tap a cover to see why it&rsquo;s connected and what it links to next.</span>
+          <span class="bk-why-hint">Hover a cover to see why it&rsquo;s connected. Click it to explore that book&rsquo;s own links.</span>
         </div>
       </div>
       <div class="bk-conns">

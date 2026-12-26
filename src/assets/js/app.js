@@ -411,14 +411,46 @@ document.addEventListener('keydown', (e) => {
   }
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
   // "/" opens search from anywhere (26 Dec 2026), unless the visitor is typing somewhere.
+  // Pressed again while the search box is still empty, it closes search instead of typing a "/".
   if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
     const t = e.target, tag = (t && t.tagName) || '';
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
     const m = document.getElementById('searchModal');
-    if (m && m.classList.contains('open')) return;
+    if (m && m.classList.contains('open')) {
+      const q = document.getElementById('searchInput');
+      if (q && !q.value) { e.preventDefault(); closeSearch(); }
+      return;
+    }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (t && t.isContentEditable)) return;
     e.preventDefault(); openSearch();
   }
 });
 window.bookHref = bookHref;
 window.tname = tname;
 window.loadBooks = loadBooks;
+
+/* Themes hub share bar (26 Dec 2026): hide a theme's name when it would be cut off, and show
+   the full name, count and share in a tip on hover or keyboard focus instead. */
+(function () {
+  const bar = document.querySelector('.tv-bar');
+  if (!bar) return;
+  const wrap = document.createElement('div'); wrap.className = 'tv-wrap';
+  bar.parentNode.insertBefore(wrap, bar); wrap.appendChild(bar);
+  const tip = document.createElement('div'); tip.className = 'tv-tip'; tip.setAttribute('aria-hidden', 'true'); wrap.appendChild(tip);
+  const segs = [...bar.querySelectorAll('a')];
+  function fit() {
+    segs.forEach((a) => { a.classList.remove('tight'); const s = a.querySelector('span'); if (s && s.scrollWidth > s.clientWidth + 1) a.classList.add('tight'); });
+  }
+  function show(a) {
+    const r = a.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    tip.style.setProperty('--c', a.style.getPropertyValue('--c'));
+    tip.innerHTML = '<i></i>' + a.dataset.tip;
+    tip.style.left = Math.min(Math.max(r.left + r.width / 2 - w.left, 90), w.width - 90) + 'px';
+    tip.style.top = (r.top - w.top) + 'px';
+    tip.classList.add('show');
+  }
+  const hide = () => tip.classList.remove('show');
+  segs.forEach((a) => { a.addEventListener('mouseenter', () => show(a)); a.addEventListener('focus', () => show(a)); a.addEventListener('mouseleave', hide); a.addEventListener('blur', hide); });
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 120); });
+})();

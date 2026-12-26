@@ -581,7 +581,7 @@ function renderHeatmap(L){
    only for a month with nothing finished. The day view uses the same ramp; an empty week is
    normal there, so it stays a plain cell instead of turning red. */
 const HEAT_STOPS = ['#eef7b6', '#c4e6a8', '#86cdb6', '#47b2c2', '#2490c0', '#2364a8', '#253a8c'];
-const HEAT_ZERO = '#e0544a';
+const HEAT_ZERO = 'var(--heat-zero)'; // 26 Dec: Alex wanted empty months light grey, not red
 function heatMix(a, b, f) {
   const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const A = p(a), B = p(b);
@@ -599,7 +599,7 @@ function heatLegend(cmax, zeroToo) {
   return (zeroToo ? `<span class="sw" style="background:${HEAT_ZERO}" title="no books"></span> None &nbsp;` : '') + `1 ${sw} ${cmax}`;
 }
 function renderHeatMonths(L){
-  var _hc=document.getElementById("heatCap");if(_hc)_hc.innerHTML='Books finished each month since '+YEAR_FLOOR+'. Lighter is a quieter month, deep blue the busiest, and red means none. <span class="hint">Pick a year above to switch to a week view.</span>';
+  var _hc=document.getElementById("heatCap");if(_hc)_hc.innerHTML='Books finished each month since '+YEAR_FLOOR+'. Lighter is a quieter month, deep blue the busiest, and grey means none. <span class="hint">Pick a year above to switch to a week view.</span>';
   const MNs=["J","F","M","A","M","J","J","A","S","O","N","D"];
   const MNF=["January","February","March","April","May","June","July","August","September","October","November","December"];
   const floor=String(YEAR_FLOOR);
@@ -620,7 +620,7 @@ function renderHeatMonths(L){
       const future=(y>cy)||(y===cy&&mo>cm), before=k<firstKey;
       if(future||before){html+=`<div class="hm-cell hm-off" data-k="${k}"></div>`;continue;}
       if(!n)zeros++;
-      const bg=n?heatColor(n,cmax):HEAT_ZERO, ink=n?heatInk(n,cmax):"#fff";
+      const bg=n?heatColor(n,cmax):HEAT_ZERO, ink=n?heatInk(n,cmax):"var(--muted)";
       html+=`<div class="hm-cell${n?"":" hm-zero"}" data-k="${k}" data-mo="${mo}" data-y="${y}" data-n="${n}" style="background:${bg};color:${ink}" title="${MNF[mo-1]} ${y}: ${n||"no"} book${n===1?"":"s"}">${n}</div>`;
     }
   });

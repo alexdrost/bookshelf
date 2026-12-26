@@ -12,8 +12,8 @@
       <p class="ix-lede">Ten themes, sized by how much of the shelf each one takes. Most books sit under one or two, so the shares add up to more than the {{ site.readCount }} books. The cards below start with what I&rsquo;ve read most in {{ recentSpan }}.</p>
     </section>
 
-    <div class="tv-bar" role="img" aria-label="Share of the shelf by theme">
-      {% for t in tbar %}<a href="#t-{{ t.slug }}" style="flex:{{ t.share }};--c:{{ t.color }}" title="{{ t.name }}: {{ t.n }} books"><span>{{ t.name }}</span><b>{{ t.pct }}%</b></a>{% endfor %}
+    <div class="tv-bar" role="group" aria-label="Share of the shelf by theme">
+      {% for t in tbar %}<a href="#t-{{ t.slug }}" style="flex:{{ t.share }};--c:{{ t.color }}" data-tip="{{ t.name }} · {{ t.n }} books · {{ t.pct }}%" aria-label="{{ t.name }}: {{ t.n }} books"><span>{{ t.name }}</span><b>{{ t.pct }}%</b></a>{% endfor %}
     </div>
 
     <div class="tv-grid">

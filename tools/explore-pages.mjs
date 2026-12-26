@@ -161,7 +161,9 @@ export async function emitExplorePages(ctx) {
       const d = readDate(b.dateRead);
       // Real printed size where tools/book-dimensions.mjs found one (cm), else 0: the page
       // then uses one standard height rather than inventing one.
-      const dim = DIMS[b.id] || {};
+      // Same sanity bounds as tools/book-dimensions.mjs, in case the file was edited by hand.
+      const d0 = DIMS[b.id] || {};
+      const dim = d0.h >= 10 && d0.h <= 35 && d0.t >= 0.4 && d0.t <= 8 ? d0 : {};
       // Last name on the spine; an organisation gets its initials (Harvard Business Review -> HBR).
       const lead = String(b.author || '').split(',')[0].trim();
       const surname = /\b(Review|Press|Institute|Magazine|Times)\b/.test(lead) ? lead.split(/\s+/).map((w) => w[0]).join('') : (lead.split(/\s+/).pop() || '');

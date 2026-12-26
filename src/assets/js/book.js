@@ -60,6 +60,116 @@
     web.addEventListener('mouseenter', () => web.classList.add('hov'));
     web.addEventListener('mouseleave', () => web.classList.remove('hov'));
     dragWeb(web, show);
+    drillIn(sec, web, why);
+  }
+
+  /* ---- one more layer (Alex, 26 Dec 2026). Clicking a cover in the web no longer leaves the
+     page: the web re-centres on that book and shows ITS connections, with a trail back to
+     where you started and an "Open … →" link for the book in the middle. Clicking a cover
+     again goes a layer further; a trail step goes back. On a phone the first tap still
+     explains the link and the second drills in. The original web is kept and simply shown
+     again at the root, so its drag and hover behaviour are untouched. Book data comes from
+     /books.json through app.js's loadBooks() (read books only, edges remapped there). */
+  function drillIn(sec, web, why) {
+    const card = web.closest('.bk-webcard');
+    if (!card || typeof window.loadBooks !== 'function') return;
+    const rootId = card.dataset.root, conns = $('.bk-conns', sec), whyHome = why.innerHTML;
+    const short = (t) => String(t || '').split(':')[0];
+    const tagsOf = (b) => String(b.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
+    const tn = (t) => (window.tname ? window.tname(t) : t);
+    const href = (id) => (window.bookHref ? window.bookHref(id) : '/library');
+    const cover = (b, w, h) => `<img src="/covers/${esc(b.id)}.jpg" alt="" width="${w}" height="${h}" loading="lazy" onerror="this.outerHTML='<span class=&quot;hm-ph&quot;><b>${esc(short(b.title)).replace(/'/g, '&#39;')}</b></span>'">`;
+    const trail = document.createElement('div');
+    trail.className = 'bk-trail'; trail.hidden = true;
+    card.insertBefore(trail, web);
+    let view = null, path = [rootId];
+
+    function neighbours(id) {
+      const i = ID2I[id]; if (i == null) return [];
+      const out = [];
+      for (const [a, b] of EDGES) { if (a === i) out.push(b); else if (b === i) out.push(a); }
+      return [...new Set(out)].map((k) => BOOKS[k]);
+    }
+    function reasons(a, b) {
+      const at = tagsOf(a);
+      return [...(a.themes || []).filter((t) => (b.themes || []).includes(t)).map((t) => `Both ${tn(t)}`),
+        ...tagsOf(b).filter((t) => at.includes(t)).map((t) => `Both tagged ${t}`)];
+    }
+    function renderTrail() {
+      if (path.length < 2) { trail.hidden = true; trail.innerHTML = ''; return; }
+      const steps = path.map((id, k) => {
+        const b = BOOKS[ID2I[id]]; const t = esc(short(b && b.title));
+        return k === path.length - 1 ? `<b aria-current="step">${t}</b>` : `<button type="button" data-k="${k}">${k === 0 ? '&larr; ' : ''}${t}</button>`;
+      }).join('<span class="sep" aria-hidden="true">&rsaquo;</span>');
+      const here = path[path.length - 1], hb = BOOKS[ID2I[here]];
+      trail.innerHTML = `<span class="bk-trail-steps">${steps}</span><a class="bk-trail-open" href="${href(here)}">Open ${esc(short(hb && hb.title))} <span aria-hidden="true">&rarr;</span></a>`;
+      trail.hidden = false;
+      $$('button', trail).forEach((b) => b.addEventListener('click', () => go(path.slice(0, +b.dataset.k + 1))));
+    }
+    function go(newPath) {
+      path = newPath;
+      const here = path[path.length - 1];
+      renderTrail();
+      if (view) { view.remove(); view = null; }
+      if (here === rootId) { web.hidden = false; if (conns) conns.hidden = false; why.innerHTML = whyHome; return; }
+      web.hidden = true; if (conns) conns.hidden = true;
+      const me = BOOKS[ID2I[here]];
+      const prev = path.length > 1 ? path[path.length - 2] : null;
+      let ns = neighbours(here);
+      // the book we came from goes first (top), then the best-linked
+      ns.sort((x, y) => (y.id === prev) - (x.id === prev) || neighbours(y.id).length - neighbours(x.id).length);
+      const all = ns.length; ns = ns.slice(0, 16);
+      const N = ns.length, W = Math.max(560, Math.min(1080, 400 + N * 42)), H = 400, CX = W / 2, CY = 200, RX = CX - 60, RY = 150;
+      const pos = ns.map((b, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(N, 1); return { b, x: CX + RX * Math.cos(a), y: CY + RY * Math.sin(a) }; });
+      view = document.createElement('div');
+      view.className = 'bk-web bk-web-x'; view.style.cssText = `--ww:${W}px;aspect-ratio:${W}/${H}`;
+      view.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" class="bk-ring"/>`
+        + pos.map((p, i) => `<line x1="${CX}" y1="${CY}" x2="${p.x.toFixed(0)}" y2="${p.y.toFixed(0)}" class="bk-edge${p.b.id === prev ? ' back' : ''}" data-i="${i}"/>`).join('') + '</svg>'
+        + `<a class="bk-web-me" href="${href(here)}" title="Open ${esc(short(me.title))}" style="left:${(100 * (CX - 44) / W).toFixed(2)}%;width:${(100 * 88 / W).toFixed(2)}%">${cover(me, 88, 132)}</a>`
+        + pos.map((p, i) => `<a class="bk-node${p.b.id === prev ? ' back' : ''}" href="${href(p.b.id)}" data-i="${i}" data-id="${esc(p.b.id)}" style="left:${(100 * (p.x - 28) / W).toFixed(2)}%;top:${(100 * (p.y - 42) / H).toFixed(2)}%;width:${(100 * 56 / W).toFixed(2)}%" aria-label="${esc(short(p.b.title))} by ${esc(p.b.author)}">${cover(p.b, 56, 84)}</a>`).join('');
+      card.insertBefore(view, web);
+      const say = (i) => {
+        const b = pos[i].b, rs = reasons(me, b);
+        why.innerHTML = `<span class="bk-why-t"><b>${esc(short(b.title))}</b> &middot; ${esc(b.author)}${b.id === prev ? ' <span class="bk-back">where you came from</span>' : ''}</span>`
+          + `<span class="bk-why-c">${rs.length ? rs.map((w) => `<span class="why">${esc(w)}</span>`).join('') : '<span class="why none">Linked by hand</span>'}</span>`
+          + `<span class="bk-why-hint">${esc(short(me.title))} links to ${all} book${all === 1 ? '' : 's'}${all > N ? ` (showing ${N})` : ''}. Click a cover to go one layer further.</span>`;
+        $$('.on', view).forEach((x) => x.classList.remove('on'));
+        $$(`[data-i="${i}"]`, view).forEach((x) => x.classList.add('on'));
+      };
+      $$('.bk-node', view).forEach((el) => {
+        const i = +el.dataset.i;
+        el.addEventListener('mouseenter', () => say(i)); el.addEventListener('focus', () => say(i));
+        el.addEventListener('click', (e) => clickNode(e, el));
+      });
+      view.addEventListener('mouseenter', () => view.classList.add('hov'));
+      view.addEventListener('mouseleave', () => view.classList.remove('hov'));
+      if (N) say(0); else why.innerHTML = '<span class="bk-why-hint">No other links from this book yet.</span>';
+    }
+    function clickNode(e, el, root) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // new tab still opens the book
+      if (!root && window.matchMedia('(hover: none)').matches && !el.dataset.tapped2) {
+        $$('.bk-node', el.parentNode).forEach((x) => delete x.dataset.tapped2);
+        el.dataset.tapped2 = '1'; e.preventDefault(); e.stopImmediatePropagation(); el.dispatchEvent(new Event('focus')); return;
+      }
+      e.preventDefault(); e.stopImmediatePropagation();
+      const id = el.dataset.id;
+      window.loadBooks().then(() => {
+        if (ID2I[id] == null) { location.href = el.href; return; }
+        const k = path.indexOf(id);
+        go(k >= 0 ? path.slice(0, k + 1) : path.concat(id));
+        card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+    }
+    // Original web: capture phase so this runs before the drag and tap handlers' own clicks.
+    $$('.bk-node', web).forEach((el) => el.addEventListener('click', (e) => {
+      if (e.defaultPrevented) return; // first tap on a phone only explains the link (handled above)
+      clickNode(e, el, true);
+    }));
+    // Warm the data once someone shows interest, so the first click is instant without
+    // making every book page download the whole catalogue.
+    const warm = () => window.loadBooks();
+    web.addEventListener('pointerenter', warm, { once: true });
+    web.addEventListener('focusin', warm, { once: true });
   }
 
   /* ---- drag the covers around. Each cover (and this book in the middle) can be picked up;
