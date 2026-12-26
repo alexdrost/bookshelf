@@ -28,7 +28,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const cm = (v) => { const m = /([\d.]+)\s*cm/i.exec(String(v || '')); return m ? +m[1] : 0; };
 async function google(isbn) {
-  const url = `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}${KEY ? `&key=${KEY}` : ''}`;
+  // country=US: without it Google refuses cloud machines ("Cannot determine user location").
+  const url = `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&country=US${KEY ? `&key=${KEY}` : ''}`;
   const r = await fetch(url);
   if (r.status === 429) throw new Error('google quota');
   if (!r.ok) return null;
@@ -36,7 +37,7 @@ async function google(isbn) {
   for (const it of j.items || []) {
     let d = it.volumeInfo && it.volumeInfo.dimensions;
     if (!d && it.selfLink) {   // the search result often omits dimensions; the volume record has them
-      const v = await fetch(it.selfLink + (KEY ? `?key=${KEY}` : '')).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+      const v = await fetch(it.selfLink + '?country=US' + (KEY ? `&key=${KEY}` : '')).then((x) => (x.ok ? x.json() : null)).catch(() => null);
       d = v && v.volumeInfo && v.volumeInfo.dimensions;
     }
     if (d && cm(d.height)) return { h: cm(d.height), t: cm(d.thickness), src: 'google' };
@@ -66,7 +67,7 @@ for (const b of todo) {
   if (!d) d = await openLibrary(isbn).catch(() => null);
   // A height outside 10–35 cm or a thickness outside 0.4–8 cm is a data error on the
   // source's side, not a book (Open Library lists one at 301 cm thick).
-  if (d && d.h >= 10 && d.h <= 35 && d.t >= 0.4 && d.t <= 8) { prev.books[b.id] = { ...d, isbn }; found++; }
+  if (d && d.h >= 10 && d.h <= 35 && (!d.t || (d.t >= 0.4 && d.t <= 8))) { prev.books[b.id] = { ...d, isbn }; found++; }
   await sleep(350);
 }
 prev._note = 'Printed height (h) and thickness (t) in cm per book id, from the ISBN in Notion. Written by tools/book-dimensions.mjs; read by tools/explore-pages.mjs for /shelf.';
