@@ -29,6 +29,7 @@
 {% include "_partials/follow.njk" %}
 {% include "_partials/footer.njk" %}
 <script src="{{ asset('/assets/js/app.js') }}" defer></script>
+{% if colourLab %}<script src="{{ asset('/assets/js/colour-lab.js') }}" defer></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -567,6 +567,13 @@ function assetUrl(p2) {
 }
 env.addGlobal('asset', assetUrl);
 
+// Colour lab (26 Dec 2026, Alex): a floating panel for trying accents, theme colours and page
+// tones on real pages. Dev builds only: Cloudflare Pages sets CF_PAGES_BRANCH on every build,
+// and the production branch is main, so the live site never gets it. COLOUR_LAB=1 forces it
+// on for a local build. Nothing it changes is saved anywhere but the visitor's own browser.
+const COLOUR_LAB = process.env.COLOUR_LAB === '1' || (!!process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main');
+env.addGlobal('colourLab', COLOUR_LAB);
+
 // Primary nav, in order. The `explore` entry is the Explore menu on desktop and a
 // labelled group on mobile. Items marked `mobileOnly` appear only in the mobile group:
 // Recommendations left the desktop bar and is reached from the home page, the footer,
